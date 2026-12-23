@@ -1,0 +1,2267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%3Cdefs%3E%0A%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230f172a%22%2F%3E%0A%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231e293b%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3C%2Fdefs%3E%0A%3Crect%20x%3D%2224%22%20y%3D%2224%22%20width%3D%22464%22%20height%3D%22464%22%20rx%3D%22104%22%20fill%3D%22url%28%23bg%29%22%2F%3E%0A%3Cline%20x1%3D%22362%22%20y1%3D%22150%22%20x2%3D%22150%22%20y2%3D%22362%22%20stroke%3D%22%23f8fafc%22%20stroke-width%3D%2234%22%20stroke-linecap%3D%22square%22%2F%3E%0A%3Cline%20x1%3D%22150%22%20y1%3D%22150%22%20x2%3D%22362%22%20y2%3D%22362%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%2234%22%20stroke-linecap%3D%22square%22%2F%3E%0A%3C%2Fsvg%3E">
+<title>XWRT 在线定制编译站</title>
+<style>
+:root{
+  --bg:#eef2f5; --panel:#ffffff; --panel2:#f4f7f9; --ink:#16222b; --muted:#5b6b76;
+  --line:#d7e0e6; --accent:#0077a8; --accent-ink:#ffffff; --accent-soft:#e2f1f8;
+  --ok:#177245; --ok-soft:#e3f3ea; --warn:#9a5b00; --warn-soft:#fdf0d8;
+  --bad:#b3261e; --bad-soft:#fbe7e5; --code-bg:#0e1a22; --code-ink:#d7e8f0;
+  --radius:14px; --shadow:0 1px 3px rgba(16,34,45,.08),0 8px 24px rgba(16,34,45,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0d1419; --panel:#16212a; --panel2:#1b2934; --ink:#e6eef3; --muted:#9db0bd;
+    --line:#2a3b47; --accent:#29a7d8; --accent-ink:#06202e; --accent-soft:#12303f;
+    --ok:#5cc98a; --ok-soft:#14301f; --warn:#e8b45a; --warn-soft:#3a2c10;
+    --bad:#f08a84; --bad-soft:#3d1a18; --code-bg:#08131a; --code-ink:#cfe5ef;
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-bottom:96px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 120px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:40px;cursor:pointer}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+header.hero{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#eef6ff}
+.hero-in{padding:28px 0 22px}
+.hero-brand{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero-logo{width:76px;height:76px;flex:none;filter:drop-shadow(0 10px 20px rgba(0,0,0,.35))}
+.hero h1{margin:0 0 6px;font-size:clamp(26px,4.5vw,38px);letter-spacing:.02em}
+.hero h1 .ow{color:#38bdf8}
+.hero h1 .sub{font-size:.52em;font-weight:600;color:#bfdbfe;letter-spacing:.14em;margin-left:10px;white-space:nowrap}
+.hero p{margin:0;color:#c7d8ee;max-width:820px}
+.hero .chip{background:rgba(56,189,248,.14);color:#e0f2fe;border-color:rgba(125,211,252,.35)}
+.hero .steps{color:#93b8dd}
+.hero .steps a{color:#7dd3fc}
+.hero .btn{background:rgba(255,255,255,.08);border-color:rgba(125,211,252,.4);color:#e0f2fe}
+@media (max-width:560px){.hero-in{padding:16px 0 12px}.hero-brand{flex-wrap:nowrap;gap:12px}.hero-logo{width:48px;height:48px}.hero h1{font-size:25px}.hero h1 .sub{display:block;margin:2px 0 0}.hero p{font-size:14px;line-height:1.45}.chips{margin-top:10px;gap:6px}.chip{font-size:12px;padding:3px 9px}.steps{margin-top:8px}section.card{padding:14px}.preset-row{gap:6px}.preset-row .btn{padding:6px 10px;font-size:13.5px;min-height:36px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:var(--accent-soft);color:var(--ink);border:1px solid var(--line);
+  border-radius:999px;padding:4px 12px;font-size:13px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;font-size:13px;color:var(--muted)}
+.steps a{color:var(--accent);text-decoration:none;padding:6px 4px;min-height:32px;display:inline-flex;align-items:center}
+.steps span{align-self:center}
+main.grid{display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:18px;align-items:start;padding:18px 0 8px}
+@media (max-width:1020px){main.grid{grid-template-columns:minmax(0,1fr)}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px;margin-bottom:18px}
+section.card>h2{margin:0 0 4px;font-size:19px;display:flex;align-items:center;gap:10px}
+section.card>h2 .no{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+  border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:14px;flex:none}
+.hint{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+.preset-row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:8px 14px;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.ghost{background:transparent}
+.btn.small{min-height:36px;padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.device-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.device{border:1.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:var(--panel);text-align:left;width:100%}
+.device:hover{border-color:var(--accent)}
+.device.sel{border-color:var(--accent);background:var(--accent-soft)}
+.device b{display:block;font-size:15px;margin-bottom:2px}
+.device .meta{font-size:12px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all}
+.device .spec{font-size:12.5px;margin-top:6px}
+.device .note{font-size:12.5px;color:var(--warn);margin-top:4px}
+.detail{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:13.5px}
+.detail code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.toolbar input[type=search]{flex:1;min-width:180px}
+input[type=text],input[type=password],input[type=number],input[type=search],select,textarea{
+  background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-height:40px;width:100%}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;min-height:74px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.cat{margin:16px 0 6px;display:flex;align-items:center;gap:10px}
+.cat h3{margin:0;font-size:15px}
+.cat .sp{flex:1}
+.plugin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.plugin{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;
+  padding:10px 12px;cursor:pointer;background:var(--panel);min-height:44px}
+.plugin:hover{border-color:var(--accent)}
+.plugin.on{border-color:var(--accent);background:var(--accent-soft)}
+.plugin input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+.plugin .nm{font-weight:600;font-size:14px}
+.plugin .ds{font-size:12.5px;color:var(--muted)}
+.plugin .tags{font-size:11.5px;margin-top:3px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{border:1px solid var(--line);border-radius:999px;padding:0 7px;background:var(--panel2)}
+.tag.third{color:var(--warn);border-color:var(--warn)}
+.tag.heavy{color:var(--bad);border-color:var(--bad)}
+.tag.fit{color:var(--accent)}
+.upgrade h3{font-size:15px;margin:16px 0 6px}
+.upgrade ol,.upgrade ul{margin:6px 0;padding-left:20px;font-size:14px}
+.upgrade li{margin:4px 0}
+.upgrade code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:0 5px;word-break:break-all}
+.tag.must{color:#fff;background:var(--bad);border-color:var(--bad);font-weight:700}
+.plugin.must{border-color:var(--bad);background:var(--bad-soft);cursor:default}
+.plugin.must input{accent-color:var(--bad)}
+.must-banner{background:var(--bad-soft);border:2px solid var(--bad);color:var(--bad);
+  border-radius:11px;padding:12px 14px;font-size:15px;font-weight:700;margin:0 0 14px;line-height:1.5}
+.must-banner .sub{display:block;font-size:13px;font-weight:500;margin-top:2px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 14px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.field .sub{font-size:12px;color:var(--muted);margin-top:3px}
+.field.wide{grid-column:1/-1}
+.switch{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:14px}
+.switch input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 14px}
+legend{font-weight:700;font-size:14.5px;padding:0 6px}
+.side{position:sticky;top:14px}
+@media (max-width:1020px){.side{position:static}}
+.meter{height:12px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;background:var(--ok);transition:width .25s}
+.meter i.over{background:var(--bad)}
+.meter i.near{background:var(--warn)}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:3px 0}
+.kv b{text-align:right}
+.alert{border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0}
+.alert.warn{background:var(--warn-soft);color:var(--warn)}
+.alert.bad{background:var(--bad-soft);color:var(--bad)}
+.alert.ok{background:var(--ok-soft);color:var(--ok)}
+.alert ul{margin:4px 0 0;padding-left:18px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tab{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:7px 13px;font-size:13px;min-height:38px}
+.tab.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:11px;padding:14px;margin:0;
+  font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  max-height:460px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.status-box{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13.5px;margin-top:12px;display:none}
+.status-box.show{display:block}
+.status-box ul{margin:6px 0;padding-left:18px}
+a{color:var(--accent)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all}
+.bottombar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);
+  padding:8px 14px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:flex;gap:10px;align-items:center;z-index:20}
+.bottombar .grow{flex:1;font-size:13px;min-width:0}
+.bottombar .grow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-brand">
+      <svg class="hero-logo" role="img" aria-label="XWRT Logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e293b"/></linearGradient></defs><rect x="24" y="24" width="464" height="464" rx="104" fill="url(#bg)"/><line x1="362" y1="150" x2="150" y2="362" stroke="#f8fafc" stroke-width="34" stroke-linecap="square"/><line x1="150" y1="150" x2="362" y2="362" stroke="#38bdf8" stroke-width="34" stroke-linecap="square"/></svg>
+      <div>
+        <h1><span class="ow">XWRT</span><span class="sub">在线定制编译站</span></h1>
+        <p>选设备、勾插件、填默认设置，页面实时生成 <span class="mono">.config</span>、<span class="mono">diy-part1.sh</span> / <span class="mono">diy-part2.sh</span> 和首次启动脚本 <span class="mono">99-custom-init</span>；填好你自己的 GitHub 私有仓库后，点一下就能触发 GitHub Actions 在线编译，编完直接下载固件。x86 软路由和 N1、K2P 等 ARM 设备都能编，XWRT Logo 会一并预埋进固件。</p>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip">10 类设备</span><span class="chip" id="chipPlugins">插件可选</span>
+      <span class="chip">已整合 DIY.SH 定制工具（全部选项）</span>
+      <span class="chip">ImmortalWrt / OpenWrt / LEDE 源码</span><span class="chip">个人自用 · 仓库须 Private</span>
+      <button class="btn small" id="btnLogo" type="button">下载 XWRT Logo（SVG 矢量）</button>
+    </div>
+    <nav class="steps">
+      <a href="#sec-device">1 选设备</a><span>→</span><a href="#sec-plugins">2 勾插件</a><span>→</span>
+      <a href="#sec-settings">3 默认设置 / DIY 定制</a><span>→</span><a href="#sec-output">4 生成文件</a><span>→</span>
+      <a href="#sec-github">5 在线编译</a><span>→</span><a href="#sec-upgrade">6 升级说明</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+<main class="grid">
+<div>
+  <section class="card">
+    <h2>快速预设</h2>
+    <p class="hint">选一个接近你用途的预设，再改细节。预设会同时设置设备、插件和默认参数，Wi-Fi 与 root 密码始终留空等你填。</p>
+    <div class="preset-row" id="presets"></div>
+  </section>
+
+  <section class="card" id="sec-device">
+    <h2><span class="no">1</span>选择设备</h2>
+    <p class="hint">每台设备标注了编译用的 target / subtarget / profile 和闪存、内存。闪存小的设备（如 K2P、迅雷下载宝、Newifi Mini 都只有 16MB）插件必须精简，超限时右侧会警告。</p>
+    <div class="device-grid" id="devices"></div>
+    <div class="detail" id="deviceDetail"></div>
+  </section>
+
+  <section class="card" id="sec-plugins">
+    <h2><span class="no">2</span>勾选插件</h2>
+    <p class="hint">每个插件对应 <span class="mono">.config</span> 里的一行 <span class="mono">CONFIG_PACKAGE_xxx=y</span>，体积为大致估算（含依赖）。标「第三方源」的插件不在官方 feeds 里，需要源码自带或在 diy.sh 里加源（ImmortalWrt / LEDE 多数已自带），生成的 diy.sh 里有注释说明。每个插件都标注了分类、体积估算和适用设备提醒，K2P 这类 16MB 小闪存请优先看提醒再勾。</p>
+    <div class="must-banner" role="alert">⚠ 必选插件请勿取消，缺少将导致固件无法正常运行 / 无法进入后台
+      <span class="sub">下方「基础必选」分类的 11 个组件是 OpenWrt 运行必需项，已默认选中并锁定不可取消，生成的 .config 会强制包含它们。</span>
+    </div>
+    <div class="toolbar">
+      <input type="search" id="pluginSearch" placeholder="搜索插件，如 PassWall2、Nikki、Momo、iStore、OpenClash、Docker、SMB…">
+      <button class="btn small" id="btnPluginNone" type="button">取消全部可选插件</button>
+    </div>
+    <div id="pluginCats"></div>
+  </section>
+
+  <section class="card" id="sec-settings">
+    <h2><span class="no">3</span>默认设置（DIY.SH 定制工具）</h2>
+    <p class="hint">这一区就是原 DIY.SH 定制工具的完整选项，已全部并入本页：系统身份、网络、无线、账号安全、feeds 增删、定时任务、防火墙/端口转发、静态绑定、预埋脚本都在这里。编译期改动生成 <span class="mono">diy-part1.sh</span>（feeds）与 <span class="mono">diy-part2.sh</span>（源码默认值），开机默认值写进首次启动脚本 <span class="mono">99-custom-init</span>，刷完开机自动生效一次。用不到的留空即可，不会生成对应设置。</p>
+
+    <fieldset><legend>工作模式与系统</legend>
+      <div class="form-grid">
+        <div class="field"><label for="f_mode">工作模式</label>
+          <select id="f_mode">
+            <option value="router">路由模式（主路由）</option>
+            <option value="ap">AP 模式（无线接入点）</option>
+            <option value="side">旁路由模式</option>
+          </select><div class="sub">切换模式会自动调整 DHCP 开关，可再手动改</div></div>
+        <div class="field"><label for="f_hostname">主机名</label>
+          <input type="text" id="f_hostname" value="XWRT" maxlength="32"></div>
+        <div class="field"><label for="f_fwname">固件名（发行名称）</label>
+          <input type="text" id="f_fwname" value="XWRT" maxlength="32">
+          <div class="sub">写入 DISTRIB_ID、登录 banner 与版本号标识</div></div>
+        <div class="field"><label for="f_fwversion">固件版本号</label>
+          <input type="text" id="f_fwversion" value="1.0.0" maxlength="32" placeholder="如 1.0.0">
+          <div class="sub">留空则不改源码默认版本</div></div>
+        <div class="field"><label for="f_timezone">时区</label>
+          <select id="f_timezone">
+            <option value="Asia/Shanghai|CST-8">Asia/Shanghai（中国）</option>
+            <option value="Asia/Hong_Kong|HKT-8">Asia/Hong_Kong</option>
+            <option value="Asia/Taipei|CST-8">Asia/Taipei</option>
+            <option value="Asia/Singapore|SGT-8">Asia/Singapore</option>
+            <option value="Asia/Tokyo|JST-9">Asia/Tokyo</option>
+            <option value="Europe/London|GMT0BST,M3.5.0/1,M10.5.0">Europe/London</option>
+            <option value="America/New_York|EST5EDT,M3.2.0,M11.1.0">America/New_York</option>
+            <option value="UTC|UTC0">UTC</option>
+          </select></div>
+        <div class="field"><label for="f_lang">LuCI 默认语言</label>
+          <select id="f_lang">
+            <option value="zh-cn">简体中文</option><option value="en">English</option>
+            <option value="zh-tw">繁體中文</option><option value="ja">日本語</option>
+          </select></div>
+        <div class="field"><label for="f_theme">默认主题</label>
+          <select id="f_theme">
+            <option value="kucat">KuCat</option><option value="argon">Argon</option>
+            <option value="design">Design</option><option value="bootstrap">Bootstrap（官方默认）</option>
+            <option value="material">Material</option>
+          </select><div class="sub">与插件区的主题自动同步，只能选一个</div></div>
+        <div class="field"><label for="f_ntp">NTP 服务器（空格分隔，可留空）</label>
+          <input type="text" id="f_ntp" value="ntp.aliyun.com cn.pool.ntp.org"></div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>网络（LAN / WAN / DHCP）</legend>
+      <div class="form-grid">
+        <div class="field"><label for="f_lanip">后台登录 IP（LAN）</label>
+          <input type="text" id="f_lanip" value="192.168.1.1" inputmode="decimal"></div>
+        <div class="field"><label for="f_netmask">子网掩码</label>
+          <input type="text" id="f_netmask" value="255.255.255.0" inputmode="decimal"></div>
+        <div class="field"><label for="f_gateway">网关（AP / 旁路由填主路由 IP）</label>
+          <input type="text" id="f_gateway" placeholder="如 192.168.2.1" inputmode="decimal"></div>
+        <div class="field"><label for="f_dns">DNS（空格分隔，可留空）</label>
+          <input type="text" id="f_dns" placeholder="如 192.168.2.1 223.5.5.5"></div>
+        <div class="field"><label class="switch"><input type="checkbox" id="f_dhcp" checked>开启 DHCP 服务器</label>
+          <div class="sub">AP / 旁路由模式应关闭，避免和主路由冲突</div></div>
+        <div class="field"><label for="f_dhcpstart">DHCP 起始地址（末段）</label>
+          <input type="number" id="f_dhcpstart" value="100" min="2" max="254"></div>
+        <div class="field"><label for="f_dhcplimit">DHCP 地址数量</label>
+          <input type="number" id="f_dhcplimit" value="150" min="1" max="253"></div>
+        <div class="field"><label for="f_dhcplease">DHCP 租期</label>
+          <input type="text" id="f_dhcplease" value="12h"></div>
+        <div class="field"><label for="f_wanproto">WAN 口协议</label>
+          <select id="f_wanproto">
+            <option value="dhcp">DHCP（自动获取）</option>
+            <option value="pppoe">PPPoE 拨号</option>
+            <option value="static">静态 IP</option>
+            <option value="none">不设置（AP / 旁路由）</option>
+          </select></div>
+        <div class="field" id="wrapPppoeUser"><label for="f_pppoeuser">宽带账号</label>
+          <input type="text" id="f_pppoeuser" autocomplete="off"></div>
+        <div class="field" id="wrapPppoePass"><label for="f_pppoepass">宽带密码</label>
+          <input type="password" id="f_pppoepass" autocomplete="new-password"></div>
+        <div class="field" id="wrapWanIp"><label for="f_wanip">WAN 静态 IP</label>
+          <input type="text" id="f_wanip" placeholder="如 192.168.0.2" inputmode="decimal"></div>
+        <div class="field" id="wrapWanMask"><label for="f_wanmask">WAN 子网掩码</label>
+          <input type="text" id="f_wanmask" value="255.255.255.0" inputmode="decimal"></div>
+        <div class="field" id="wrapWanGw"><label for="f_wangateway">WAN 网关</label>
+          <input type="text" id="f_wangateway" placeholder="如 192.168.0.1" inputmode="decimal"></div>
+        <div class="field" id="wrapWanDns"><label for="f_wandns">WAN DNS（空格分隔）</label>
+          <input type="text" id="f_wandns" placeholder="如 223.5.5.5 119.29.29.29"></div>
+        <div class="field wide"><label for="f_ipv6mode">IPv6 模式（固件集成开启）</label>
+          <select id="f_ipv6mode">
+            <option value="auto" selected>智能自动检测（推荐：开机检测上游环境，自动选原生 / 中继）</option>
+            <option value="native">原生路由模式（主路由：上游委派前缀，LAN 分发公网 IPv6）</option>
+            <option value="relay">中继模式 Relay（二级路由：上游只给一个 /64 时透传）</option>
+            <option value="hybrid">混合模式 Hybrid（原生 + 中继兼顾）</option>
+            <option value="off">关闭 IPv6</option>
+          </select>
+          <div class="sub"><b>智能自动检测（推荐）</b>：固件预埋检测脚本 <span class="mono">/usr/bin/ipv6-auto-detect.sh</span>，首次启动、每次开机（开机服务 <span class="mono">/etc/init.d/ipv6-auto</span>）和 wan6 上线时（hotplug）都会运行：等待 wan6 获取地址最多约 60 秒，然后按上游环境自动判定——<br>
+          ① <b>上游委派了前缀</b>（<span class="mono">network.wan6.ipv6_prefix</span> 非空）→ <b>原生路由模式</b>，LAN 用 dhcpv6/ra server 分发公网 IPv6；<br>
+          ② <b>只有公网 IPv6 地址、无委派前缀</b>（如主路由只给一个 /64 或单个地址的二级路由场景）→ <b>中继模式</b>，lan 与 wan6 的 dhcpv6/ra/ndp 设为 relay、wan6 为 master，把上游 IPv6 透传给 LAN 设备；<br>
+          ③ <b>无 IPv6</b>（60 秒内没拿到地址/前缀）→ 暂关闭 LAN 侧 IPv6，下次开机或 wan6 上线时再重新检测，上游恢复后自动开启。<br>
+          判定结果写入 <span class="mono">/tmp/ipv6-auto-mode</span>，日志在后台或 SSH 里用 <span class="mono">logread | grep ipv6-auto</span> 查看；模式没变时不会重复改配置、重启服务。以后换了上游环境（比如主路由开始委派前缀）也不用改设置，重启即自动适配。<br>
+          手动模式：<b>原生</b>需要上游 DHCPv6-PD 委派前缀（如 /60、/56）；<b>中继</b>适合上游只给一个 /64 的二级路由；<b>混合</b>两者兼顾。开启 IPv6 后 .config 自动包含 ipv6helper / odhcpd / odhcp6c。</div></div>
+        <div class="field"><label for="f_ula">IPv6 ULA 前缀（可留空）</label>
+          <input type="text" id="f_ula" placeholder="如 fd00:1234::/48"></div>
+        <div class="field"><label class="switch"><input type="checkbox" id="f_filteraaaa">DNS 过滤 AAAA 记录</label>
+          <div class="sub">dnsmasq filter_aaaa，IPv6 不通时避免解析到 v6 地址</div></div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>无线</legend>
+      <div class="form-grid">
+        <div class="field"><label class="switch"><input type="checkbox" id="f_wifienabled" checked>默认开启无线</label></div>
+        <div class="field"><label for="f_ssid24">2.4G SSID</label>
+          <input type="text" id="f_ssid24" value="XWRT" maxlength="32"></div>
+        <div class="field"><label for="f_ssid5">5G SSID</label>
+          <input type="text" id="f_ssid5" value="XWRT_5G" maxlength="32"></div>
+        <div class="field"><label for="f_encryption">加密方式</label>
+          <select id="f_encryption">
+            <option value="psk2">WPA2-PSK（兼容最好）</option>
+            <option value="sae-mixed">WPA2/WPA3 混合</option>
+            <option value="sae">WPA3-SAE</option>
+            <option value="none">不加密（开放）</option>
+          </select></div>
+        <div class="field"><label for="f_wifikey">Wi-Fi 密码（至少 8 位）</label>
+          <input type="password" id="f_wifikey" autocomplete="new-password" placeholder="填你自己的密码">
+          <div class="sub">会写进生成脚本，仓库必须 Private</div></div>
+        <div class="field"><label for="f_country">无线国家代码</label>
+          <select id="f_country">
+            <option value="CN">CN 中国</option><option value="US">US 美国</option>
+            <option value="HK">HK 香港</option><option value="TW">TW 台湾</option>
+            <option value="JP">JP 日本</option><option value="">不设置</option>
+          </select></div>
+        <div class="field"><label for="f_channel24">2.4G 信道</label>
+          <select id="f_channel24">
+            <option value="auto">自动</option><option>1</option><option>6</option><option>11</option>
+            <option>3</option><option>8</option><option>13</option>
+          </select></div>
+        <div class="field"><label for="f_channel5">5G 信道</label>
+          <select id="f_channel5">
+            <option value="auto">自动</option><option>36</option><option>44</option>
+            <option>149</option><option>157</option><option>161</option>
+          </select></div>
+        <div class="field"><label for="f_htmode24">2.4G 频宽</label>
+          <select id="f_htmode24">
+            <option value="">自动（不设置）</option><option value="HT20">HT20（20MHz，兼容优先）</option>
+            <option value="HT40">HT40（40MHz）</option><option value="HE20">HE20（Wi-Fi 6）</option>
+            <option value="HE40">HE40（Wi-Fi 6）</option>
+          </select></div>
+        <div class="field"><label for="f_htmode5">5G 频宽</label>
+          <select id="f_htmode5">
+            <option value="">自动（不设置）</option><option value="VHT80">VHT80（80MHz）</option>
+            <option value="VHT160">VHT160（160MHz）</option><option value="HE80">HE80（Wi-Fi 6）</option>
+            <option value="HE160">HE160（Wi-Fi 6）</option><option value="HT40">HT40</option>
+          </select></div>
+        <div class="field"><label for="f_txpower">发射功率 dBm（留空为自动）</label>
+          <input type="number" id="f_txpower" min="1" max="30" placeholder="如 20">
+          <div class="sub">双频统一设置，超过硬件/法规上限会被驱动钳制</div></div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>账号与安全</legend>
+      <div class="form-grid">
+        <div class="field"><label for="f_rootpass">root 密码（留空则首次登录再设）</label>
+          <input type="password" id="f_rootpass" autocomplete="new-password" placeholder="建议设置强密码"></div>
+        <div class="field"><label for="f_sshport">SSH 端口</label>
+          <input type="number" id="f_sshport" value="22" min="1" max="65535"></div>
+        <div class="field"><label class="switch"><input type="checkbox" id="f_sshpass" checked>允许 SSH 密码登录</label></div>
+        <div class="field"><label class="switch"><input type="checkbox" id="f_https">后台强制 HTTPS</label>
+          <div class="sub">自签名证书，浏览器会提示不安全</div></div>
+        <div class="field"><label for="f_luciport">LuCI 后台端口（HTTP）</label>
+          <input type="number" id="f_luciport" value="80" min="1" max="65535">
+          <div class="sub">改后后台地址为 http://LAN-IP:端口</div></div>
+        <div class="field"><label for="f_sshroot">root SSH 密码登录</label>
+          <select id="f_sshroot">
+            <option value="on">允许</option><option value="off">禁止（仅公钥/普通用户）</option>
+          </select></div>
+        <div class="field wide"><label for="f_sshkey">SSH 公钥（每行一个，写入 /etc/dropbear/authorized_keys）</label>
+          <textarea id="f_sshkey" placeholder="ssh-ed25519 AAAA... your-pc"></textarea></div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>进阶（可选）</legend>
+      <div class="form-grid">
+        <div class="field"><label for="f_source">源码</label>
+          <select id="f_source">
+            <option value="immortalwrt/immortalwrt|openwrt-23.05">ImmortalWrt 23.05（推荐，插件全）</option>
+            <option value="immortalwrt/immortalwrt|openwrt-24.10">ImmortalWrt 24.10</option>
+            <option value="openwrt/openwrt|openwrt-24.10">OpenWrt 官方 24.10</option>
+            <option value="openwrt/openwrt|openwrt-23.05">OpenWrt 官方 23.05</option>
+            <option value="coolsnowwolf/lede|master">LEDE（coolsnowwolf）</option>
+          </select></div>
+        <div class="field"><label for="f_rootfs">根文件系统大小 MB（x86 / 盒子 / 树莓派）</label>
+          <select id="f_rootfs">
+            <option value="">默认</option><option>256</option><option selected>512</option>
+            <option>1024</option><option>2048</option>
+          </select></div>
+        <div class="field"><label class="switch"><input type="checkbox" id="f_cronreboot">定时重启</label></div>
+        <div class="field"><label for="f_crontime">重启时间（每天）</label>
+          <input type="text" id="f_crontime" value="04:30"></div>
+        <div class="field wide"><label for="f_static">静态 DHCP 绑定（每行一条：名称,MAC,IP）</label>
+          <textarea id="f_static" placeholder="nas,AA:BB:CC:DD:EE:FF,192.168.1.10"></textarea></div>
+        <div class="field wide"><label for="f_exclude">排除的默认包（每行一个包名）</label>
+          <textarea id="f_exclude" placeholder="luci-app-aria2"></textarea></div>
+        <div class="field wide"><label for="f_custom">自定义首次启动命令（原样追加到 99-custom-init 末尾）</label>
+          <textarea id="f_custom" placeholder="uci set system.@system[0].description='My Router'"></textarea></div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>DIY 进阶：feeds / 定时任务 / 防火墙 / 预埋脚本</legend>
+      <div class="form-grid">
+        <div class="field wide"><label for="f_feedsadd">新增 feeds 软件源（每行一个：名称 仓库地址 [分支]，或整行 src-git …）</label>
+          <textarea id="f_feedsadd" placeholder="kenzo https://github.com/kenzok8/openwrt-packages"></textarea>
+          <div class="sub">写入 diy-part1.sh，在 feeds update 之前执行；第三方插件缺失时在这里加源</div></div>
+        <div class="field wide"><label for="f_feedsremove">删除 feeds（每行一个源名称，如 telephony）</label>
+          <textarea id="f_feedsremove" placeholder="telephony"></textarea></div>
+        <div class="field wide"><label for="f_croncustom">自定义定时任务（每行一条 crontab）</label>
+          <textarea id="f_croncustom" placeholder="0 5 * * * /etc/init.d/network restart"></textarea>
+          <div class="sub">与上方「定时重启」一起写入 /etc/crontabs/root</div></div>
+        <div class="field wide"><label for="f_portforward">端口转发（每行一条：名称,协议,外部端口,内部IP,内部端口）</label>
+          <textarea id="f_portforward" placeholder="nas-web,tcp,8080,192.168.1.10,80"></textarea>
+          <div class="sub">协议可填 tcp / udp / tcpudp；生成 firewall redirect 规则</div></div>
+        <div class="field wide"><label for="f_fwcustom">防火墙 / 开机自定义命令（写入 /etc/rc.local，每次开机执行）</label>
+          <textarea id="f_fwcustom" placeholder="nft add rule inet fw4 input tcp dport 22 accept"></textarea></div>
+        <div class="field"><label for="f_embedname">预埋脚本文件名（放进固件 /root/）</label>
+          <input type="text" id="f_embedname" value="custom.sh" maxlength="64">
+          <div class="sub">如模式切换菜单脚本，刷机后 SSH 进去 sh /root/文件名 即可用</div></div>
+        <div class="field wide"><label for="f_embedscript">预埋脚本内容（留空则不预埋）</label>
+          <textarea id="f_embedscript" style="min-height:120px" placeholder="#!/bin/sh&#10;echo hello XWRT"></textarea></div>
+      </div>
+    </fieldset>
+  </section>
+
+</div>
+
+<div class="side">
+  <section class="card" id="sec-summary">
+    <h2>编译摘要</h2>
+    <div class="kv"><span>设备</span><b id="sumDevice">—</b></div>
+    <div class="kv"><span>已选插件</span><b id="sumPlugins">0 个</b></div>
+    <div class="kv"><span>预估固件体积</span><b id="sumSize">—</b></div>
+    <div class="meter"><i id="sizeBar" style="width:0%"></i></div>
+    <div class="kv"><span id="sumCapLabel">闪存容量</span><b id="sumCap">—</b></div>
+    <div id="alerts"></div>
+    <label class="switch hidden" id="wrapOverride"><input type="checkbox" id="f_override">体积可能超限，我仍要继续</label>
+    <div class="btn-row">
+      <button class="btn small" id="btnExport" type="button">导出方案 JSON</button>
+      <button class="btn small" id="btnImport" type="button">导入方案</button>
+      <input type="file" id="fileImport" accept=".json,application/json" class="hidden">
+    </div>
+    <p class="hint" style="margin:8px 0 0">导出不含任何密码和 Token，可放心保存；导入后需重新填密码。</p>
+  </section>
+
+  <section class="card" id="sec-output">
+    <h2><span class="no">4</span>生成文件</h2>
+    <p class="hint">随左侧选择实时更新。下载「完整仓库包」后，把解压内容放进你的 GitHub 私有仓库根目录即可编译。</p>
+    <div class="tabs" id="outTabs"></div>
+    <pre class="code" id="outCode"></pre>
+    <div class="btn-row">
+      <button class="btn" id="btnCopy" type="button">复制当前文件</button>
+      <button class="btn" id="btnDownloadOne" type="button">下载当前文件</button>
+      <button class="btn primary" id="btnDownloadZip" type="button">下载完整仓库包 .zip</button>
+    </div>
+    <p class="hint" id="copyMsg" style="margin:8px 0 0"></p>
+  </section>
+
+  <section class="card" id="sec-github">
+    <h2><span class="no">5</span>GitHub 在线编译</h2>
+    <p class="hint">先把仓库包放进你自己的 <b>Private</b> 仓库，再在这里填仓库信息点「开始编译」。Token 只保存在当前页面内存里，刷新后需重填；它不会上传到任何服务器，只由你的浏览器直接发往 GitHub API。Token 需要 <span class="mono">repo</span> + <span class="mono">workflow</span> 权限（细粒度 Token 需 Actions、Contents 与 Workflows 读写；Workflows 读写让页面能在仓库 workflow 是旧版时自动更新它，避免 422 Unexpected inputs 和 checkout 报 couldn't find remote ref）。点「检查仓库」会同时核对 workflow 是否声明了页面发送的全部 inputs（device / source_repo / source_branch / payload_b64）、checkout 是否按分支拉取。点「检查仓库」或「开始编译」时，页面还会把仓库包里的全部 <span class="mono">configs/*.config</span> 种子配置（如迅雷下载宝 <span class="mono">xunlei-timecloud.config</span>、Newifi Mini Y1 <span class="mono">newifi-y1.config</span>）自动同步到仓库 <span class="mono">configs/</span> 目录：缺失的创建、内容不同的更新、相同的跳过，不用再手动上传这两个文件。同步的只是不含密码的默认预设种子配置，页面当前含 Wi-Fi / root / 宽带密码的生成配置不会写入 <span class="mono">configs/</span>；同步失败（比如 Token 缺 Contents 读写权限）只会给出提示，不会阻断编译。没有 Token 也能用上面的文件手动上传触发。</p>
+    <div class="form-grid">
+      <div class="field"><label for="g_owner">GitHub 用户名</label><input type="text" id="g_owner" autocomplete="off" placeholder="your-name"></div>
+      <div class="field"><label for="g_repo">仓库名</label><input type="text" id="g_repo" autocomplete="off" placeholder="openwrt-build"></div>
+      <div class="field"><label for="g_branch">分支</label><input type="text" id="g_branch" value="main"></div>
+      <div class="field"><label for="g_workflow">Workflow 文件名</label><input type="text" id="g_workflow" value="build-openwrt.yml"></div>
+      <div class="field wide"><label for="g_token">GitHub Token</label>
+        <input type="password" id="g_token" autocomplete="off" placeholder="ghp_… 或 github_pat_…"></div>
+      <div class="field wide"><label class="switch"><input type="checkbox" id="g_sendsecrets">
+        把 Wi-Fi / root / 宽带密码一并发送到私有仓库编译</label>
+        <div class="sub">不勾选则发送的配置里密码为空，刷完需手动设置；勾选时密码会出现在该私有仓库的 Actions 运行记录中，只对有仓库权限的人可见</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="btnTestRepo" type="button">检查仓库</button>
+      <button class="btn primary" id="btnBuild" type="button">开始编译</button>
+      <button class="btn" id="btnLatest" type="button">查询最近一次编译</button>
+      <button class="btn ghost hidden" id="btnStopPoll" type="button">停止跟踪</button>
+    </div>
+    <div class="status-box" id="ghStatus"></div>
+    <div class="status-box" id="syncStatus"></div>
+    <details style="margin-top:14px">
+      <summary style="cursor:pointer;min-height:36px">手动编译步骤（不用 Token）</summary>
+      <ol style="font-size:13.5px;padding-left:20px;margin:8px 0">
+        <li>在 GitHub 建一个 <b>Private</b> 仓库，把仓库包解压后的全部文件上传到根目录（含隐藏的 <span class="mono">.github</span> 文件夹）。</li>
+        <li>打开仓库的 Actions 页，选「Build XWRT Custom」，点 Run workflow。</li>
+        <li>等编译完成（一般 40 分钟到 2 小时），在该次运行页面底部的 Artifacts 下载固件。</li>
+        <li>以后改配置：回本页改好，重新下载仓库包覆盖上传，再 Run workflow；或填 Token 在本页一键触发。填了 Token 时，点「检查仓库」或「开始编译」还会自动把 <span class="mono">configs/*.config</span> 种子配置同步到仓库，新设备配置不用再手动上传。</li>
+      </ol>
+    </details>
+  </section>
+</div>
+</main>
+<section class="card upgrade" id="sec-upgrade">
+    <h2><span class="no">6</span>升级说明：不用删虚拟机重建</h2>
+    <p class="hint">x86 虚拟机（ESXi / PVE / VMware）里的 OpenWrt 完全可以在后台直接升级、保留全部配置，不必每次删虚拟机、用新镜像重建。K2P、N1 等实体设备同理。</p>
+
+    <h3>方法一：LuCI 后台 sysupgrade 升级（推荐，适合 XWRT 自编译固件）</h3>
+    <ol>
+      <li>先备份：后台「系统 → 备份/升级 → 下载备份」，虚拟机再顺手打一个快照，出问题可回滚。</li>
+      <li>在本页重新编译（或到 GitHub Actions 的 Artifacts）下载新固件。x86 选 <code>*-squashfs-combined-efi.img.gz</code> 或 <code>*-ext4-combined-efi.img.gz</code> 这类 combined 镜像（与现在用的文件系统类型保持一致，别 squashfs / ext4 混刷）；K2P 等路由器选 <code>*-sysupgrade.bin</code>。</li>
+      <li>打开当前 OpenWrt 后台「系统 → 备份/升级 → 刷写新固件」，选择刚下载的文件，<b>勾选「保留设置」</b>，点刷写。</li>
+      <li>等 1–3 分钟自动重启，IP、Wi-Fi、插件配置都还在，虚拟机的网卡、磁盘、MAC 地址也都没变。</li>
+    </ol>
+    <ul>
+      <li>命令行等价操作：把固件传到 <code>/tmp</code> 后执行 <code>sysupgrade -v /tmp/固件文件名</code>（默认保留配置；<code>sysupgrade -b /tmp/backup.tar.gz</code> 是先备份）。</li>
+      <li>用 luci-app-partexp 扩过容的：sysupgrade 后分区可能恢复成镜像大小，数据分区/扩容需重新扩一次，升级前务必备份重要数据。</li>
+      <li>跨大版本（如 23.05 → 24.10）或换源码（官方 ↔ ImmortalWrt / LEDE）时，保留配置偶尔会出兼容问题，建议先备份、升级后检查一遍，异常就恢复出厂再导入备份。</li>
+    </ul>
+
+    <h3>方法二：在线升级（Attended Sysupgrade）</h3>
+    <p style="font-size:14px;margin:6px 0">勾选插件区的 <b>luci-app-attendedsysupgrade（在线升级）</b> 编进固件后，后台会出现「系统 → Attended Sysupgrade」：点检查新版本，它会向 ASU 服务器请求一个包含你已装软件包清单的新固件，下载后自动刷写并保留配置，类似手机的 OTA。</p>
+    <ul>
+      <li>注意：默认连接的是 OpenWrt 官方 ASU 服务器，只认官方发行版/快照的软件包。XWRT 自编译固件里的第三方插件（OpenClash、iStore、KuCat 等）官方服务器没有，请求可能失败或升级后插件丢失。</li>
+      <li>所以自编译固件最稳的「在线升级」就是方法一：Actions 编好 → 下载 → 后台刷写保留配置，全程不用动虚拟机。真想用 OTA，需要自建 ASU 服务器指向自己的固件源，个人自用一般不值得。</li>
+    </ul>
+  </section>
+
+<footer>XWRT · 固件体积为粗略估算，实际以编译结果为准；刷机前请确认设备型号与固件 profile 完全对应，并保留原厂固件与救砖方法。含密码的脚本只放 Private 仓库。</footer>
+</div>
+
+<div class="bottombar">
+  <div class="grow"><b id="barDevice">—</b><span id="barInfo"></span></div>
+  <a class="btn" href="#sec-output" style="text-decoration:none;display:inline-flex;align-items:center">生成文件</a>
+  <a class="btn primary" href="#sec-github" style="text-decoration:none;display:inline-flex;align-items:center">去编译</a>
+</div>
+
+<script>
+"use strict";
+/* ---------- 数据 ---------- */
+var DEVICES=[
+ {id:"x86_64",name:"x86_64 软路由",target:"x86",subtarget:"64",profile:"generic",flash:null,ram:"≥2GB",base:110,wifi:false,
+  note:"工控机 / 虚拟机通用，出 combined-efi 镜像",capLabel:"根分区（可调）"},
+ {id:"k2p",name:"斐讯 K2P",target:"ramips",subtarget:"mt7621",profile:"phicomm_k2p",flash:16,ram:"128MB",base:7.5,wifi:true,
+  note:"16MB 闪存，插件必须精简，Docker / AdGuard 基本装不下"},
+ {id:"n1",name:"斐讯 N1 盒子",target:"armvirt",subtarget:"64",profile:"Default",flash:8192,ram:"2GB",base:120,wifi:true,
+  note:"armvirt 通用包，刷入 eMMC 需配合打包工具；也可改用 amlogic 源码",capLabel:"eMMC 8GB"},
+ {id:"newifi-d2",name:"Newifi D2（新路由3）",target:"ramips",subtarget:"mt7621",profile:"d-team_newifi-d2",flash:32,ram:"512MB",base:8,wifi:true,
+  note:"32MB 闪存，可装 OpenClash 等中型插件"},
+ {id:"xunlei-timecloud",name:"迅雷下载宝（Thunder Timecloud）",target:"ramips",subtarget:"mt7621",profile:"thunder_timecloud",flash:16,ram:"256MB",base:7.2,wifi:false,
+  note:"MT7621AT 双核 880MHz · 单千兆网口 · USB 3.0 · 无 Wi-Fi；定位下载机/NAS，单网口接主路由 LAN，用静态 IP（预设 192.168.2.4）或 DHCP 客户端接入，不能单独分 WAN/LAN 做主路由",
+  detail:"下载宝说明：这是迅雷下载宝 Timecloud 的 profile，别和玩客云/赚钱宝混淆，那是完全不同的硬件。只有一个网口、没有无线，适合插在主路由 LAN 上当下载机/NAS：预设用静态 IP 192.168.2.4 + 网关/DNS 指向主路由，也可以改成 DHCP 客户端从主路由自动获取地址（在主路由里给它做 MAC 静态绑定更方便找后台）。16MB 闪存装不下 Samba4 + aria2 + Transmission 全家桶，预设的 SMB 共享用轻量的 ksmbd 代替 Samba4；生成的 .config 会自动带上 USB 存储/挂载与 ext4、NTFS 驱动，插 USB 硬盘即可做下载盘。首次刷机前保留原厂固件与救砖方法，已是 OpenWrt 的用 sysupgrade 包升级。",
+  extraConfig:["CONFIG_PACKAGE_block-mount=y   # USB 硬盘自动挂载（下载盘）",
+   "CONFIG_PACKAGE_kmod-usb-storage=y",
+   "CONFIG_PACKAGE_kmod-usb-storage-uas=y",
+   "CONFIG_PACKAGE_kmod-fs-ext4=y",
+   "CONFIG_PACKAGE_kmod-fs-ntfs3=y   # 读 NTFS 移动硬盘"]},
+ {id:"newifi-y1",name:"百度/联想 Newifi Mini Y1",target:"ramips",subtarget:"mt7620",profile:"lenovo_newifi-y1",flash:16,ram:"128MB",base:7,wifi:true,
+  note:"MT7620A 单核 580MHz · 百兆网口 · 双频 AC1200；性能弱、16MB 闪存只适合精简插件，OpenClash 等重插件不建议",
+  detail:"Newifi Mini Y1 说明：刷机前看清机身标签是 Y1（Newifi Mini），别和 Y1S、D1、D2 混淆，profile 不通用。MT7620A 单核 580MHz + 128MB 内存 + 百兆网口，性能明显弱于 K2P：适合做精简家用路由/AP（预设只有主题、终端、UPnP、DDNS、定时重启），OpenClash、PassWall、AdGuard Home 这类重插件即使勉强编进去跑起来也吃力，不建议。双频 AC1200 无线可用，SSID/密码在默认设置区填。"},
+ {id:"redmi-ax6000",name:"红米 AX6000",target:"mediatek",subtarget:"filogic",profile:"xiaomi_redmi-router-ax6000",flash:128,ram:"512MB",base:18,wifi:true,
+  note:"注意原厂分区与 ubootmod 布局两种固件别刷错"},
+ {id:"r2s",name:"NanoPi R2S",target:"rockchip",subtarget:"armv8",profile:"friendlyarm_nanopi-r2s",flash:null,ram:"1GB",base:95,wifi:false,
+  note:"microSD 启动，适合做旁路由",capLabel:"microSD（可调）"},
+ {id:"r5s",name:"NanoPi R5S",target:"rockchip",subtarget:"armv8",profile:"friendlyarm_nanopi-r5s",flash:null,ram:"2/4GB",base:95,wifi:false,
+  note:"双 2.5G 网口，microSD / eMMC 启动",capLabel:"存储卡（可调）"},
+ {id:"rpi4",name:"树莓派 4B",target:"bcm27xx",subtarget:"bcm2711",profile:"rpi-4",flash:null,ram:"2–8GB",base:85,wifi:true,
+  note:"microSD 启动，单网口做主路由需 USB 网卡或 VLAN",capLabel:"microSD（可调）"}
+];
+/* 新设备的默认预设插件（同时用作仓库包 configs/ 里种子配置的插件清单）。
+   下载宝 16MB 闪存：aria2 + Transmission + SMB 共享，但 Samba4 太大，
+   SMB 用轻量 ksmbd 代替；主题也用最轻的 Bootstrap 给下载插件腾空间。 */
+var DEVICE_SEED_PLUGINS={
+ "xunlei-timecloud":["theme-bootstrap","aria2","transmission","ksmbd","ttyd"],
+ "newifi-y1":["theme-kucat","kucat-config","ttyd","upnp","ddns","autoreboot"]
+};
+var CATS=[
+ ["base","基础必选（已锁定）"],["istore","iStore 应用商店"],["sys","系统工具"],["service","常用服务"],["theme","主题"],
+ ["proxy","代理与服务"],["docker","Docker"],["storage","网络存储"],["vpn","VPN"],["network","网络功能"]
+];
+/* 勾选任意 iStore 插件时，diy-part1.sh 自动添加的软件源 */
+var ISTORE_FEEDS=[
+ "src-git istore https://github.com/linkease/istore.git;main",
+ "src-git nas https://github.com/linkease/nas-packages.git;master",
+ "src-git nas_luci https://github.com/linkease/nas-packages-luci.git;main"
+];
+/* id,名称,包名,体积MB,分类,说明,第三方源,必选(1=锁定),适用设备提醒(可选,缺省按体积推导) */
+var PLUGINS=[
+ ["luci","LuCI 后台","luci",0,"base","Web 管理后台核心，缺了无法进入后台",0,1],
+ ["luci-ssl","LuCI SSL（HTTPS 后台）","luci-ssl",0,"base","后台 HTTPS 支持",0,1],
+ ["luci-i18n-zh-cn","中文语言包","luci-i18n-base-zh-cn",0,"base","LuCI 简体中文界面",0,1],
+ ["dnsmasq-full","dnsmasq-full","dnsmasq-full",0,"base","DNS + DHCP 服务（完整版，代理插件也依赖它）",0,1],
+ ["firewall4","firewall4 防火墙","firewall4",0,"base","nftables 防火墙，缺了无法正常转发/NAT",0,1],
+ ["odhcpd","odhcpd","odhcpd",0,"base","DHCPv6 / 路由通告（RA）服务端",0,1],
+ ["odhcp6c","odhcp6c","odhcp6c",0,"base","DHCPv6 客户端，WAN 获取 IPv6 前缀",0,1],
+ ["wpad","wpad 无线加密","wpad",0,"base","Wi-Fi WPA2/WPA3 加密，无线设备必需",0,1],
+ ["ca-bundle","ca-bundle 证书","ca-bundle",0,"base","CA 根证书，HTTPS / 软件源校验必需",0,1],
+ ["curl","curl","curl",0,"base","命令行下载工具，插件更新/订阅依赖",0,1],
+ ["uhttpd","uhttpd Web 服务器","uhttpd",0,"base","LuCI 后台的 Web 服务器，缺了打不开后台",0,1],
+ ["istore","iStore 商店本体","luci-app-store",3.5,"istore","iStore 应用商店，刷完后在后台一键装插件；K2P 16MB 闪存不建议装，x86 / N1 更适合",1],
+ ["istore-quickstart","iStoreOS 快速设置","luci-app-quickstart",1.5,"istore","快速设置 / 网络向导（iStoreOS 风格首页与向导）；建议与 iStore 商店本体一起勾",1],
+ ["istore-filemanager","文件管理器","luci-app-filemanager",1,"istore","网页文件管理器，浏览、上传、下载路由器文件；建议与 iStore 商店本体一起勾",1],
+ ["ttyd","TTYD 网页终端","luci-app-ttyd",0.4,"sys","浏览器里直接开 SSH 终端",0],
+ ["autoreboot","定时重启","luci-app-autoreboot",0.1,"sys","按计划重启路由器",0],
+ ["filetransfer","文件传输","luci-app-filetransfer",0.2,"sys","网页上传下载文件到路由器",0],
+ ["diskman","磁盘管理","luci-app-diskman",1.2,"sys","分区、格式化、挂载管理（配合 partexp 扩容）；x86 / N1 / 带 USB 硬盘的设备适用，K2P 无存储接口基本用不上",0,0,"x86/N1 适用 · K2P 不适用"],
+ ["acme","ACME 证书","luci-app-acme",0.6,"sys","自动申请 Let's Encrypt 证书",0],
+ ["watchcat","Watchcat 断线重启","luci-app-watchcat",0.1,"sys","断网自动重启或重连",0],
+ ["ramfree","释放内存","luci-app-ramfree",0.05,"sys","一键清理缓存",0],
+ ["htop","htop","htop",0.3,"sys","命令行进程监控",0],
+ ["sftp","SFTP 服务","openssh-sftp-server",0.4,"sys","用 WinSCP 等工具传文件",0],
+ ["netdata","Netdata 监控","luci-app-netdata",6,"sys","实时性能监控面板",1],
+ ["partexp","一键分区扩容 partexp","luci-app-partexp",1.2,"sys","一键格式化剩余空间、扩容 overlay/根分区、自动挂载；仅 x86 虚拟机 / N1 / 树莓派等可扩容存储适用，K2P 等小闪存路由器不适用；操作会格式化所选分区，先备份",1,0,"x86/N1 适用 · K2P 不适用"],
+ ["advanced","高级设置","luci-app-advanced",0.3,"sys","系统高级设置（内核参数、文件编辑等进阶选项），改前先备份配置",1],
+ ["attendedsysupgrade","在线升级 Attended Sysupgrade","luci-app-attendedsysupgrade",0.8,"sys","后台在线检查并升级固件（OTA 式）；默认走官方 ASU 服务器，自编译第三方插件可能无法保留，详见下方「升级说明」",0,0,"x86/N1/路由器均可"],
+ ["cpufreq","CPU 频率调节","luci-app-cpufreq",0.1,"sys","调节 CPU 频率/性能模式，降温省电；x86 与 ARM 盒子效果明显，K2P 作用有限",1],
+ ["temp-status","温度状态","luci-app-temp-status",0.1,"sys","在后台状态页显示 CPU 温度",1],
+ ["wechatpush","微信推送 PushBot","luci-app-wechatpush",0.5,"sys","路由器状态/上线提醒推送到微信（PushBot），需自行配置推送渠道",1],
+ ["socat","Socat 端口转发","luci-app-socat",0.5,"service","TCP/UDP 端口转发与协议转换",0],
+ ["vlmcsd","KMS 激活服务","luci-app-vlmcsd",0.3,"service","局域网 KMS 激活服务器（vlmcsd）",1],
+ ["ddns-go","DDNS-Go","luci-app-ddns-go",4,"service","新一代动态 DNS，支持阿里云/腾讯云/Cloudflare 等，界面比传统 DDNS 好用；体积偏大，K2P 慎装",1,0,"x86/N1 优先 · K2P 慎装"],
+ ["lucky","Lucky 大吉","luci-app-lucky",5,"service","端口转发、DDNS、反向代理、内网穿透一站式工具；体积偏大，K2P 慎装",1,0,"x86/N1 优先 · K2P 慎装"],
+ ["usb-printer","USB 打印机共享","luci-app-usb-printer",0.3,"service","USB 打印机共享（p910nd），局域网电脑直接添加网络打印机；需设备有 USB 口",1,0,"N1/x86 适用"],
+ ["cups","CUPS 打印服务器","luci-app-cups",8,"service","完整打印/扫描服务器（配合 usb-printer），老打印机如 HP M1005 可网络打印；体积大，仅 x86 / N1 适用，K2P 不适用",1,0,"x86/N1 适用 · K2P 不适用"],
+ ["theme-kucat","KuCat 主题","luci-theme-kucat",1.2,"theme","清爽现代风格；勾选会自动勾上下方 KuCat 主题配置插件",1],
+ ["kucat-config","KuCat 主题配置","luci-app-kucat-config",0.3,"theme","KuCat 主题的配置插件（配色/背景/布局等设置项）；与 luci-theme-kucat 联动，勾主题自动勾选，单独勾它也会自动切到 KuCat 主题",1,0,"跟随 KuCat 主题"],
+ ["theme-argon","Argon 主题","luci-theme-argon",1.5,"theme","经典毛玻璃风格",1],
+ ["theme-design","Design 主题","luci-theme-design",1.0,"theme","简洁扁平风格",1],
+ ["theme-bootstrap","Bootstrap 主题","luci-theme-bootstrap",0.4,"theme","官方默认主题",0],
+ ["theme-material","Material 主题","luci-theme-material",0.5,"theme","Material Design 风格",0],
+ ["openclash","OpenClash","luci-app-openclash",9,"proxy","Clash 内核代理，功能最全",1],
+ ["passwall","PassWall","luci-app-passwall",6,"proxy","多协议代理客户端",1],
+ ["ssrplus","SSR Plus+（Hello World）","luci-app-ssr-plus",5,"proxy","老牌代理插件，菜单里显示为 Hello World",1],
+ ["adguardhome","AdGuard Home","luci-app-adguardhome",13,"proxy","全网广告过滤 DNS",0],
+ ["smartdns","SmartDNS","luci-app-smartdns",1.5,"proxy","智能 DNS 分流解析",0],
+ ["mosdns","MosDNS","luci-app-mosdns",9,"proxy","规则分流 DNS",1],
+ ["ddns","动态 DNS","luci-app-ddns",0.3,"proxy","DDNS 域名解析更新",0],
+ ["upnp","UPnP","luci-app-upnp",0.2,"proxy","自动端口映射",0],
+ ["frpc","frp 客户端","luci-app-frpc",4,"proxy","frp 内网穿透客户端（配合 frps 服务端）",0],
+ ["zerotier","ZeroTier","luci-app-zerotier",1.8,"proxy","虚拟局域网组网",0],
+ ["tailscale","Tailscale","luci-app-tailscale",13,"proxy","基于 WireGuard 的组网",1],
+ ["homeproxy","HomeProxy","luci-app-homeproxy",12,"proxy","基于 sing-box 的代理插件，规则分流；内核体积大、吃内存，x86 / N1 适用，K2P 不适用",1,0,"x86/N1 适用 · K2P 不适用"],
+ ["daed","daed (dae)","luci-app-daed",15,"proxy","基于 eBPF 的高性能透明代理，需内核 eBPF 支持；x86 / N1 适用，K2P 不适用，编译失败率相对高",1,0,"x86/N1 适用 · K2P 不适用"],
+ ["dockerman","Dockerman JS","luci-app-dockerman",28,"docker","Docker 容器管理 JS 版（含引擎依赖），x86 / N1 适用，K2P 装不下",0,0,"x86/N1 适用 · K2P 不适用"],
+ ["samba4","SMB 文件共享（Samba4）","luci-app-samba4",6,"storage","Windows 网络共享，功能全但体积大；迅雷下载宝/K2P 等 16MB 设备请改用下方轻量 ksmbd",0],
+ ["ksmbd","SMB 文件共享（ksmbd 轻量版）","luci-app-ksmbd",0.8,"storage","内核 ksmbd 的 SMB 共享，功能比 Samba4 简单但体积小得多；迅雷下载宝等 16MB 设备做 NAS 优先选它，与 Samba4 二选一",0,0,"16MB 设备做 NAS 首选"],
+ ["aria2","Aria2 下载","luci-app-aria2",3.5,"storage","离线下载（迅雷下载宝做下载机的主力，需挂 USB 硬盘）",0],
+ ["qbittorrent","qBittorrent","luci-app-qbittorrent",18,"storage","BT 下载客户端",0],
+ ["minidlna","MiniDLNA","luci-app-minidlna",2,"storage","局域网媒体服务",0],
+ ["vsftpd","FTP 服务","luci-app-vsftpd",0.4,"storage","vsftpd 文件传输",0],
+ ["hdidle","硬盘休眠","luci-app-hd-idle",0.2,"storage","USB 硬盘自动休眠（hd-idle）",0],
+ ["openlist","OpenList 网盘聚合","luci-app-openlist",12,"storage","网盘/本地存储聚合挂载（原 AList 的继任项目），WebDAV/直链分享；体积大，x86 / N1 适用，K2P 不适用",1,0,"x86/N1 适用 · K2P 不适用"],
+ ["nfs","NFS 文件共享","luci-app-nfs",1.5,"storage","NFS 服务，Linux/播放器挂载共享目录",0],
+ ["wireguard","WireGuard","luci-proto-wireguard",0.6,"vpn","现代 VPN 协议",0],
+ ["openvpn","OpenVPN","luci-app-openvpn",2.2,"vpn","OpenVPN 服务端/客户端",0],
+ ["ipsec","IPsec (strongSwan)","luci-app-ipsec-vpnd",4,"vpn","IPsec VPN 服务",0],
+ ["openvpn-server","OpenVPN 服务器","luci-app-openvpn-server",2.5,"vpn","一键搭建 OpenVPN 服务器并生成客户端配置（LEDE/ImmortalWrt 常见）",1],
+ ["wireguard-app","WireGuard 配置界面","luci-app-wireguard",0.3,"vpn","WireGuard 的 LuCI 配置界面，与上方 WireGuard 协议包配合使用，建议一起勾",0],
+ ["easytier","EasyTier 组网","luci-app-easytier",6,"vpn","国产虚拟组网工具，异地组网/内网穿透，配置简单；体积偏大，K2P 慎装",1,0,"x86/N1 优先 · K2P 慎装"],
+ ["sqm","SQM QoS","luci-app-sqm",0.5,"network","智能队列，降延迟",0],
+ ["mwan3","MWAN3 多拨负载","luci-app-mwan3",0.6,"network","多 WAN 负载均衡",0],
+ ["nlbwmon","流量统计","luci-app-nlbwmon",0.4,"network","按设备统计流量",0],
+ ["banip","banIP","luci-app-banip",0.6,"network","IP 黑名单防护",0],
+ ["statistics","系统统计图表","luci-app-statistics",1.2,"network","collectd 图表",0],
+ ["wol","网络唤醒","luci-app-wol",0.2,"network","Wake-on-LAN",0],
+ ["udpxy","udpxy 组播转单播","luci-app-udpxy",0.2,"network","IPTV 组播转发",0],
+ ["igmpproxy","IGMP Proxy","luci-app-igmpproxy",0.2,"network","组播代理",0],
+ ["arpbind","IP/MAC 绑定","luci-app-arpbind",0.1,"network","IP 与 MAC 地址绑定，防 ARP 欺骗、固定设备 IP",1],
+ ["onliner","在线用户","luci-app-onliner",0.2,"network","查看当前在线设备/用户列表与连接数",1],
+ ["turboacc","Turbo ACC 网络加速","luci-app-turboacc",1.5,"network","流量卸载 Shortcut-FE / BBR / 全锥 NAT 加速；与 SQM、代理 TUN 模式可能冲突，一般二选一；MT7621（K2P/Newifi）可用",1],
+ ["iptvhelper","IPTV 助手","luci-app-iptvhelper",0.3,"network","IPTV 组播转单播、udpxy/igmpproxy 一键配置辅助",1],
+ ["eqos","EQoS 限速","luci-app-eqos",0.2,"network","按 IP 段简单限速，防单台设备占满带宽",1],
+ ["timecontrol","上网时间控制","luci-app-timecontrol",0.2,"network","按设备/MAC 设置允许上网的时间段（管孩子上网常用）",1],
+ ["passwall2","PassWall 2","luci-app-passwall2",6,"proxy","PassWall 第二代，多协议代理；与 PassWall/OpenClash/SSR+ 功能重叠，一般只留一个",1],
+ ["clash","Clash","luci-app-clash",8,"proxy","早期 Clash 插件（OpenClash 的前身类），新固件更推荐 OpenClash/Momo/Nikki",1,0,"x86/N1 优先 · K2P 慎装"],
+ ["momo","Momo","luci-app-momo",12,"proxy","基于 sing-box 的代理插件（菜单 Momo）；内核体积大，与 OpenClash/HomeProxy/Nikki 重叠，一般只留一个",1,0,"x86/N1 适用 · K2P 不适用"],
+ ["nikki","Nikki","luci-app-nikki",12,"proxy","基于 Mihomo(Clash.Meta) 的代理插件；体积大，与 OpenClash/Momo 重叠，一般只留一个",1,0,"x86/N1 适用 · K2P 不适用"],
+ ["ikoolproxy","iKoolProxy 滤广告","luci-app-ikoolproxy",3,"proxy","KoolProxy 广告过滤（HTTPS 需装证书）",1],
+ ["dnsfilter","DNS 过滤器","luci-app-dnsfilter",0.5,"proxy","基于 dnsmasq 的广告/域名过滤，轻量",1],
+ ["adblock","Adblock","luci-app-adblock",0.8,"proxy","官方源广告拦截（dnsmasq 黑名单）；与 AdGuard Home 二选一",0],
+ ["unblockmusic","解除网易云音乐播放限制","luci-app-unblockmusic",3,"service","UnblockNeteaseMusic，解锁灰色歌曲",1],
+ ["aliyundrive-fuse","阿里云盘 FUSE","luci-app-aliyundrive-fuse",6,"storage","阿里云盘挂载为本地目录（FUSE）",1,0,"x86/N1 优先 · K2P 慎装"],
+ ["aliyundrive-webdav","阿里云盘 WebDAV","luci-app-aliyundrive-webdav",8,"storage","阿里云盘转 WebDAV 服务，播放器/文件管理器挂载",1,0,"x86/N1 优先 · K2P 慎装"],
+ ["baidupcs-web","百度网盘","luci-app-baidupcs-web",6,"storage","百度网盘 Web 客户端，下载/管理网盘文件",1,0,"x86/N1 优先 · K2P 慎装"],
+ ["linkease","易有云完整版","luci-app-linkease",5,"storage","易有云（LinkEase）远程访问/文件管理完整版；与 iStore 文件管理器功能有重叠",1,0,"x86/N1 优先 · K2P 慎装"],
+ ["transmission","Transmission","luci-app-transmission",2.5,"storage","BT 下载客户端（轻量，迅雷下载宝预设已带）",0],
+ ["amule","aMule 电驴","luci-app-amule",4,"storage","aMule/eD2k 下载设置",1],
+ ["cifs-mount","挂载 SMB 网络共享","luci-app-cifs-mount",1.5,"storage","把局域网 SMB/CIFS 共享挂载到本机目录",0],
+ ["mentohust","MentoHUST 校园网认证","luci-app-mentohust",0.5,"network","锐捷校园网 802.1X 认证客户端",1],
+ ["kspeeder","KSpeeder","luci-app-kspeeder",2,"service","网络加速/多线聚合类工具",1],
+ ["oaf","OAF 行为管理","luci-app-oaf",2,"network","应用过滤/行为管理（识别并限制应用流量），需内核模块支持",1],
+ ["gecoosac","集客 AC 控制器","luci-app-gecoosac",2,"network","集客（Gecoos）AP 集中管理 AC 控制器",1],
+ ["ddnsto","DDNSTO 远程控制","luci-app-ddnsto",3,"service","DDNSTO 内网穿透/远程访问路由器后台",1],
+ ["nps","Nps 内网穿透","luci-app-nps",4,"service","NPS 内网穿透客户端（需自备 nps 服务端）",1],
+ ["frps","frp 服务端","luci-app-frps",4,"proxy","frp 内网穿透服务端（有公网 IP 的设备上跑，配合 frpc）",0],
+ ["lxc","LXC 容器管理器","luci-app-lxc",8,"docker","LXC 轻量容器管理；x86 / N1 适用，K2P 不适用",0,0,"x86/N1 适用 · K2P 不适用"],
+ ["qiyou","奇游联机宝","luci-app-qiyou",3,"service","奇游游戏加速/联机宝插件（需奇游账号）",1],
+ ["uuplugin","UU 游戏加速器","luci-app-uuplugin",5,"service","网易 UU 主机/游戏加速插件（需 UU 会员）",1],
+ ["xlnetacc","迅雷快鸟","luci-app-xlnetacc",0.5,"service","迅雷快鸟宽带提速（需迅雷会员、运营商支持）",1],
+ ["airplay2","AirPlay 2 音频接收器","luci-app-airplay2",2,"service","把路由器变 AirPlay 2 音频接收端（接 USB 声卡/音箱）",1],
+ ["p910nd","p910nd 打印服务器","luci-app-p910nd",0.2,"service","p910nd 轻量 USB 打印共享，与 usb-printer 二选一即可",0],
+ ["omcproxy","组播代理 omcproxy","luci-app-omcproxy",0.3,"network","IPv4/IPv6 组播代理（IPTV 组播转发），与 igmpproxy/udpxy 按需选",0],
+ ["diag-core","网络诊断","luci-app-diag-core",0.3,"network","后台网络诊断工具（ping/traceroute/nslookup 界面）",0],
+ ["qos","QoS（传统）","luci-app-qos",0.3,"network","传统 QoS 限速；与 SQM 原理重叠，一般二选一，优先 SQM",0],
+ ["n2n","N2N VPN","luci-app-n2n",0.8,"vpn","N2N 虚拟局域网组网",1],
+ ["softether","SoftEther VPN","luci-app-softether",6,"vpn","SoftEther VPN 服务端/客户端，多协议",1,0,"x86/N1 优先 · K2P 慎装"],
+ ["pushbot","全能推送 PushBot","luci-app-pushbot",0.5,"sys","全能推送（上线/流量等通知到微信等渠道），与微信推送二选一",1],
+ ["aliddns","阿里 DDNS","luci-app-aliddns",0.3,"service","阿里云域名动态解析；DDNS-Go 已能覆盖，一般二选一",1]
+].map(function(p){return{id:p[0],name:p[1],pkg:p[2],size:p[3],cat:p[4],desc:p[5],third:!!p[6],required:!!p[7],
+ fit:p[8]||(p[7]?"全设备必选":p[3]>=9?"建议 x86/N1/大闪存 · K2P 不建议":p[3]>=3.5?"K2P 慎装（16MB 闪存）":"多数设备可用")};});
+var REQUIRED_PLUGINS=PLUGINS.filter(function(p){return p.required;});
+var THEME_OF={"theme-kucat":"kucat","theme-argon":"argon","theme-design":"design","theme-bootstrap":"bootstrap","theme-material":"material"};
+var PLUGIN_OF_THEME={kucat:"theme-kucat",argon:"theme-argon",design:"theme-design",bootstrap:"theme-bootstrap",material:"theme-material"};
+
+var state={device:"k2p",plugins:{},tab:"config"};
+PLUGINS.forEach(function(p){state.plugins[p.id]=!!p.required;});
+
+/* ---------- 工具 ---------- */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function q(s){return "'"+String(s==null?"":s).replace(/'/g,"'\\''")+"'";}
+function device(){return DEVICES.filter(function(d){return d.id===state.device;})[0];}
+function selectedPlugins(){return PLUGINS.filter(function(p){return state.plugins[p.id];});}
+function isIP(s){var m=/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s||"");return !!m&&m.slice(1).every(function(n){return +n<=255;});}
+function download(name,content,type){
+  var blob=content instanceof Blob?content:new Blob([content],{type:type||"text/plain;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function b64utf8(str){
+  var bytes=new TextEncoder().encode(str),bin="";
+  bytes.forEach(function(b){bin+=String.fromCharCode(b);});
+  return btoa(bin);
+}
+
+/* ---------- 读取设置 ---------- */
+var FIELDS=["mode","hostname","fwname","fwversion","timezone","lang","theme","ntp","lanip","netmask","gateway","dns",
+ "dhcpstart","dhcplimit","dhcplease","wanproto","pppoeuser","pppoepass","wanip","wanmask","wangateway","wandns","ula","ipv6mode",
+ "ssid24","ssid5","encryption","wifikey","country","channel24","channel5","htmode24","htmode5","txpower",
+ "rootpass","sshport","sshroot","sshkey","luciport","source","rootfs","crontime",
+ "static","exclude","custom","feedsadd","feedsremove","croncustom","portforward","fwcustom","embedname","embedscript"];
+var CHECKS=["dhcp","filteraaaa","wifienabled","sshpass","https","cronreboot"];
+function readSettings(){
+  var s={};
+  FIELDS.forEach(function(f){s[f]=$("f_"+f).value.trim();});
+  CHECKS.forEach(function(f){s[f]=$("f_"+f).checked;});
+  if(!s.ipv6mode)s.ipv6mode="auto";
+  s.ipv6=s.ipv6mode!=="off";
+  return s;
+}
+function applySettings(s){
+  if(s.ipv6mode==null&&s.ipv6!=null)s.ipv6mode=s.ipv6?"auto":"off";
+  FIELDS.forEach(function(f){if(s[f]!=null)$("f_"+f).value=s[f];});
+  CHECKS.forEach(function(f){if(s[f]!=null)$("f_"+f).checked=!!s[f];});
+}
+
+/* ---------- 生成文件 ---------- */
+var XWRT_LOGO_SVG="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\">\n<defs>\n<linearGradient id=\"bg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n<stop offset=\"0\" stop-color=\"#0f172a\"/>\n<stop offset=\"1\" stop-color=\"#1e293b\"/>\n</linearGradient>\n</defs>\n<rect x=\"24\" y=\"24\" width=\"464\" height=\"464\" rx=\"104\" fill=\"url(#bg)\"/>\n<line x1=\"362\" y1=\"150\" x2=\"150\" y2=\"362\" stroke=\"#f8fafc\" stroke-width=\"34\" stroke-linecap=\"square\"/>\n<line x1=\"150\" y1=\"150\" x2=\"362\" y2=\"362\" stroke=\"#38bdf8\" stroke-width=\"34\" stroke-linecap=\"square\"/>\n</svg>\n";
+function embedName(s){
+  var n=String((s&&s.embedname)||"custom.sh").split("/").pop().replace(/[^A-Za-z0-9._-]/g,"");
+  return n||"custom.sh";
+}
+/* opt 可选: {device:指定设备, pluginIds:指定插件清单, seed:true 种子配置}
+   仓库包 configs/ 里的种子配置用它生成，不受当前页面选择影响 */
+function genConfig(s,opt){
+  opt=opt||{};
+  var d=opt.device||device(),L=[];
+  L.push("# XWRT 编译配置片段 —— 由 XWRT 在线定制编译站生成");
+  L.push("# 设备: "+d.name+"  target="+d.target+" subtarget="+d.subtarget+" profile="+d.profile);
+  if(opt.seed)L.push("# 这是该设备的默认预设种子配置（configs/"+d.id+".config）；手动编译时复制为 config.fragment 或源码根目录的 .config 后执行 make defconfig");
+  else L.push("# 用法: 复制为源码根目录的 .config 后执行 make defconfig");
+  L.push("CONFIG_TARGET_"+d.target+"=y");
+  L.push("CONFIG_TARGET_"+d.target+"_"+d.subtarget+"=y");
+  if(d.profile==="Default")L.push("CONFIG_TARGET_"+d.target+"_"+d.subtarget+"_Default=y");
+  else L.push("CONFIG_TARGET_"+d.target+"_"+d.subtarget+"_DEVICE_"+d.profile+"=y");
+  if(d.id==="x86_64"){L.push("CONFIG_GRUB_EFI_IMAGES=y");L.push("CONFIG_TARGET_IMAGES_GZIP=y");}
+  if(d.extraConfig){L.push("");L.push("# ---- "+d.name+" 设备附加包 ----");
+    d.extraConfig.forEach(function(line){L.push(line);});}
+  if(!d.flash&&s.rootfs)L.push("CONFIG_TARGET_ROOTFS_PARTSIZE="+s.rootfs);
+  L.push("CONFIG_LUCI_LANG_"+s.lang.replace("-","_")+"=y");
+  if(s.ipv6mode&&s.ipv6mode!=="off"){
+    L.push("");
+    L.push("# ---- IPv6（模式: "+s.ipv6mode+"，固件集成开启；odhcpd/odhcp6c 已在基础必选中） ----");
+    L.push("CONFIG_IPV6=y");
+    L.push("CONFIG_PACKAGE_ipv6helper=y   # LEDE/ImmortalWrt 的 IPv6 助手包；官方源码无此包时 defconfig 会自动忽略");
+    L.push("CONFIG_PACKAGE_odhcpd=y");
+    L.push("CONFIG_PACKAGE_odhcp6c=y");
+    L.push("CONFIG_PACKAGE_luci-proto-ipv6=y");
+  }
+  var sel=opt.pluginIds?PLUGINS.filter(function(p){return p.required||opt.pluginIds.indexOf(p.id)>=0;})
+    :selectedPlugins();
+  var optPlugins=sel.filter(function(p){return !p.required;});
+  L.push("");
+  L.push("# ---- 基础必选插件 ("+REQUIRED_PLUGINS.length+" 个，请勿删除：缺少将导致固件无法正常运行/无法进入后台) ----");
+  L.push("# CONFIG_PACKAGE_dnsmasq is not set   # 与必选的 dnsmasq-full 冲突，必须排除");
+  REQUIRED_PLUGINS.forEach(function(p){L.push("CONFIG_PACKAGE_"+p.pkg+"=y   # 必选");});
+  L.push("");
+  L.push("# ---- 可选插件 ("+optPlugins.length+" 个) ----");
+  if(!optPlugins.length)L.push("# （未选择可选插件）");
+  optPlugins.forEach(function(p){L.push("CONFIG_PACKAGE_"+p.pkg+"=y"
+    +(p.cat==="istore"?"   # iStore，diy-part1.sh 已自动添加 iStore 软件源"
+      :p.third?"   # 第三方源，需源码自带或 diy.sh 加源":""));});
+  var reqPkgs=REQUIRED_PLUGINS.map(function(p){return p.pkg;});
+  var ex=opt.seed?[]:s.exclude.split(/\n/).map(function(x){return x.trim();})
+    .filter(function(x){return x&&reqPkgs.indexOf(x)<0;});
+  if(ex.length){L.push("");L.push("# ---- 排除的默认包 ----");
+    ex.forEach(function(p){L.push("# CONFIG_PACKAGE_"+p+" is not set");});}
+  return L.join("\n")+"\n";
+}
+function genDiyPart1(s){
+  var L=[];
+  L.push("#!/bin/sh");
+  L.push("# diy-part1.sh —— 编译前在 OpenWrt 源码根目录执行（feeds update 之前）");
+  L.push("# 作用: 增删 feeds 软件源。由 XWRT 在线定制编译站生成");
+  L.push("set -e");
+  var remove=s.feedsremove.split(/\n/).map(function(x){return x.trim();}).filter(Boolean);
+  if(remove.length){
+    L.push("");
+    L.push("# 删除不需要的 feeds");
+    remove.forEach(function(name){
+      if(/^[A-Za-z0-9_-]+$/.test(name))
+        L.push("sed -i '/^src-git(-full)? "+name+" /d' feeds.conf.default");
+    });
+  }
+  var sel=selectedPlugins(),third=sel.filter(function(p){return p.third;});
+  var istoreSel=sel.filter(function(p){return p.cat==="istore";});
+  var add=s.feedsadd.split(/\n/).map(function(x){return x.trim();}).filter(Boolean);
+  if(istoreSel.length){
+    /* 用户已在「新增 feeds」里手动填了同名源时不再重复生成 */
+    var istoreNames=ISTORE_FEEDS.map(function(f){return f.split(/\s+/)[1];});
+    add=add.filter(function(line){return istoreNames.indexOf(line.split(/\s+/)[0])<0
+      &&istoreNames.indexOf(line.split(/\s+/)[1])<0;});
+    L.push("");
+    L.push("# iStore 软件源（勾选了 "+istoreSel.map(function(p){return p.name;}).join("、")+"，自动添加）");
+    ISTORE_FEEDS.forEach(function(full){
+      var nm=full.split(/\s+/)[1];
+      L.push("grep -q '^src-git "+nm+" ' feeds.conf.default || echo "+q(full)+" >> feeds.conf.default");
+    });
+  }
+  if(add.length){
+    L.push("");
+    L.push("# 新增 feeds 软件源");
+    add.forEach(function(line){
+      var full;
+      if(/^src-git/.test(line))full=line;
+      else{
+        var p=line.split(/\s+/);
+        if(p.length<2)return;
+        full="src-git "+p[0]+" "+p[1]+(p[2]?";"+p[2]:"");
+      }
+      var nm=full.split(/\s+/)[1]||"";
+      L.push("grep -q '^src-git "+nm+" ' feeds.conf.default || echo "+q(full)+" >> feeds.conf.default");
+    });
+  }
+  L.push("");
+  var thirdOther=third.filter(function(p){return p.cat!=="istore";});
+  if(istoreSel.length)
+    L.push("# iStore 插件的软件源已在上方自动添加（istore / nas / nas_luci），feeds update 后即可编译。");
+  if(thirdOther.length){
+    L.push("# 提醒: 以下插件不在官方 feeds 中: "+thirdOther.map(function(p){return p.name;}).join("、"));
+    L.push("# ImmortalWrt / LEDE 多数已自带；若编译后缺失，在页面「新增 feeds」里填对应仓库后重编。");
+  }else if(!istoreSel.length) L.push("# 所选插件均在官方 feeds 中，无需额外加源");
+  L.push("");
+  L.push('echo "diy-part1.sh done"');
+  return L.join("\n")+"\n";
+}
+function genDiyPart2(s){
+  var d=device(),L=[];
+  var fw=s.fwname||"XWRT";
+  L.push("#!/bin/sh");
+  L.push("# diy-part2.sh —— feeds install 之后、make 之前在源码根目录执行");
+  L.push("# 作用: 改源码默认值（主机名 / LAN IP / 主题 / 固件名与版本号 / banner）");
+  L.push("# 设备: "+d.name+" ("+d.target+"/"+d.subtarget+"/"+d.profile+")");
+  L.push("set -e");
+  L.push("");
+  L.push("# 1) 默认主机名与 LAN IP（首次启动脚本还会再校正一次）");
+  if(s.hostname)L.push("sed -i \"s/hostname='OpenWrt'/hostname="+s.hostname.replace(/[^A-Za-z0-9-]/g,"")+"/\" package/base-files/files/bin/config_generate || true");
+  if(s.lanip)L.push("sed -i 's/192.168.1.1/"+s.lanip+"/g' package/base-files/files/bin/config_generate || true");
+  L.push("");
+  L.push("# 2) 默认主题");
+  L.push("sed -i 's/luci-theme-bootstrap/luci-theme-"+s.theme+"/g' feeds/luci/collections/luci/Makefile 2>/dev/null || true");
+  L.push("");
+  L.push("# 3) 固件名与版本号（后台系统信息里显示）");
+  L.push("sed -i \"s/DISTRIB_ID='.*'/DISTRIB_ID='"+fw.replace(/'/g,"")+"'/\" package/base-files/files/etc/openwrt_release 2>/dev/null || true");
+  if(s.fwversion)L.push("sed -i \"s/DISTRIB_RELEASE='.*'/DISTRIB_RELEASE='"+s.fwversion.replace(/'/g,"")+"'/\" package/base-files/files/etc/openwrt_release 2>/dev/null || true");
+  L.push("sed -i \"s/DISTRIB_REVISION='.*'/DISTRIB_REVISION='"+fw.replace(/'/g,"")+(s.fwversion?"-"+s.fwversion.replace(/'/g,""):"")+"'/\" package/base-files/files/etc/openwrt_release 2>/dev/null || true");
+  L.push("");
+  L.push("# 4) SSH 登录 banner");
+  L.push("cat > package/base-files/files/etc/banner <<'XWRT_BANNER_EOF'");
+  L.push("  "+fw+(s.fwversion?" "+s.fwversion:""));
+  L.push("  -----------------------------------");
+  L.push("XWRT_BANNER_EOF");
+  L.push("");
+  L.push("# 5) XWRT Logo 已随仓库包预埋到 files/www/luci-static/brand/logo.svg 与 files/www/favicon.svg");
+  L.push("");
+  L.push('echo "diy-part2.sh done"');
+  return L.join("\n")+"\n";
+}
+function genDiy(s){
+  var p1=genDiyPart1(s),p2=genDiyPart2(s);
+  return "#!/bin/sh\n# diy.sh —— diy-part1.sh + diy-part2.sh 合并版（手动编译时用这一个即可；\n"
+    +"# 注意 part1 应在 feeds update 前、part2 在 feeds install 后，合并执行时请自行把握顺序）\n\n"
+    +p1.replace(/^#!\/bin\/sh\n/,"")+"\n"+p2.replace(/^#!\/bin\/sh\n/,"");
+}
+/* IPv6 智能自动检测脚本（选 auto 模式时预埋进固件） */
+function genIpv6AutoDetect(){
+  return [
+"#!/bin/sh",
+"# ipv6-auto-detect.sh —— XWRT IPv6 智能自动检测",
+"# 触发: 首次启动、每次开机 (/etc/init.d/ipv6-auto)、wan6 上线/更新 (hotplug)",
+"# 判定: 等待 wan6 获取地址最多约 60 秒",
+"#   有委派前缀 (network.wan6.ipv6_prefix 非空) -> native 原生路由",
+"#   只有公网 IPv6 地址、无前缀 -> relay 中继透传",
+"#   无 IPv6 -> off 暂关闭 LAN 侧, 下次开机或 wan6 上线时再检测",
+"# 结果写入 /tmp/ipv6-auto-mode, 日志: logread | grep ipv6-auto",
+"",
+"MODE_FILE=/tmp/ipv6-auto-mode",
+"LOCK_DIR=/tmp/ipv6-auto.lock",
+"",
+"log() { logger -t ipv6-auto \"$*\"; echo \"[ipv6-auto] $*\"; }",
+"",
+"# 防并发: 开机服务与 hotplug 可能同时触发, 只跑一个",
+"if ! mkdir \"$LOCK_DIR\" 2>/dev/null; then",
+"  log \"已有检测在运行, 跳过本次触发\"",
+"  exit 0",
+"fi",
+"trap 'rmdir \"$LOCK_DIR\" 2>/dev/null' 0 INT TERM",
+"",
+"get_prefix() {",
+"  p=$(uci -q get network.wan6.ipv6_prefix)",
+"  if [ -n \"$p\" ]; then echo \"$p\"; return; fi",
+"  ubus call network.interface.wan6 status 2>/dev/null | jsonfilter -e '@[\"ipv6-prefix\"][0].address' 2>/dev/null",
+"}",
+"",
+"get_addr() {",
+"  a=$(ubus call network.interface.wan6 status 2>/dev/null | jsonfilter -e '@[\"ipv6-address\"][0].address' 2>/dev/null)",
+"  case \"$a\" in",
+"    fe80:*|fc*:*|fd*:*|\"\") ;;",
+"    *) echo \"$a\"; return ;;",
+"  esac",
+"  dev=$(ubus call network.interface.wan6 status 2>/dev/null | jsonfilter -e '@.l3_device' 2>/dev/null)",
+"  if [ -n \"$dev\" ]; then",
+"    ip -6 addr show dev \"$dev\" scope global 2>/dev/null | awk '/inet6/ {print $2}' | cut -d/ -f1 | grep -Ev '^(fe80|f[cd])' | head -n 1",
+"  fi",
+"}",
+"",
+"# 确保 wan6 存在并请求地址+前缀 (智能模式始终请求前缀, 才能检测到委派)",
+"created=0",
+"if ! uci -q get network.wan6 >/dev/null 2>&1; then",
+"  uci set network.wan6='interface'",
+"  if uci -q get network.wan >/dev/null 2>&1; then",
+"    uci set network.wan6.device='@wan'",
+"  else",
+"    uci set network.wan6.device='br-lan'",
+"  fi",
+"  created=1",
+"fi",
+"uci set network.wan6.proto='dhcpv6'",
+"uci set network.wan6.reqaddress='try'",
+"uci set network.wan6.reqprefix='auto'",
+"uci set network.wan6.disabled='0' 2>/dev/null || true",
+"uci commit network",
+"[ \"$created\" = \"1\" ] && ifup wan6 2>/dev/null",
+"",
+"prev=$(cat \"$MODE_FILE\" 2>/dev/null)",
+"",
+"# 已稳定在 native/relay 且状态未变时快速退出, 避免 hotplug ifupdate 反复等待",
+"prefix=$(get_prefix)",
+"addr=$(get_addr)",
+"if [ \"$prev\" = \"native\" ] && [ -n \"$prefix\" ]; then",
+"  log \"检测结果 native (委派前缀 $prefix), 与当前一致, 不重复应用\"",
+"  exit 0",
+"fi",
+"if [ \"$prev\" = \"relay\" ] && [ -z \"$prefix\" ] && [ -n \"$addr\" ]; then",
+"  log \"检测结果 relay (公网地址 $addr、无委派前缀), 与当前一致, 不重复应用\"",
+"  exit 0",
+"fi",
+"",
+"# 等待 wan6 获取地址/前缀, 最多约 60 秒",
+"# 地址先到时再多等约 20 秒确认前缀是否随后委派, 避免误判为中继",
+"log \"开始检测上游 IPv6 环境 (最多等待约 60 秒)…\"",
+"waited=0",
+"addr_wait=0",
+"while [ \"$waited\" -lt 60 ]; do",
+"  prefix=$(get_prefix)",
+"  [ -n \"$prefix\" ] && break",
+"  addr=$(get_addr)",
+"  if [ -n \"$addr\" ]; then",
+"    addr_wait=$((addr_wait + 5))",
+"    [ \"$addr_wait\" -ge 20 ] && break",
+"  fi",
+"  sleep 5",
+"  waited=$((waited + 5))",
+"done",
+"[ -z \"$prefix\" ] && prefix=$(get_prefix)",
+"[ -z \"$addr\" ] && addr=$(get_addr)",
+"",
+"if [ -n \"$prefix\" ]; then",
+"  mode=native",
+"  reason=\"上游委派了前缀 $prefix, LAN 分发公网 IPv6\"",
+"elif [ -n \"$addr\" ]; then",
+"  mode=relay",
+"  reason=\"上游只给公网地址 $addr、未委派前缀, 透传 RA/DHCPv6/NDP 到 LAN\"",
+"else",
+"  mode=off",
+"  reason=\"约 60 秒内未获取到 IPv6 地址/前缀, 暂关闭 LAN 侧 IPv6, 下次开机或 wan6 上线时再检测\"",
+"fi",
+"",
+"if [ \"$prev\" = \"$mode\" ]; then",
+"  log \"检测结果 $mode ($reason), 与当前一致, 不重复应用\"",
+"  exit 0",
+"fi",
+"",
+"case \"$mode\" in",
+"  native)",
+"    uci set dhcp.lan.dhcpv6='server'",
+"    uci set dhcp.lan.ra='server'",
+"    uci set dhcp.lan.ra_management='1'",
+"    uci set dhcp.lan.ra_default='1'",
+"    uci -q delete dhcp.lan.ndp || true",
+"    uci -q delete dhcp.wan6 || true",
+"    ;;",
+"  relay)",
+"    uci set dhcp.lan.dhcpv6='relay'",
+"    uci set dhcp.lan.ra='relay'",
+"    uci set dhcp.lan.ndp='relay'",
+"    uci set dhcp.wan6='dhcp'",
+"    uci set dhcp.wan6.interface='wan6'",
+"    uci set dhcp.wan6.dhcpv6='relay'",
+"    uci set dhcp.wan6.ra='relay'",
+"    uci set dhcp.wan6.ndp='relay'",
+"    uci set dhcp.wan6.master='1'",
+"    ;;",
+"  off)",
+"    uci set dhcp.lan.dhcpv6='disabled'",
+"    uci set dhcp.lan.ra='disabled'",
+"    uci set dhcp.lan.ndp='disabled'",
+"    uci -q delete dhcp.wan6 || true",
+"    ;;",
+"esac",
+"uci commit dhcp",
+"",
+"/etc/init.d/odhcpd enable 2>/dev/null || true",
+"/etc/init.d/odhcpd restart 2>/dev/null || /etc/init.d/odhcpd reload 2>/dev/null || true",
+"echo \"$mode\" > \"$MODE_FILE\"",
+"log \"已切换到 $mode 模式: $reason (结果记录在 $MODE_FILE)\"",
+"exit 0",
+""].join("\n");
+}
+function genIpv6AutoService(){
+  return ["#!/bin/sh /etc/rc.common",
+"# ipv6-auto —— 每次开机运行 IPv6 智能检测 (后台等待 wan6, 不阻塞开机)",
+"START=99",
+"STOP=10",
+"",
+"start() {",
+"  /usr/bin/ipv6-auto-detect.sh >/dev/null 2>&1 &",
+"}",
+"",
+"stop() {",
+"  return 0",
+"}",
+""].join("\n");
+}
+function genIpv6AutoHotplug(){
+  return ["#!/bin/sh",
+"# wan6 上线/更新时重新检测 IPv6 环境 (如开机时上游还没准备好、后来才拨号成功)",
+"[ \"$INTERFACE\" = \"wan6\" ] || exit 0",
+"case \"$ACTION\" in",
+"  ifup|ifupdate) /usr/bin/ipv6-auto-detect.sh >/dev/null 2>&1 & ;;",
+"esac",
+"exit 0",
+""].join("\n");
+}
+
+function genInit(s){
+  var d=device(),tz=s.timezone.split("|"),L=[];
+  L.push("#!/bin/sh");
+  L.push("# 99-custom-init —— 首次启动自动执行一次后自删");
+  L.push("# 放置路径: files/etc/uci-defaults/99-custom-init");
+  L.push("");
+  L.push("# 系统");
+  if(s.hostname)L.push("uci set system.@system[0].hostname="+q(s.hostname));
+  L.push("uci set system.@system[0].zonename="+q(tz[0]));
+  L.push("uci set system.@system[0].timezone="+q(tz[1]||"CST-8"));
+  if(s.ntp)L.push("uci set system.ntp.server="+q(s.ntp));
+  L.push("");
+  L.push("# LAN");
+  if(s.lanip)L.push("uci set network.lan.ipaddr="+q(s.lanip));
+  if(s.netmask)L.push("uci set network.lan.netmask="+q(s.netmask));
+  if(s.gateway)L.push("uci set network.lan.gateway="+q(s.gateway));
+  if(s.dns)L.push("uci set network.lan.dns="+q(s.dns));
+  if(s.mode!=="router")L.push("uci set network.lan.proto='static'");
+  L.push("");
+  L.push("# DHCP");
+  if(s.dhcp){
+    L.push("uci set dhcp.lan.ignore='0'");
+    if(s.dhcpstart)L.push("uci set dhcp.lan.start="+q(s.dhcpstart));
+    if(s.dhcplimit)L.push("uci set dhcp.lan.limit="+q(s.dhcplimit));
+    if(s.dhcplease)L.push("uci set dhcp.lan.leasetime="+q(s.dhcplease));
+  }else L.push("uci set dhcp.lan.ignore='1'");
+  var v6=s.ipv6mode||(s.ipv6?"auto":"off");
+  L.push("");
+  L.push("# IPv6 模式: "+v6+(v6==="auto"?"（智能自动检测：首次启动/每次开机/wan6 上线时检测上游，自动选原生或中继）"
+    :v6==="native"?"（原生路由，需上游 DHCPv6-PD 委派前缀）"
+    :v6==="relay"?"（中继 Relay，上游只给一个 /64 的二级路由场景）"
+    :v6==="hybrid"?"（混合 Hybrid）":"（关闭）"));
+  if(v6==="off"){
+    L.push("uci set dhcp.lan.dhcpv6='disabled'");
+    L.push("uci set dhcp.lan.ra='disabled'");
+    L.push("uci set dhcp.lan.ndp='disabled' 2>/dev/null || true");
+    L.push("uci -q delete dhcp.wan6 || true");
+  }else{
+    L.push("uci set network.wan6.proto='dhcpv6'");
+    L.push("uci set network.wan6.reqaddress='try'");
+    L.push("uci set network.wan6.reqprefix='"+(v6==="relay"?"no":"auto")+"'");
+    L.push("uci set network.wan6.disabled='0' 2>/dev/null || true");
+    if(v6==="auto"){
+      L.push("# 智能检测完成前先关闭 LAN 侧 IPv6，避免用错模式发 RA；检测脚本随后按结果开启");
+      L.push("uci set dhcp.lan.dhcpv6='disabled'");
+      L.push("uci set dhcp.lan.ra='disabled'");
+      L.push("uci set dhcp.lan.ndp='disabled'");
+      L.push("uci -q delete dhcp.wan6 || true");
+      L.push("# 预埋的检测脚本: /usr/bin/ipv6-auto-detect.sh + 开机服务 + wan6 hotplug 触发");
+      L.push("chmod +x /usr/bin/ipv6-auto-detect.sh /etc/init.d/ipv6-auto /etc/hotplug.d/iface/99-ipv6-auto 2>/dev/null || true");
+      L.push("/etc/init.d/ipv6-auto enable 2>/dev/null || true");
+      L.push("# 首次启动也立即检测一次（等本脚本 uci commit 完成、网络起来后）");
+      L.push("( sleep 15; /usr/bin/ipv6-auto-detect.sh ) >/dev/null 2>&1 &");
+    }else if(v6==="native"){
+      L.push("uci set dhcp.lan.dhcpv6='server'");
+      L.push("uci set dhcp.lan.ra='server'");
+      L.push("uci set dhcp.lan.ra_management='1'");
+      L.push("uci set dhcp.lan.ra_default='1'");
+      L.push("uci -q delete dhcp.wan6 || true");
+    }else{
+      var m=v6; /* relay 或 hybrid，lan/wan6 同模式，wan6 为 master */
+      L.push("uci set dhcp.lan.dhcpv6='"+m+"'");
+      L.push("uci set dhcp.lan.ra='"+m+"'");
+      L.push("uci set dhcp.lan.ndp='"+m+"'");
+      L.push("uci set dhcp.wan6='dhcp'");
+      L.push("uci set dhcp.wan6.interface='wan6'");
+      L.push("uci set dhcp.wan6.dhcpv6='"+m+"'");
+      L.push("uci set dhcp.wan6.ra='"+m+"'");
+      L.push("uci set dhcp.wan6.ndp='"+m+"'");
+      L.push("uci set dhcp.wan6.master='1'");
+    }
+    L.push("# odhcpd 服务（DHCPv6/RA/NDP 由它提供）");
+    L.push("/etc/init.d/odhcpd enable 2>/dev/null || true");
+  }
+  if(s.ula)L.push("uci set network.globals.ula_prefix="+q(s.ula));
+  L.push("uci set dhcp.@dnsmasq[0].filter_aaaa='"+(s.filteraaaa?"1":"0")+"'");
+  var leases=s.static.split(/\n/).map(function(x){return x.trim();}).filter(Boolean);
+  leases.forEach(function(line){
+    var p=line.split(",").map(function(x){return x.trim();});
+    if(p.length===3){
+      L.push("uci add dhcp host");
+      L.push("uci set dhcp.@host[-1].name="+q(p[0]));
+      L.push("uci set dhcp.@host[-1].mac="+q(p[1]));
+      L.push("uci set dhcp.@host[-1].ip="+q(p[2]));
+    }
+  });
+  L.push("");
+  L.push("# WAN");
+  if(s.wanproto==="pppoe"){
+    L.push("uci set network.wan.proto='pppoe'");
+    if(s.pppoeuser)L.push("uci set network.wan.username="+q(s.pppoeuser));
+    if(s.pppoepass)L.push("uci set network.wan.password="+q(s.pppoepass));
+  }else if(s.wanproto==="dhcp")L.push("uci set network.wan.proto='dhcp'");
+  else if(s.wanproto==="static"){
+    L.push("uci set network.wan.proto='static'");
+    if(s.wanip)L.push("uci set network.wan.ipaddr="+q(s.wanip));
+    if(s.wanmask)L.push("uci set network.wan.netmask="+q(s.wanmask));
+    if(s.wangateway)L.push("uci set network.wan.gateway="+q(s.wangateway));
+    if(s.wandns)L.push("uci set network.wan.dns="+q(s.wandns));
+  }
+  else L.push("# WAN 不设置（AP / 旁路由）");
+  if(d.wifi){
+    L.push("");
+    L.push("# 无线（按频段匹配 radio，兼容不同设备）");
+    L.push("for radio in $(uci show wireless | sed -n 's/^wireless\\.\\(radio[0-9]*\\)=wifi-device$/\\1/p'); do");
+    L.push("  band=$(uci -q get wireless.$radio.band)");
+    if(s.country)L.push("  uci set wireless.$radio.country="+q(s.country));
+    L.push("  uci set wireless.$radio.disabled='"+(s.wifienabled?"0":"1")+"'");
+    L.push("  for iface in $(uci show wireless | sed -n 's/^wireless\\.\\([^.]*\\)=wifi-iface$/\\1/p'); do");
+    L.push("    [ \"$(uci -q get wireless.$iface.device)\" = \"$radio\" ] || continue");
+    L.push("    if [ \"$band\" = \"5g\" ]; then");
+    if(s.ssid5)L.push("      uci set wireless.$iface.ssid="+q(s.ssid5));
+    if(s.channel5&&s.channel5!=="auto")L.push("      uci set wireless.$radio.channel="+q(s.channel5));
+    if(s.htmode5)L.push("      uci set wireless.$radio.htmode="+q(s.htmode5));
+    L.push("    else");
+    if(s.ssid24)L.push("      uci set wireless.$iface.ssid="+q(s.ssid24));
+    if(s.channel24&&s.channel24!=="auto")L.push("      uci set wireless.$radio.channel="+q(s.channel24));
+    if(s.htmode24)L.push("      uci set wireless.$radio.htmode="+q(s.htmode24));
+    L.push("    fi");
+    if(s.txpower)L.push("    uci set wireless.$radio.txpower="+q(s.txpower));
+    L.push("    uci set wireless.$iface.encryption="+q(s.encryption));
+    if(s.encryption!=="none"&&s.wifikey)L.push("    uci set wireless.$iface.key="+q(s.wifikey));
+    L.push("    uci set wireless.$iface.disabled='"+(s.wifienabled?"0":"1")+"'");
+    L.push("  done");
+    L.push("done");
+  }
+  L.push("");
+  L.push("# 界面与安全");
+  L.push("uci set luci.main.lang="+q(s.lang));
+  L.push("uci set luci.main.mediaurlbase='/luci-static/"+s.theme+"'");
+  if(s.sshport&&s.sshport!=="22")L.push("uci set dropbear.@dropbear[0].Port="+q(s.sshport));
+  L.push("uci set dropbear.@dropbear[0].PasswordAuth='"+(s.sshpass?"on":"off")+"'");
+  L.push("uci set dropbear.@dropbear[0].RootPasswordAuth='"+(s.sshroot==="off"?"off":"on")+"'");
+  if(s.https)L.push("uci set uhttpd.main.redirect_https='1'");
+  if(s.luciport&&s.luciport!=="80"){
+    L.push("uci set uhttpd.main.listen_http='0.0.0.0:"+s.luciport+"'");
+    L.push("uci add_list uhttpd.main.listen_http='[::]:"+s.luciport+"'");
+  }
+  if(s.sshkey){
+    L.push("");
+    L.push("# SSH 公钥");
+    L.push("mkdir -p /etc/dropbear");
+    L.push("cat > /etc/dropbear/authorized_keys <<'XWRT_KEY_EOF'");
+    L.push(s.sshkey);
+    L.push("XWRT_KEY_EOF");
+    L.push("chmod 600 /etc/dropbear/authorized_keys");
+  }
+  if(s.rootpass){
+    L.push("");
+    L.push("# root 密码");
+    L.push("printf '%s\\n%s\\n' "+q(s.rootpass)+" "+q(s.rootpass)+" | passwd root >/dev/null 2>&1");
+  }
+  if(s.cronreboot&&/^\d{1,2}:\d{2}$/.test(s.crontime)){
+    var hm=s.crontime.split(":");
+    L.push("");
+    L.push("# 定时重启（每天 "+s.crontime+"）");
+    L.push("grep -q 'XWRT-cron-reboot' /etc/crontabs/root 2>/dev/null || echo '"+(+hm[1])+" "+(+hm[0])+" * * * sleep 70 && touch /etc/banner && reboot # XWRT-cron-reboot' >> /etc/crontabs/root");
+  }
+  var cronLines=s.croncustom.split(/\n/).map(function(x){return x.trim();}).filter(Boolean);
+  if(cronLines.length){
+    L.push("");
+    L.push("# 自定义定时任务");
+    cronLines.forEach(function(line,i){
+      L.push("grep -qF "+q(line)+" /etc/crontabs/root 2>/dev/null || echo "+q(line)+" >> /etc/crontabs/root");
+    });
+  }
+  var fwds=s.portforward.split(/\n/).map(function(x){return x.trim();}).filter(Boolean);
+  if(fwds.length){
+    L.push("");
+    L.push("# 端口转发");
+    fwds.forEach(function(line){
+      var p=line.split(",").map(function(x){return x.trim();});
+      if(p.length===4)p.unshift("forward");
+      if(p.length!==5)return;
+      L.push("uci add firewall redirect");
+      L.push("uci set firewall.@redirect[-1].name="+q(p[0]));
+      L.push("uci set firewall.@redirect[-1].src='wan'");
+      L.push("uci set firewall.@redirect[-1].proto="+q(p[1]==="tcpudp"?"tcp udp":p[1]));
+      L.push("uci set firewall.@redirect[-1].src_dport="+q(p[2]));
+      L.push("uci set firewall.@redirect[-1].dest='lan'");
+      L.push("uci set firewall.@redirect[-1].dest_ip="+q(p[3]));
+      L.push("uci set firewall.@redirect[-1].dest_port="+q(p[4]));
+      L.push("uci set firewall.@redirect[-1].target='DNAT'");
+    });
+  }
+  if(s.fwcustom){
+    L.push("");
+    L.push("# 防火墙 / 开机自定义命令（写入 rc.local，每次开机执行）");
+    L.push("cat >> /etc/rc.local <<'XWRT_RC_EOF'");
+    L.push(s.fwcustom);
+    L.push("XWRT_RC_EOF");
+  }
+  if(s.embedscript){
+    L.push("");
+    L.push("# 预埋脚本赋予执行权限");
+    L.push("chmod +x /root/"+embedName(s)+" 2>/dev/null || true");
+  }
+  if(s.custom){
+    L.push("");
+    L.push("# 自定义命令");
+    L.push(s.custom);
+  }
+  L.push("");
+  L.push("uci commit");
+  L.push("exit 0");
+  return L.join("\n")+"\n";
+}
+/* 页面触发时发送的 inputs，必须与下方 genWorkflow 声明的完全一致，改一处就要改另一处 */
+var WORKFLOW_INPUTS=["device","source_repo","source_branch","payload_b64"];
+function genWorkflow(s){
+  var src=((s&&s.source)||"immortalwrt/immortalwrt|openwrt-23.05").split("|");
+  var L=[
+"# XWRT workflow v3 - inputs: device, source_repo, source_branch, payload_b64",
+"# Generated by the XWRT build station. Do not remove inputs: the station sends all four.",
+"# v3: checkout by branch name (github.ref_name), not by the dispatch commit SHA.",
+"name: Build XWRT Custom",
+"",
+"on:",
+"  workflow_dispatch:",
+"    inputs:",
+"      device:",
+"        description: 'Device id (from the build station)'",
+"        required: true",
+"        type: string",
+"        default: '"+state.device+"'",
+"      source_repo:",
+"        description: 'Source repo, e.g. immortalwrt/immortalwrt'",
+"        required: true",
+"        type: string",
+"        default: '"+src[0]+"'",
+"      source_branch:",
+"        description: 'Source branch'",
+"        required: true",
+"        type: string",
+"        default: '"+src[1]+"'",
+"      payload_b64:",
+"        description: 'Base64 payload from the build station (leave empty to use files in this repo)'",
+"        required: false",
+"        type: string",
+"        default: ''",
+"",
+"permissions:",
+"  contents: read",
+"",
+"jobs:",
+"  build:",
+"    runs-on: ubuntu-22.04",
+"    timeout-minutes: 360",
+"    steps:",
+"      - name: Checkout this repo",
+"        uses: actions/checkout@v4",
+"        with:",
+"          # 按分支名拉取，不要按触发时的 commit SHA 拉取：页面刚通过 API 更新完",
+"          # workflow 就立刻触发时，新提交可能还没同步到 git 拉取端；仓库历史",
+"          # 被删改/重传后旧 SHA 也会消失。两种情况裸 checkout 都会报",
+"          # couldn't find remote ref <sha>。按分支拉永远拿到分支最新代码。",
+"          ref: ${{ github.ref_name }}",
+"          fetch-depth: 1",
+"",
+"      - name: Prepare config files",
+"        env:",
+"          PAYLOAD_B64: ${{ inputs.payload_b64 }}",
+"        run: |",
+"          mkdir -p build/files/etc/uci-defaults",
+"          if [ -n \"$PAYLOAD_B64\" ]; then",
+"            echo \"$PAYLOAD_B64\" | base64 -d > build/payload.json",
+"            python3 - <<'PY'",
+"          import json, os",
+"          p = json.load(open('build/payload.json'))",
+"          for secret in p.get('secrets', []):",
+"              if secret: print('::add-mask::' + secret)",
+"          files = p['files']",
+"          open('build/config.fragment','w').write(files['config'])",
+"          open('build/diy.sh','w').write(files['diy'])",
+"          open('build/diy-part1.sh','w').write(files.get('diy_part1',''))",
+"          open('build/diy-part2.sh','w').write(files.get('diy_part2',''))",
+"          open('build/files/etc/uci-defaults/99-custom-init','w').write(files['init'])",
+"          for path, content in files.get('extra', {}).items():",
+"              if '..' in path.split('/'): continue",
+"              dest = os.path.join('build/files', path)",
+"              os.makedirs(os.path.dirname(dest), exist_ok=True)",
+"              open(dest,'w').write(content)",
+"          print('device:', p.get('device'))",
+"          PY",
+"          else",
+"            cp config.fragment build/config.fragment",
+"            cp diy.sh build/diy.sh 2>/dev/null || true",
+"            cp diy-part1.sh build/diy-part1.sh 2>/dev/null || cp diy.sh build/diy-part1.sh",
+"            cp diy-part2.sh build/diy-part2.sh 2>/dev/null || true",
+"            cp -a files/. build/files/ 2>/dev/null || cp files/etc/uci-defaults/99-custom-init build/files/etc/uci-defaults/99-custom-init",
+"          fi",
+"          chmod +x build/diy.sh build/diy-part1.sh build/diy-part2.sh build/files/etc/uci-defaults/99-custom-init build/files/usr/bin/ipv6-auto-detect.sh build/files/etc/init.d/ipv6-auto build/files/etc/hotplug.d/iface/99-ipv6-auto 2>/dev/null || true",
+"          ls -la build build/files/etc/uci-defaults",
+"",
+"      - name: Free disk space",
+"        run: |",
+"          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true",
+"          df -h",
+"",
+"      - name: Install build dependencies",
+"        run: |",
+"          sudo apt-get update",
+"          sudo apt-get install -y ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential bzip2 ccache clang cmake cpio curl device-tree-compiler ecj fastjar flex gawk gettext gcc-multilib g++-multilib git gnutls-dev gperf haveged help2man intltool java-propose-classpath lib32gcc-s1 libelf-dev libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses-dev libpython3-dev libreadline-dev libssl-dev libtool libyaml-dev libz-dev lld llvm lrzsz mkisofs msmtp nano ninja-build p7zip p7zip-full patch pkgconf python3 python3-pip python3-ply python3-docutils python3-pyelftools qemu-utils re2c rsync scons squashfs-tools subversion swig texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev",
+"",
+"      - name: Clone source",
+"        run: |",
+"          git clone --depth 1 -b \"${{ inputs.source_branch }}\" \"https://github.com/${{ inputs.source_repo }}.git\" openwrt",
+"",
+"      - name: Run diy-part1.sh and update feeds",
+"        run: |",
+"          cd openwrt",
+"          bash ../build/diy-part1.sh",
+"          ./scripts/feeds update -a",
+"          ./scripts/feeds install -a",
+"",
+"      - name: Run diy-part2.sh",
+"        run: bash ../build/diy-part2.sh",
+"        working-directory: openwrt",
+"",
+"      - name: Apply config and overlay files",
+"        run: |",
+"          cp ../build/config.fragment .config",
+"          mkdir -p files",
+"          cp -a ../build/files/. files/",
+"          make defconfig",
+"        working-directory: openwrt",
+"",
+"      - name: Download packages",
+"        run: make download -j8",
+"        working-directory: openwrt",
+"",
+"      - name: Compile firmware",
+"        run: make -j$(nproc) || make -j1 V=s",
+"        working-directory: openwrt",
+"",
+"      - name: Collect firmware",
+"        run: |",
+"          mkdir -p artifact",
+"          find openwrt/bin/targets -type f \\( -name '*.bin' -o -name '*.img' -o -name '*.img.gz' -o -name '*.itb' -o -name '*.tar' -o -name '*.manifest' \\) -exec cp -v {} artifact/ \\;",
+"          ls -lh artifact",
+"",
+"      - name: Upload firmware artifact",
+"        uses: actions/upload-artifact@v4",
+"        with:",
+"          name: xwrt-${{ inputs.device }}-${{ github.run_number }}",
+"          path: artifact/",
+"          retention-days: 14",
+""];
+  return L.join("\n");
+}
+function genReadme(s){
+  var d=device(),sel=selectedPlugins(),src=s.source.split("|");
+  return [
+"# XWRT 定制编译仓库（"+d.name+"）","",
+"由 XWRT 在线定制编译站生成（已整合 DIY.SH 定制工具全部选项），个人自用。**本仓库必须设为 Private**，因为首次启动脚本里可能含有 Wi-Fi / root 密码。","",
+"## 内容","",
+"- `.github/workflows/build-openwrt.yml` — GitHub Actions 编译流水线（workflow v3，workflow_dispatch 触发，inputs 为 device / source_repo / source_branch / payload_b64；旧版 workflow 缺这几个 inputs 时页面触发会报 422 Unexpected inputs，旧版 checkout 按 commit SHA 拉代码会报 couldn't find remote ref，v3 已改按分支名 ref: ${{ github.ref_name }} 拉取，必须用本文件覆盖）",
+"- `config.fragment` — .config 片段（设备 "+d.target+"/"+d.subtarget+"/"+d.profile+"，"+sel.length+" 个插件）",
+"- `configs/xunlei-timecloud.config` — 迅雷下载宝（ramips/mt7621，profile thunder_timecloud）默认预设种子配置：aria2 + Transmission + ksmbd 轻量 SMB + USB 存储驱动，16MB 闪存精简版",
+"- `configs/newifi-y1.config` — 百度/联想 Newifi Mini Y1（ramips/mt7620，profile lenovo_newifi-y1）默认预设种子配置：精简插件，适合 MT7620A + 128MB 内存 + 16MB 闪存",
+"  上面两个种子配置是各自的默认预设，与页面当前选择无关；手动编译那台设备时，把对应文件复制为 `config.fragment`（或源码根目录的 `.config`）再触发即可，从编译站页面触发则以页面选择为准。编译站页面点「检查仓库」或「开始编译」时会自动把这两个 `configs/*.config` 同步到仓库（缺失创建、不同更新、相同跳过），不用手动上传；同步的只是不含密码的种子配置，页面当前含密码的生成配置不会写入 `configs/`。",
+"- `diy-part1.sh` — feeds 增删（feeds update 前执行）",
+"- `diy-part2.sh` — 源码默认值：主机名/IP/主题/固件名与版本号/banner（feeds install 后执行）",
+"- `diy.sh` — 上面两个的合并版，手动编译可用",
+"- `files/etc/uci-defaults/99-custom-init` — 首次启动默认设置",
+(s.ipv6mode==="auto"?"- `files/usr/bin/ipv6-auto-detect.sh`、`files/etc/init.d/ipv6-auto`、`files/etc/hotplug.d/iface/99-ipv6-auto` — IPv6 智能自动检测：开机/wan6 上线时检测上游，有委派前缀用原生、只有公网地址用中继、无 IPv6 暂关闭下次再测，结果在路由器 `/tmp/ipv6-auto-mode`":"- IPv6 模式: "+s.ipv6mode),
+"- `files/www/luci-static/brand/logo.svg`、`files/www/favicon.svg` — XWRT 矢量 Logo（预埋进固件）",
+"- `xwrt-logo.svg` — XWRT Logo 矢量源文件","",
+"## 编译方法","",
+"1. 把本目录全部文件上传到你的 Private 仓库根目录（注意隐藏的 `.github` 文件夹）。",
+"2. 仓库 Actions 页 → Build XWRT Custom → Run workflow。",
+"3. 源码默认 "+src[0]+" 分支 "+src[1]+"，可在 Run workflow 时改 source_repo / source_branch。",
+"4. 编译完成后在运行页面底部 Artifacts 下载固件（保留 14 天）。","",
+"也可以回到编译站页面填入仓库与 Token，一键触发并跟踪进度；页面发送的配置会覆盖仓库里的文件。","",
+"## 已选插件","",
+sel.length?sel.map(function(p){return "- "+p.name+"（"+p.pkg+(p.required?"，必选":"")+"）";}).join("\n"):"（无）","",
+"## 提醒","",
+"- 刷机前确认固件 profile 与设备完全对应，保留救砖方法。",
+"- 标第三方源的插件若源码未自带，编译会静默跳过，需在 diy.sh 中加源。",
+"- N1 盒子的 armvirt 包刷入 eMMC 需配合打包工具。",
+"- 迅雷下载宝只有一个网口、没有无线，接主路由 LAN 用静态 IP 或 DHCP 客户端当下载机/NAS；16MB 闪存的 SMB 用 ksmbd，别换 Samba4。",
+"- Newifi Mini Y1 性能弱（MT7620A 单核 + 百兆口），只适合精简插件，OpenClash 等重插件不建议；刷机前确认机身标签是 Y1 而非 Y1S/D1/D2。",""
+  ].join("\n");
+}
+function genAll(s){
+  s=s||readSettings();
+  var out={
+    config:{name:"config.fragment",label:".config 片段",text:genConfig(s)},
+    diy1:{name:"diy-part1.sh",label:"diy-part1.sh",text:genDiyPart1(s)},
+    diy2:{name:"diy-part2.sh",label:"diy-part2.sh",text:genDiyPart2(s)},
+    diy:{name:"diy.sh",label:"diy.sh 合并版",text:genDiy(s)},
+    init:{name:"99-custom-init",label:"99-custom-init",text:genInit(s)},
+    workflow:{name:"build-openwrt.yml",label:"workflow.yml",text:genWorkflow(s)},
+    logo:{name:"xwrt-logo.svg",label:"XWRT Logo.svg",text:XWRT_LOGO_SVG},
+    readme:{name:"README.md",label:"仓库说明",text:genReadme(s)}
+  };
+  if(s.ipv6mode==="auto")out.ipv6auto={name:"ipv6-auto-detect.sh",label:"IPv6 智能检测脚本",text:genIpv6AutoDetect()};
+  if(s.embedscript)out.embed={name:embedName(s),label:"预埋脚本 /root/"+embedName(s),text:s.embedscript};
+  return out;
+}
+
+/* ---------- ZIP（store 无压缩） ---------- */
+var CRC_TABLE=null;
+function crc32(bytes){
+  if(!CRC_TABLE){CRC_TABLE=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC_TABLE[n]=c>>>0;}}
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++)crc=CRC_TABLE[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function makeZip(files){
+  var enc=new TextEncoder(),chunks=[],central=[],offset=0;
+  files.forEach(function(f){
+    var name=enc.encode(f.path),data=enc.encode(f.text),crc=crc32(data);
+    var head=new DataView(new ArrayBuffer(30));
+    head.setUint32(0,0x04034b50,true);head.setUint16(4,20,true);head.setUint16(6,0x0800,true);
+    head.setUint32(14,crc,true);head.setUint32(18,data.length,true);head.setUint32(22,data.length,true);
+    head.setUint16(26,name.length,true);
+    chunks.push(new Uint8Array(head.buffer),name,data);
+    var cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);
+    cen.setUint16(8,0x0800,true);cen.setUint32(16,crc,true);
+    cen.setUint32(20,data.length,true);cen.setUint32(24,data.length,true);
+    cen.setUint16(28,name.length,true);cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer),name);
+    offset+=30+name.length+data.length;
+  });
+  var cenSize=central.reduce(function(a,c){return a+c.length;},0);
+  var end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
+  end.setUint32(12,cenSize,true);end.setUint32(16,offset,true);
+  return new Blob(chunks.concat(central,[new Uint8Array(end.buffer)]),{type:"application/zip"});
+}
+/* 仓库包 configs/ 里的全部种子配置（各新设备的默认预设），与页面当前
+   设备/插件选择无关。自动同步到仓库时也只同步这一份清单，保证和下载的
+   仓库包内容一致；生成前先把密码类字段清空，种子配置里绝不带密码。 */
+function seedConfigFiles(s){
+  var clean=Object.assign({},s||readSettings(),
+    {wifikey:"",rootpass:"",pppoepass:"",sshkey:""});
+  return Object.keys(DEVICE_SEED_PLUGINS).map(function(id){
+    var dev=DEVICES.filter(function(d){return d.id===id;})[0];
+    return{path:"configs/"+id+".config",
+      text:genConfig(clean,{device:dev,pluginIds:DEVICE_SEED_PLUGINS[id],seed:true})};
+  });
+}
+function repoFiles(s){
+  s=s||readSettings();
+  var g=genAll(s);
+  var files=[
+    {path:".github/workflows/build-openwrt.yml",text:g.workflow.text},
+    {path:"config.fragment",text:g.config.text},
+    {path:"diy-part1.sh",text:g.diy1.text},
+    {path:"diy-part2.sh",text:g.diy2.text},
+    {path:"diy.sh",text:g.diy.text},
+    {path:"files/etc/uci-defaults/99-custom-init",text:g.init.text},
+    {path:"files/www/luci-static/brand/logo.svg",text:XWRT_LOGO_SVG},
+    {path:"files/www/favicon.svg",text:XWRT_LOGO_SVG},
+    {path:"xwrt-logo.svg",text:XWRT_LOGO_SVG},
+    {path:"README.md",text:g.readme.text},
+    {path:"build-inputs.json",text:JSON.stringify({device:state.device,
+      plugins:selectedPlugins().map(function(p){return p.id;}),
+      source:s.source},null,2)+"\n"}
+  ];
+  /* 两台新设备的默认预设种子配置，与页面当前选择无关，始终随仓库包同步 */
+  files=files.concat(seedConfigFiles(s));
+  if(s.ipv6mode==="auto")files.push(
+    {path:"files/usr/bin/ipv6-auto-detect.sh",text:genIpv6AutoDetect()},
+    {path:"files/etc/init.d/ipv6-auto",text:genIpv6AutoService()},
+    {path:"files/etc/hotplug.d/iface/99-ipv6-auto",text:genIpv6AutoHotplug()});
+  if(s.embedscript)files.push({path:"files/root/"+embedName(s),text:s.embedscript});
+  return files;
+}
+
+/* ---------- 校验与摘要 ---------- */
+function capacity(s){
+  var d=device();
+  if(d.flash)return{mb:d.flash,label:d.capLabel||("闪存 "+d.flash+"MB")};
+  var rootfs=parseInt(s.rootfs,10)||512;
+  return{mb:rootfs,label:(d.capLabel||"存储")+" "+rootfs+"MB"};
+}
+function estimate(){
+  var d=device();
+  return d.base+selectedPlugins().reduce(function(a,p){return a+p.size;},0);
+}
+function validate(s){
+  var errors=[],warnings=[],d=device(),sel=selectedPlugins();
+  var missingReq=REQUIRED_PLUGINS.filter(function(p){return !state.plugins[p.id];});
+  if(missingReq.length)errors.push("必选插件缺失（"+missingReq.map(function(p){return p.pkg;}).join("、")
+    +"），缺少将导致固件无法正常运行/无法进入后台");
+  var reqPkgs=REQUIRED_PLUGINS.map(function(p){return p.pkg;});
+  s.exclude.split(/\n/).map(function(x){return x.trim();}).forEach(function(x){
+    if(reqPkgs.indexOf(x)>=0)warnings.push("「"+x+"」是必选插件，已忽略对它的排除设置");
+  });
+  if(!s.hostname)errors.push("主机名不能为空");
+  else if(!/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(s.hostname))errors.push("主机名只能用字母、数字和连字符");
+  if(!isIP(s.lanip))errors.push("后台登录 IP 格式不正确");
+  if(!isIP(s.netmask))errors.push("子网掩码格式不正确");
+  if(s.gateway&&!isIP(s.gateway))errors.push("网关 IP 格式不正确");
+  if((s.mode==="ap"||s.mode==="side")&&!s.gateway)warnings.push("AP / 旁路由模式建议填写网关（主路由 IP），否则设备本身上不了网、时间也同步不了");
+  if(s.dns&&s.dns.split(/\s+/).some(function(x){return!isIP(x);}))errors.push("DNS 里有格式不正确的 IP");
+  if(s.wanproto==="pppoe"&&!s.pppoeuser)errors.push("PPPoE 模式需要填宽带账号");
+  if(d.wifi&&s.encryption!=="none"){
+    if(!s.wifikey)warnings.push("Wi-Fi 密码还没填，生成的固件无线密码为空，刷机后需手动设置");
+    else if(s.wifikey.length<8)errors.push("Wi-Fi 密码至少 8 位");
+  }
+  if(!d.wifi&&(s.ssid24||s.ssid5))warnings.push(d.name+" 没有无线网卡，SSID 设置不会生效（可忽略）");
+  if(s.rootpass&&s.rootpass.length<6)warnings.push("root 密码偏短，建议至少 8 位");
+  if(!s.rootpass)warnings.push("未预设 root 密码，刷机后首次登录需立即设置");
+  var proxies=sel.filter(function(p){return["openclash","passwall","passwall2","ssrplus","clash","homeproxy","momo","nikki","daed"].indexOf(p.id)>=0;});
+  if(proxies.length>1)warnings.push("同时选了 "+proxies.length+" 个代理插件（"+proxies.map(function(p){return p.name;}).join(" + ")+"，合计约 "+proxies.reduce(function(a,p){return a+p.size;},0).toFixed(0)+"MB），功能重叠且占空间、易互相抢 DNS/端口，一般只留一个（如 OpenClash 或 Nikki/Momo 其一）");
+  if(state.plugins.qos&&state.plugins.sqm)warnings.push("传统 QoS 与 SQM 重叠，一般二选一，优先 SQM");
+  if(state.plugins.adblock&&state.plugins.adguardhome)warnings.push("Adblock 与 AdGuard Home 都是广告过滤，二选一即可");
+  if(state.plugins["usb-printer"]&&state.plugins.p910nd)warnings.push("usb-printer 与 p910nd 都是打印共享，二选一即可");
+  if(s.ipv6mode==="native"&&(s.mode==="side"||s.mode==="ap"))warnings.push("原生 IPv6 模式需要上游委派前缀；旁路由/AP 场景上游常只给一个 /64，若 LAN 设备拿不到公网 IPv6，改用智能自动检测或中继 Relay 模式");
+  if(s.ipv6mode==="relay"&&s.mode==="router"&&s.wanproto==="pppoe")warnings.push("中继 Relay 多用于二级路由；本机直接 PPPoE 拨号做主路由时，智能自动检测或原生模式通常更合适（运营商一般会委派前缀）");
+  if(state.plugins.dockerman&&d.flash&&d.flash<64)errors.push("Docker 在 "+d.name+"（"+d.flash+"MB 闪存）上装不下，请取消 Dockerman 或换设备");
+  if(state.plugins.adguardhome&&d.flash&&d.flash<=16)warnings.push("AdGuard Home 体积大，"+d.name+" 的 16MB 闪存大概率超限");
+  if(state.plugins.partexp&&d.flash)warnings.push("luci-app-partexp 一键扩容只适用于 x86 虚拟机 / N1 / 树莓派等可扩容存储，"+d.name+" 是固定闪存路由器，勾了也用不上，建议取消");
+  if(state.plugins.daed)warnings.push("daed 需要内核 eBPF 支持，ImmortalWrt/LEDE 需确认已开启，编译或运行失败时先取消它排查");
+  if(state.plugins.turboacc&&state.plugins.sqm)warnings.push("Turbo ACC 流量卸载与 SQM QoS 原理冲突，一般二选一：要低延迟留 SQM，要跑满带宽留 Turbo ACC");
+  if(state.plugins["kucat-config"]&&!state.plugins["theme-kucat"])warnings.push("已勾 KuCat 主题配置但没勾 KuCat 主题，配置插件不会生效");
+  if(state.plugins.samba4&&state.plugins.ksmbd)warnings.push("Samba4 与 ksmbd 都是 SMB 文件共享，二选一即可：16MB 设备留 ksmbd，大存储设备可留 Samba4");
+  if(d.id==="xunlei-timecloud"){
+    if(s.mode==="router"||s.wanproto==="pppoe"||s.wanproto==="static")warnings.push("迅雷下载宝只有一个网口、没有无线，不能单独分 WAN/LAN 做主路由；建议用「迅雷下载宝 下载机/NAS」预设（旁路由模式、静态 IP 接主路由 LAN，或改 DHCP 客户端自动获取地址）");
+    if(state.plugins.samba4)warnings.push("迅雷下载宝只有 16MB 闪存，Samba4 体积大，再叠加 aria2/Transmission 大概率超限；SMB 共享建议改用轻量 ksmbd（预设已这样配）");
+    if(!state.plugins.aria2&&!state.plugins.transmission)warnings.push("迅雷下载宝的定位是下载机/NAS，当前没勾 aria2 / Transmission，编出来只是一台普通小主机；需要下载功能请勾上并插 USB 硬盘");
+  }
+  if(d.id==="newifi-y1"){
+    if(proxies.length)warnings.push("Newifi Mini Y1 是 MT7620A 单核 580MHz + 128MB 内存 + 16MB 闪存，性能弱，"+proxies.map(function(p){return p.name;}).join("、")+" 这类重插件不建议装：即使编得进去跑起来也吃力，代理建议放到 x86 / N1 / Newifi D2 上");
+    if(state.plugins.adguardhome||state.plugins.dockerman||state.plugins.istore)warnings.push("Newifi Mini Y1 只有 16MB 闪存和 128MB 内存，只适合精简插件，AdGuard Home / Docker / iStore 都不适合它");
+  }
+  var istoreOn=sel.filter(function(p){return p.cat==="istore";});
+  if(istoreOn.length&&d.flash&&d.flash<=16)warnings.push("已勾 iStore（"+istoreOn.map(function(p){return p.name;}).join("、")+"），但 "+d.name+" 只有 "+d.flash+"MB 闪存，不建议装 iStore，大概率超限；x86 / N1 这类大存储设备更适合");
+  else if(istoreOn.length&&d.flash&&d.flash<=32)warnings.push("已勾 iStore，"+d.name+" 的 "+d.flash+"MB 闪存偏紧，请留意预估体积，x86 / N1 更适合装 iStore");
+  var cap=capacity(s),est=estimate();
+  if(est>cap.mb)warnings.push("预估体积 "+est.toFixed(1)+"MB 超过容量 "+cap.mb+"MB，编译可能失败或刷不进去，请精简插件");
+  else if(est>cap.mb*0.85)warnings.push("预估体积已接近容量上限，实际编译可能超限");
+  if(s.fwname&&!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(s.fwname))errors.push("固件名只能用字母、数字、连字符和下划线");
+  if(s.wanproto==="static"){
+    if(!isIP(s.wanip))errors.push("WAN 静态 IP 格式不正确");
+    if(s.wangateway&&!isIP(s.wangateway))errors.push("WAN 网关 IP 格式不正确");
+    if(s.wandns&&s.wandns.split(/\s+/).some(function(x){return!isIP(x);}))errors.push("WAN DNS 里有格式不正确的 IP");
+  }
+  if(s.ula&&!/^[0-9a-fA-F:]+\/\d{1,3}$/.test(s.ula))errors.push("ULA 前缀格式不对，应如 fd00:1234::/48");
+  if(s.ula&&s.ipv6mode==="off")warnings.push("填了 ULA 前缀但 IPv6 已关闭，ULA 不会分发到设备");
+  if(s.txpower&&(+s.txpower<1||+s.txpower>30))errors.push("发射功率应在 1–30 dBm 之间");
+  if(s.luciport&&(+s.luciport<1||+s.luciport>65535))errors.push("LuCI 端口应在 1–65535 之间");
+  if(s.sshroot==="off"&&!s.sshkey&&!s.sshpass)warnings.push("已禁止 root 密码登录又没填 SSH 公钥，刷机后可能无法 SSH 登录");
+  s.portforward.split(/\n/).filter(function(x){return x.trim();}).forEach(function(line){
+    var p=line.split(",").map(function(x){return x.trim();});
+    if(p.length===4)p.unshift("forward");
+    if(p.length!==5||["tcp","udp","tcpudp"].indexOf(p[1])<0||!isIP(p[3])
+      ||!(+p[2]>=1&&+p[2]<=65535)||!(+p[4]>=1&&+p[4]<=65535))
+      errors.push("端口转发格式不对："+line+"（应为 名称,协议,外部端口,内部IP,内部端口）");
+  });
+  s.static.split(/\n/).filter(function(x){return x.trim();}).forEach(function(line){
+    var p=line.split(",");
+    if(p.length!==3||!isIP((p[2]||"").trim()))errors.push("静态绑定格式不对："+line+"（应为 名称,MAC,IP）");
+  });
+  return{errors:errors,warnings:warnings,over:est>cap.mb};
+}
+
+/* ---------- 渲染 ---------- */
+function renderDevices(){
+  $("devices").innerHTML=DEVICES.map(function(d){
+    return '<button type="button" class="device'+(d.id===state.device?" sel":"")+'" data-device="'+d.id+'">'
+      +"<b>"+esc(d.name)+"</b>"
+      +'<span class="meta">'+d.target+"/"+d.subtarget+" · "+esc(d.profile)+"</span>"
+      +'<div class="spec">'+(d.flash?"闪存 "+(d.flash>=1024?(d.flash/1024)+"GB":d.flash+"MB"):"存储卡/硬盘")+" · 内存 "+d.ram+(d.wifi?" · 带无线":" · 无无线")+"</div>"
+      +'<div class="note">'+esc(d.note)+"</div></button>";
+  }).join("");
+  var d=device();
+  $("deviceDetail").innerHTML="当前设备 <b>"+esc(d.name)+"</b>，配置行：<br><code>CONFIG_TARGET_"+d.target+"=y<br>"
+    +"CONFIG_TARGET_"+d.target+"_"+d.subtarget+"=y<br>"
+    +(d.profile==="Default"?"CONFIG_TARGET_"+d.target+"_"+d.subtarget+"_Default=y"
+      :"CONFIG_TARGET_"+d.target+"_"+d.subtarget+"_DEVICE_"+d.profile+"=y")+"</code>"
+    +(d.id==="n1"?"<br>N1 说明：armvirt/64 是通用 ARM64 包，写 U 盘启动后需用打包工具写入 eMMC；若你的源码带 amlogic 目标，也可以改 profile 为 phicomm_n1。":"")
+    +(d.id==="redmi-ax6000"?"<br>AX6000 说明：此 profile 对应原厂分区布局；刷了 ubootmod 的机器要用带 ubootmod 后缀的 profile，刷错会变砖。":"")
+    +(d.detail?"<br>"+esc(d.detail):"");
+}
+function renderPlugins(){
+  var kw=($("pluginSearch").value||"").toLowerCase();
+  $("pluginCats").innerHTML=CATS.map(function(cat){
+    var list=PLUGINS.filter(function(p){return p.cat===cat[0]
+      &&(!kw||(p.name+" "+p.pkg+" "+p.desc+" "+p.fit).toLowerCase().indexOf(kw)>=0);});
+    if(!list.length)return"";
+    var onCount=list.filter(function(p){return state.plugins[p.id];}).length;
+    return '<div class="cat"><h3>'+cat[1]+'</h3><span class="hint" style="margin:0">已选 '+onCount+"/"+list.length+'</span><span class="sp"></span>'
+      +(cat[0]==="base"?'<span class="tag must">⚠ 必选 · 不可取消</span>'
+        :'<button type="button" class="btn small" data-cat-all="'+cat[0]+'">全选</button>'
+        +'<button type="button" class="btn small" data-cat-none="'+cat[0]+'">清空</button>')+'</div>'
+      +(cat[0]==="istore"?'<p class="hint" style="margin:0 0 8px">勾选任意一项后，生成的 <span class="mono">diy-part1.sh</span> 会自动添加 iStore 软件源（istore / nas / nas_luci），<span class="mono">.config</span> 自动包含对应包。三项合计约 6MB，<b>K2P 16MB 闪存不建议装</b>，x86 / N1 等大存储设备更适合。</p>':"")
+      +'<div class="plugin-grid">'+list.map(function(p){
+        return '<label class="plugin'+(state.plugins[p.id]?" on":"")+(p.required?" must":"")+'"'
+          +(p.required?' title="必选插件已锁定：缺少将导致固件无法正常运行/无法进入后台，不可取消"':"")+">"
+          +'<input type="checkbox" data-plugin="'+p.id+'"'+(state.plugins[p.id]?" checked":"")
+          +(p.required?" disabled":"")+">"
+          +'<span><span class="nm">'+esc(p.name)+'</span> <span class="ds">'
+          +(p.required?"基础体积已计入设备估算":"约 "+p.size+"MB")+'</span>'
+          +'<div class="ds">'+esc(p.desc)+'</div>'
+          +'<div class="tags"><span class="tag mono">'+p.pkg+'</span>'
+          +(p.required?'<span class="tag must">⚠ 必选 · 已锁定</span>':"")
+          +(p.third?'<span class="tag third">第三方源</span>':"")
+          +'<span class="tag fit">'+esc(p.fit)+'</span>' 
+          +(p.size>=9?'<span class="tag heavy">体积大</span>':"")
+          +"</div></span></label>";
+      }).join("")+"</div>";
+  }).join("")||'<p class="hint">没有匹配的插件。</p>';
+}
+function renderTabs(){
+  var g=genAll();
+  if(!g[state.tab])state.tab="config";
+  $("outTabs").innerHTML=Object.keys(g).map(function(k){
+    return '<button type="button" class="tab'+(k===state.tab?" sel":"")+'" data-tab="'+k+'">'+g[k].label+"</button>";
+  }).join("");
+  $("outCode").textContent=g[state.tab].text;
+}
+function refresh(){
+  var s=readSettings(),d=device(),sel=selectedPlugins(),cap=capacity(s),est=estimate(),v=validate(s);
+  renderDevices();renderPlugins();renderTabs();
+  $("chipPlugins").textContent=PLUGINS.length+" 个插件可选";
+  $("sumDevice").textContent=d.name;
+  $("sumPlugins").textContent=sel.length+" 个（含必选 "+REQUIRED_PLUGINS.length+"）";
+  $("sumSize").textContent="约 "+est.toFixed(1)+" MB";
+  $("sumCapLabel").textContent=cap.label;
+  $("sumCap").textContent=cap.mb+" MB";
+  var pct=Math.min(100,est/cap.mb*100),bar=$("sizeBar");
+  bar.style.width=pct+"%";
+  bar.className=est>cap.mb?"over":(est>cap.mb*0.85?"near":"");
+  var html="";
+  if(v.errors.length)html+='<div class="alert bad"><b>需要修正：</b><ul>'+v.errors.map(function(e){return"<li>"+esc(e)+"</li>";}).join("")+"</ul></div>";
+  if(v.warnings.length)html+='<div class="alert warn"><b>提醒：</b><ul>'+v.warnings.map(function(e){return"<li>"+esc(e)+"</li>";}).join("")+"</ul></div>";
+  if(!v.errors.length&&!v.warnings.length)html='<div class="alert ok">配置没问题，可以生成文件或开始编译。</div>';
+  $("alerts").innerHTML=html;
+  $("wrapOverride").classList.toggle("hidden",!v.over);
+  $("barDevice").textContent=d.name+" · "+sel.length+" 个插件";
+  $("barInfo").textContent="预估 "+est.toFixed(1)+" / "+cap.mb+" MB"+(v.errors.length?" · 有 "+v.errors.length+" 处需修正":"");
+  $("wrapPppoeUser").style.display=s.wanproto==="pppoe"?"":"none";
+  $("wrapPppoePass").style.display=s.wanproto==="pppoe"?"":"none";
+  ["wrapWanIp","wrapWanMask","wrapWanGw","wrapWanDns"].forEach(function(id){
+    $(id).style.display=s.wanproto==="static"?"":"none";});
+  return{settings:s,validation:v};
+}
+function setPlugin(id,on){
+  var p=PLUGINS.filter(function(x){return x.id===id;})[0];
+  if(p&&p.required)on=true; /* 必选插件锁定，不可取消 */
+  state.plugins[id]=on;
+  if(on&&THEME_OF[id]){
+    Object.keys(THEME_OF).forEach(function(t){if(t!==id)state.plugins[t]=false;});
+    $("f_theme").value=THEME_OF[id];
+    /* KuCat 联动：勾 KuCat 主题自动勾配置插件，切到其它主题自动取消 */
+    state.plugins["kucat-config"]=(id==="theme-kucat");
+  }
+  if(!on&&id==="theme-kucat")state.plugins["kucat-config"]=false;
+  if(on&&id==="kucat-config"){
+    /* 单独勾 KuCat 配置插件时自动切到 KuCat 主题 */
+    Object.keys(THEME_OF).forEach(function(t){state.plugins[t]=(t==="theme-kucat");});
+    $("f_theme").value="kucat";
+  }
+}
+function syncKucatConfig(){
+  /* 预设/导入/清空等批量设置后调用：主题是 KuCat 就带上配置插件 */
+  if(state.plugins["theme-kucat"])state.plugins["kucat-config"]=true;
+  else if($("f_theme").value!=="kucat")state.plugins["kucat-config"]=false;
+}
+
+/* ---------- 预设 ---------- */
+var PRESETS=[
+ {name:"K2P AP（默认）",device:"k2p",plugins:["theme-kucat","ttyd","autoreboot"],
+  settings:{mode:"ap",hostname:"XWRT",lanip:"192.168.2.2",gateway:"192.168.2.1",dns:"192.168.2.1",
+    dhcp:false,wanproto:"none",ssid24:"K2P",ssid5:"K2P_5G",theme:"kucat",wifienabled:true,ipv6mode:"auto"}},
+ {name:"K2P 路由",device:"k2p",plugins:["theme-kucat","ttyd","upnp","ddns"],
+  settings:{mode:"router",hostname:"XWRT",lanip:"192.168.1.1",gateway:"",dns:"",dhcp:true,
+    wanproto:"dhcp",ssid24:"XWRT",ssid5:"XWRT_5G",theme:"kucat",wifienabled:true,ipv6mode:"auto"}},
+ {name:"x86 主路由 + OpenClash",device:"x86_64",plugins:["theme-argon","openclash","ttyd","diskman","partexp","advanced","onliner","attendedsysupgrade","dockerman","samba4","wireguard","wireguard-app","sqm","nlbwmon"],
+  settings:{mode:"router",hostname:"XWRT",lanip:"192.168.1.1",gateway:"",dns:"",dhcp:true,
+    wanproto:"pppoe",theme:"argon",rootfs:"1024",ssid24:"",ssid5:"",ipv6mode:"auto"}},
+ {name:"N1 旁路由",device:"n1",plugins:["theme-argon","openclash","adguardhome","ttyd","partexp","diskman","dockerman","samba4"],
+  settings:{mode:"side",hostname:"XWRT-N1",lanip:"192.168.2.3",gateway:"192.168.2.1",dns:"192.168.2.1",
+    dhcp:false,wanproto:"none",theme:"argon",wifienabled:false,rootfs:"1024",ssid24:"",ssid5:"",ipv6mode:"auto"}},
+ {name:"Newifi D2 家用",device:"newifi-d2",plugins:["theme-argon","passwall","ttyd","upnp","ddns","smartdns"],
+  settings:{mode:"router",hostname:"XWRT",lanip:"192.168.1.1",gateway:"",dns:"",dhcp:true,
+    wanproto:"dhcp",ssid24:"XWRT",ssid5:"XWRT_5G",theme:"argon",wifienabled:true,ipv6mode:"auto"}},
+ {name:"迅雷下载宝 下载机/NAS",device:"xunlei-timecloud",plugins:DEVICE_SEED_PLUGINS["xunlei-timecloud"],
+  settings:{mode:"side",hostname:"XWRT-TIME",lanip:"192.168.2.4",gateway:"192.168.2.1",dns:"192.168.2.1",
+    dhcp:false,wanproto:"none",ssid24:"",ssid5:"",theme:"bootstrap",wifienabled:false,ipv6mode:"auto"}},
+ {name:"Newifi Mini Y1 精简路由",device:"newifi-y1",plugins:DEVICE_SEED_PLUGINS["newifi-y1"],
+  settings:{mode:"router",hostname:"XWRT",lanip:"192.168.1.1",gateway:"",dns:"",dhcp:true,
+    wanproto:"dhcp",ssid24:"XWRT",ssid5:"XWRT_5G",theme:"kucat",wifienabled:true,ipv6mode:"auto"}},
+ {name:"极简纯净",device:"x86_64",plugins:["theme-bootstrap"],
+  settings:{mode:"router",hostname:"OpenWrt",lanip:"192.168.1.1",gateway:"",dns:"",dhcp:true,
+    wanproto:"dhcp",theme:"bootstrap",ipv6mode:"auto"}}
+];
+function renderPresets(){
+  $("presets").innerHTML=PRESETS.map(function(p,i){
+    return '<button type="button" class="btn" data-preset="'+i+'">'+esc(p.name)+"</button>";
+  }).join("");
+}
+function applyPreset(i){
+  var p=PRESETS[i];
+  state.device=p.device;
+  PLUGINS.forEach(function(pl){state.plugins[pl.id]=!!pl.required||p.plugins.indexOf(pl.id)>=0;});
+  applySettings(p.settings);
+  syncKucatConfig();
+  refresh();
+}
+
+/* ---------- GitHub API ---------- */
+var pollTimer=null;
+function ghHeaders(){
+  return{"Accept":"application/vnd.github+json",
+    "Authorization":"Bearer "+$("g_token").value.trim(),
+    "X-GitHub-Api-Version":"2022-11-28"};
+}
+function ghBase(){
+  return "https://api.github.com/repos/"+encodeURIComponent($("g_owner").value.trim())
+    +"/"+encodeURIComponent($("g_repo").value.trim());
+}
+function ghStatus(html){var b=$("ghStatus");b.className="status-box show";b.innerHTML=html;}
+function ghCheckInputs(needToken){
+  if(!$("g_owner").value.trim()||!$("g_repo").value.trim()){ghStatus("请先填 GitHub 用户名和仓库名。");return false;}
+  if(needToken&&!$("g_token").value.trim()){ghStatus("请先填 GitHub Token（只存在当前页面内存里）。没有 Token 时可用上方仓库包手动上传触发。");return false;}
+  return true;
+}
+function ghFetch(url,opts){
+  opts=opts||{};opts.headers=Object.assign({},ghHeaders(),opts.headers||{});
+  return fetch(url,opts).then(function(r){
+    if(r.status===204)return{status:204,data:null};
+    return r.text().then(function(t){
+      var data=null;try{data=JSON.parse(t);}catch(e){}
+      if(!r.ok){
+        var msg=(data&&data.message)||("HTTP "+r.status);
+        if(r.status===401)msg="Token 无效或已过期";
+        if(r.status===403)msg="权限不足或触发限流："+msg;
+        if(r.status===404)msg="找不到仓库或文件，请确认仓库名、分支和 workflow 文件名，且仓库包已上传（Token 没授权这个仓库时 GitHub 也会报 404）";
+        if(r.status===422&&/Unexpected inputs/i.test(msg))msg="触发参数被拒绝（422）："+msg+"。这是仓库里的 workflow 还是旧版、没声明页面发送的 inputs（device / source_repo / source_branch / payload_b64）。点「检查仓库」可一键把 workflow 更新为本页版本，不用重新上传整个仓库包";
+        var err=new Error(msg);err.status=r.status;throw err;
+      }
+      return{status:r.status,data:data};
+    });
+  });
+}
+function workflowFileName(){return $("g_workflow").value.trim()||"build-openwrt.yml";}
+function workflowPath(){return ".github/workflows/"+workflowFileName();}
+function b64ToUtf8(b64){
+  var bin=atob(String(b64||"").replace(/\s/g,"")),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+/* 解析 workflow_dispatch.inputs 里声明的键名，返回页面要发送但仓库版没声明的 inputs */
+function missingWorkflowInputs(text){
+  var declared={},inInputs=false,inputsIndent=0;
+  String(text||"").split(/\r?\n/).forEach(function(line){
+    if(!line.trim()||/^\s*#/.test(line))return;
+    var indent=line.match(/^\s*/)[0].length;
+    var m=line.match(/^\s*([A-Za-z0-9_-]+)\s*:/);
+    if(!inInputs){
+      if(m&&m[1]==="inputs"){inInputs=true;inputsIndent=indent;}
+      return;
+    }
+    if(indent<=inputsIndent){inInputs=false;return;}
+    if(m)declared[m[1]]=true;
+  });
+  return WORKFLOW_INPUTS.filter(function(k){return !declared[k];});
+}
+/* 仓库 workflow 与本页版本的差距：缺 inputs（触发报 422），或 checkout 没按
+   分支拉取（旧版裸 checkout 按触发时的 commit SHA 拉，页面刚通过 API 更新完
+   workflow 就触发、或仓库历史被删改重传后，那个 SHA 拉不到，
+   报 couldn't find remote ref <sha>，运行几十秒就失败）。
+   任一存在都应把仓库 workflow 更新为本页版本（v3）。 */
+function workflowProblems(text){
+  var problems=[],missing=missingWorkflowInputs(text);
+  if(missing.length)problems.push("缺少 inputs："+missing.join("、")+"（触发会报 422 Unexpected inputs）");
+  if(String(text||"").indexOf("ref: ${{ github.ref_name }}")<0)
+    problems.push("checkout 还是旧写法（按 commit SHA 拉取，会报 couldn't find remote ref）");
+  return{missing:missing,problems:problems};
+}
+/* 读取仓库里的 workflow 文件；不存在返回 null，其他错误照常抛出 */
+function fetchWorkflowFile(){
+  var branch=$("g_branch").value.trim()||"main";
+  return ghFetch(ghBase()+"/contents/"+workflowPath().split("/").map(encodeURIComponent).join("/")
+    +"?ref="+encodeURIComponent(branch)).then(function(r){
+    return{sha:r.data.sha,text:b64ToUtf8(r.data.content)};
+  }).catch(function(e){
+    if(e.status===404)return null;
+    throw e;
+  });
+}
+/* 把本页生成的 workflow 写入仓库（覆盖旧版或新建），需要 Token 有 Contents + Workflows 读写 */
+function pushWorkflowFile(existing){
+  var body={message:"Update XWRT workflow to v3 (inputs: "+WORKFLOW_INPUTS.join(", ")+"; checkout by branch)",
+    content:b64utf8(genWorkflow(readSettings())),
+    branch:$("g_branch").value.trim()||"main"};
+  if(existing&&existing.sha)body.sha=existing.sha;
+  return ghFetch(ghBase()+"/contents/"+workflowPath().split("/").map(encodeURIComponent).join("/"),{
+    method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+}
+/* ---------- configs 种子配置自动同步 ----------
+   点「检查仓库」/「开始编译」时，把仓库包里的全部 configs/*.config
+   种子配置同步到仓库 configs/ 目录：缺失创建、不同更新、相同跳过。
+   只同步不含密码的种子配置（seedConfigFiles 已清空密码字段），页面
+   当前含密码的生成配置永远不会写进 configs/。同步失败只提示、
+   不阻断编译，所以 syncSeedConfigs 永不 reject，返回汇总对象。 */
+function contentsUrl(path){
+  return ghBase()+"/contents/"+path.split("/").map(encodeURIComponent).join("/");
+}
+function syncStatusBox(html){
+  var b=$("syncStatus");b.className="status-box show";b.innerHTML=html;
+}
+function isShaMismatch(e){
+  return e&&(e.status===409||/does not match|sha/i.test(e.message||""));
+}
+function syncOneSeedConfig(file,summary,retried){
+  var branch=$("g_branch").value.trim()||"main";
+  return ghFetch(contentsUrl(file.path)+"?ref="+encodeURIComponent(branch))
+    .then(function(r){return{sha:r.data.sha,text:b64ToUtf8(r.data.content)};},
+      function(e){if(e.status===404)return null;throw e;})
+    .then(function(existing){
+      if(existing&&existing.text===file.text){summary.skipped.push(file.path);return;}
+      var body={message:(existing?"Update":"Add")+" XWRT seed config "+file.path,
+        content:b64utf8(file.text),branch:branch};
+      if(existing&&existing.sha)body.sha=existing.sha;
+      return ghFetch(contentsUrl(file.path),{method:"PUT",
+        headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+        .then(function(){
+          (existing?summary.updated:summary.created).push(file.path);
+        });
+    })
+    .catch(function(e){
+      /* 刚有人/页面改过同一文件时 sha 会对不上：重新 GET 拿最新 sha 再试一次 */
+      if(!retried&&isShaMismatch(e))return syncOneSeedConfig(file,summary,true);
+      summary.failed.push({path:file.path,message:e.message||String(e)});
+    });
+}
+function syncSeedConfigs(){
+  var files=seedConfigFiles(readSettings());
+  var summary={created:[],updated:[],skipped:[],failed:[],changed:false};
+  syncStatusBox("正在把 <span class=\"mono\">configs/*.config</span> 种子配置（"
+    +files.map(function(f){return esc(f.path);}).join("、")+"）同步到仓库…");
+  /* 逐个同步，避免并发写同一分支互相冲突 */
+  var chain=Promise.resolve();
+  files.forEach(function(file){
+    chain=chain.then(function(){return syncOneSeedConfig(file,summary,false);});
+  });
+  return chain.then(function(){
+    summary.changed=summary.created.length+summary.updated.length>0;
+    var parts=[];
+    if(summary.created.length)parts.push("新建 "+summary.created.map(esc).join("、"));
+    if(summary.updated.length)parts.push("更新 "+summary.updated.map(esc).join("、"));
+    if(summary.skipped.length)parts.push("已是最新 "+summary.skipped.map(esc).join("、"));
+    if(summary.failed.length){
+      syncStatusBox('<b style="color:var(--warn)">configs 种子配置同步未完全成功</b>'
+        +(parts.length?"（"+parts.join("；")+"）":"")
+        +"，失败："+summary.failed.map(function(f){
+          return esc(f.path)+"（"+esc(f.message)+"）";}).join("；")
+        +"<br>多半是 Token 缺 Contents 读写权限，或分支名不对。同步失败不影响本次编译，手动编译时仓库里可能缺新设备配置，补上权限后点「检查仓库」即可重新同步。");
+    }else{
+      syncStatusBox('<b style="color:var(--ok)">configs 种子配置已自动同步到仓库</b>：'
+        +parts.join("；")+"。");
+    }
+    return summary;
+  }).catch(function(e){
+    /* 兜底：同步环节任何意外都不阻断编译 */
+    summary.failed.push({path:"configs/",message:e.message||String(e)});
+    syncStatusBox('<b style="color:var(--warn)">configs 种子配置同步失败</b>：'
+      +esc(e.message||String(e))+"<br>同步失败不影响本次编译。");
+    return summary;
+  });
+}
+function workflowFixButtons(){
+  return '<div class="btn-row" style="margin-top:10px">'
+    +'<button type="button" class="btn small primary" id="btnFixWorkflow">一键更新仓库 workflow</button>'
+    +'<button type="button" class="btn small" id="btnCopyWorkflow">复制新版 workflow</button>'
+    +'<button type="button" class="btn small" id="btnDownloadWorkflow">下载 '+esc(workflowFileName())+'</button></div>'
+    +'<div class="sub">一键更新需要 Token 有 Workflows 读写权限（细粒度 Token 在 Repository permissions 里把 Workflows 也改成 Read and write）；没有该权限时，复制新版内容到 GitHub 打开 '+esc(workflowPath())+' 点铅笔全选替换，保存即可，不用重新上传整个仓库包。</div>';
+}
+function bindWorkflowButtons(afterFix){
+  var fix=$("btnFixWorkflow"),copy=$("btnCopyWorkflow"),dl=$("btnDownloadWorkflow");
+  if(copy)copy.addEventListener("click",function(){
+    var text=genWorkflow(readSettings());
+    var done=function(){ghStatus("新版 workflow 已复制。去 GitHub 打开 "+esc(workflowPath())+"，点铅笔编辑、全选粘贴替换、保存，再回来点「开始编译」。");};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done();});
+    else{fallbackCopy(text);done();}
+  });
+  if(dl)dl.addEventListener("click",function(){download(workflowFileName(),genWorkflow(readSettings()));});
+  if(fix)fix.addEventListener("click",function(){
+    ghStatus("正在把新版 workflow 写入仓库…");
+    fetchWorkflowFile().then(function(existing){return pushWorkflowFile(existing);})
+      .then(function(){
+        ghStatus('<b style="color:var(--ok)">仓库 workflow 已更新为本页版本（v3）</b>（inputs：'+WORKFLOW_INPUTS.join(" / ")+"，checkout 按分支拉取）。现在点「开始编译」即可。");
+        if(afterFix)afterFix();
+      }).catch(function(e){
+        ghStatus("一键更新失败："+esc(e.message)
+          +"<br>多半是 Token 没有 Workflows 读写权限：给 Token 加上 Workflows → Read and write 后重试，或用下面的复制/下载手动替换。"+workflowFixButtons());
+        bindWorkflowButtons(afterFix);
+      });
+  });
+}
+/* 触发前预检：仓库 workflow 是旧版（缺 inputs，或 checkout 没按分支拉取）时
+   自动更新为本页版本。返回 {updated:boolean}；确认旧版却更新不了时抛出带
+   fixable 标记的错误；读不到 workflow（权限等）时不拦截，照常触发让
+   GitHub 给出结果。 */
+function ensureWorkflow(){
+  return fetchWorkflowFile().then(function(existing){
+    var chk=existing?workflowProblems(existing.text)
+      :{missing:WORKFLOW_INPUTS.slice(),problems:["仓库里还没有 workflow 文件"]};
+    if(!chk.problems.length)return{updated:false};
+    ghStatus("检测到仓库里的 workflow 是旧版：<b>"+esc(chk.problems.join("；"))
+      +"</b>。正在自动更新为本页版本（v3）…");
+    return pushWorkflowFile(existing).then(function(){return{updated:true,missing:chk.missing,problems:chk.problems};},
+      function(e){e.fixable=true;e.missing=chk.missing;e.problems=chk.problems;throw e;});
+  }).catch(function(e){
+    if(e.fixable)throw e;
+    return{updated:false,unchecked:true};
+  });
+}
+function testRepo(){
+  if(!ghCheckInputs(true))return;
+  ghStatus("正在检查仓库…");
+  ghFetch(ghBase()).then(function(r){
+    var d=r.data;
+    var head="仓库 <b>"+esc(d.full_name)+"</b> 可访问，默认分支 "+esc(d.default_branch)+"，"
+      +(d.private?'<b style="color:var(--ok)">Private 私有仓库，可以放心编译</b>'
+                 :'<b style="color:var(--bad)">警告：这是公开仓库！含密码的配置不要上传，请先改为 Private</b>');
+    return fetchWorkflowFile().then(function(existing){
+      if(!existing){
+        return head+"<br><b style=\"color:var(--bad)\">仓库里还没有 "+esc(workflowPath())+"</b>，点下面按钮直接写入本页版本，或上传完整仓库包。"+workflowFixButtons();
+      }
+      var chk=workflowProblems(existing.text);
+      if(chk.problems.length){
+        return head+"<br><b style=\"color:var(--bad)\">仓库里的 workflow 是旧版</b>：<b>"
+          +esc(chk.problems.join("；"))+"</b>。点「开始编译」时页面会自动更新为本页版本（v3），也可以现在一键更新。"+workflowFixButtons();
+      }
+      return head+"<br><b style=\"color:var(--ok)\">workflow 版本正确（v3）</b>，已声明全部 inputs（"
+        +WORKFLOW_INPUTS.join(" / ")+"），checkout 按分支拉取，可以直接点「开始编译」。";
+    }).catch(function(e){
+      return head+"<br>workflow 文件读取失败："+esc(e.message)+"（确认分支和 workflow 文件名无误、Token 有 Contents 读取权限）";
+    }).then(function(html){
+      /* 检查仓库时顺带把 configs 种子配置同步过去（失败只提示，不影响检查结果） */
+      return syncSeedConfigs().then(function(){
+        ghStatus(html);
+        bindWorkflowButtons();
+      });
+    });
+  }).catch(function(e){ghStatus("检查失败："+esc(e.message));});
+}
+function startBuild(){
+  if(!ghCheckInputs(true))return;
+  var r=refresh(),s=r.settings,v=r.validation;
+  if(v.errors.length){ghStatus("配置还有问题，先修正左侧红色提示再编译。");$("sec-summary").scrollIntoView({behavior:"smooth"});return;}
+  if(v.over&&!$("f_override").checked){ghStatus("预估体积超过设备容量。精简插件，或在摘要区勾选「体积可能超限，我仍要继续」。");return;}
+  var sendSecrets=$("g_sendsecrets").checked;
+  var eff=Object.assign({},s);
+  if(!sendSecrets){eff.wifikey="";eff.rootpass="";eff.pppoepass="";}
+  var g=genAll(eff),src=s.source.split("|");
+  var extra={"www/luci-static/brand/logo.svg":XWRT_LOGO_SVG,"www/favicon.svg":XWRT_LOGO_SVG};
+  if(eff.ipv6mode==="auto"){
+    extra["usr/bin/ipv6-auto-detect.sh"]=genIpv6AutoDetect();
+    extra["etc/init.d/ipv6-auto"]=genIpv6AutoService();
+    extra["etc/hotplug.d/iface/99-ipv6-auto"]=genIpv6AutoHotplug();
+  }
+  if(eff.embedscript)extra["root/"+embedName(eff)]=eff.embedscript;
+  var payload={device:state.device,source_repo:src[0],source_branch:src[1],
+    secrets:sendSecrets?[s.wifikey,s.rootpass,s.pppoepass].filter(Boolean):[],
+    files:{config:g.config.text,diy:g.diy.text,diy_part1:g.diy1.text,diy_part2:g.diy2.text,init:g.init.text,
+      extra:extra}};
+  var payloadB64=b64utf8(JSON.stringify(payload));
+  if(payloadB64.length>60000){ghStatus("配置内容过大，无法通过触发参数发送。请改用手动方式：下载仓库包上传后在 Actions 页 Run workflow。");return;}
+  ghStatus("正在同步 configs 种子配置并检查仓库 workflow 版本…");
+  var dispatch=function(){
+    var triggerAt=Date.now();
+    return ghFetch(ghBase()+"/actions/workflows/"+encodeURIComponent(workflowFileName())+"/dispatches",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({ref:$("g_branch").value.trim()||"main",inputs:{
+        device:state.device,source_repo:src[0],source_branch:src[1],payload_b64:payloadB64}})
+    }).then(function(){
+      ghStatus("已触发，正在等待 GitHub 创建运行记录…");
+      trackRun(triggerAt,0);
+    });
+  };
+  var syncSummary=null;
+  /* 先同步 configs 种子配置（失败只提示、不阻断），再预检 workflow */
+  syncSeedConfigs().then(function(summary){
+    syncSummary=summary;
+    return ensureWorkflow();
+  }).then(function(pre){
+    /* 刚通过 API 更新完 workflow（或刚同步了 configs）时，先等几秒让新提交
+       在 GitHub 内部同步完再触发；立刻触发正是之前 checkout 拉不到那个新
+       commit SHA 的诱因之一（v3 的 checkout 已改按分支拉取，这里再加一层保险）。 */
+    var wait=(pre.updated||(syncSummary&&syncSummary.changed))
+      ?(ghStatus((pre.updated?"workflow 已自动更新为本页版本（v3），":"configs 已同步，")
+          +"等 5 秒让仓库同步完再触发…"),
+        new Promise(function(resolve){setTimeout(resolve,5000);}))
+      :Promise.resolve();
+    return wait.then(function(){
+      ghStatus((pre.updated?"workflow 已自动更新为本页版本（v3）。":"")
+        +"正在触发编译…"+(sendSecrets?"":"（本次不发送密码，固件里密码为空）"));
+      return dispatch();
+    }).catch(function(e){
+      /* 刚更新完 workflow 时 GitHub 可能还没刷新 inputs 定义，稍等重试一次 */
+      if(pre.updated&&e.status===422){
+        ghStatus("workflow 刚更新，GitHub 还在刷新，5 秒后自动重试触发…");
+        return new Promise(function(resolve){setTimeout(resolve,5000);}).then(dispatch);
+      }
+      throw e;
+    });
+  }).catch(function(e){
+    if(e.fixable){
+      ghStatus("仓库里的 workflow 是旧版：<b>"+esc((e.problems||[]).join("；"))
+        +"</b>，自动更新失败："+esc(e.message)
+        +"<br>给 Token 加上 Workflows 读写权限后重新点「开始编译」即可自动更新，或手动替换："+workflowFixButtons());
+      bindWorkflowButtons();
+    }else ghStatus("触发失败："+esc(e.message));
+  });
+}
+function trackRun(since,attempt){
+  stopPoll(false);
+  $("btnStopPoll").classList.remove("hidden");
+  var find=function(){
+    ghFetch(ghBase()+"/actions/workflows/"+encodeURIComponent($("g_workflow").value.trim())
+      +"/runs?event=workflow_dispatch&per_page=5").then(function(r){
+      var runs=(r.data&&r.data.workflow_runs)||[];
+      var run=runs.filter(function(x){return new Date(x.created_at).getTime()>=since-120000;})[0]||(attempt>6?runs[0]:null);
+      if(run)pollRun(run.id);
+      else if(attempt<10){ghStatus("已触发，等待运行记录出现…（"+(attempt+1)+"）");
+        pollTimer=setTimeout(function(){trackRun(since,attempt+1);},6000);}
+      else ghStatus("已触发但暂时没找到运行记录，请到 GitHub 仓库 Actions 页查看。");
+    }).catch(function(e){ghStatus("查询运行记录失败："+esc(e.message));});
+  };
+  pollTimer=setTimeout(find,4000);
+}
+function pollRun(runId){
+  var tick=function(){
+    Promise.all([
+      ghFetch(ghBase()+"/actions/runs/"+runId),
+      ghFetch(ghBase()+"/actions/runs/"+runId+"/jobs").catch(function(){return{data:{jobs:[]}};})
+    ]).then(function(res){
+      var run=res[0].data,jobs=(res[1].data&&res[1].data.jobs)||[];
+      var steps=[],checkoutFailed=false;
+      jobs.forEach(function(j){(j.steps||[]).forEach(function(st){
+        var icon=st.conclusion==="success"?"✓":st.conclusion==="failure"?"✗":
+          st.status==="in_progress"?"▶":st.status==="completed"?"·":"○";
+        steps.push("<li>"+icon+" "+esc(st.name)+"</li>");
+        if(st.conclusion==="failure"&&/checkout/i.test(st.name||""))checkoutFailed=true;
+      });});
+      var head="运行 #"+run.run_number+" · 状态 <b>"+esc(run.status)+"</b>"
+        +(run.conclusion?" · 结果 <b>"+esc(run.conclusion)+"</b>":"")
+        +' · <a href="'+esc(run.html_url)+'" target="_blank" rel="noopener">在 GitHub 打开</a>';
+      if(run.status==="completed"){
+        stopPoll(false);
+        if(run.conclusion==="success")showArtifacts(runId,head);
+        else if(checkoutFailed)ghStatus(head+"<br>失败在 Checkout 步骤（多半是 couldn't find remote ref）：仓库里的 workflow 还是旧写法、按 commit SHA 拉代码。点「检查仓库」一键更新 workflow（v3 已改按分支拉取），或直接再点「开始编译」，页面会先自动更新再触发。");
+        else ghStatus(head+"<br>编译未成功，点上面的链接看日志；常见原因是插件源缺失或体积超限。");
+      }else{
+        ghStatus(head+(steps.length?"<ul>"+steps.join("")+"</ul>":"<br>排队中…")
+          +"<br>每 15 秒自动刷新，编译一般需要 40 分钟到 2 小时，可以关掉页面稍后回来查。");
+        pollTimer=setTimeout(tick,15000);
+      }
+    }).catch(function(e){
+      ghStatus("跟踪失败："+esc(e.message)+"（可稍后点「查询最近一次编译」）");
+      stopPoll(false);
+    });
+  };
+  tick();
+}
+function showArtifacts(runId,head){
+  ghFetch(ghBase()+"/actions/runs/"+runId+"/artifacts").then(function(r){
+    var arts=(r.data&&r.data.artifacts)||[];
+    if(!arts.length){ghStatus(head+"<br>编译成功，但没有找到固件包，请到 GitHub 运行页面确认。");return;}
+    ghStatus(head+"<br><b>编译成功，固件包：</b><ul>"+arts.map(function(a){
+      return "<li>"+esc(a.name)+"（"+(a.size_in_bytes/1048576).toFixed(1)+' MB） '
+        +'<button type="button" class="btn small" data-artifact="'+a.id+'" data-name="'+esc(a.name)+'">下载</button></li>';
+    }).join("")+"</ul>下载需要 Token 授权；若浏览器拦截，可到 GitHub 运行页面底部 Artifacts 手动下载。");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-artifact]"),function(btn){
+      btn.addEventListener("click",function(){downloadArtifact(btn.getAttribute("data-artifact"),btn.getAttribute("data-name"));});
+    });
+  }).catch(function(e){ghStatus(head+"<br>读取固件包失败："+esc(e.message));});
+}
+function downloadArtifact(id,name){
+  ghStatus("正在下载固件包 "+esc(name)+"…");
+  fetch(ghBase()+"/actions/artifacts/"+id+"/zip",{headers:ghHeaders()})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.blob();})
+    .then(function(blob){download(name+".zip",blob);ghStatus("固件包已开始下载："+esc(name)+".zip，解压后选 sysupgrade / combined 镜像刷机。");})
+    .catch(function(){ghStatus("浏览器内下载失败（GitHub 跳转限制）。请打开 GitHub 仓库 Actions → 对应运行 → 底部 Artifacts 手动下载。");});
+}
+function latestRun(){
+  if(!ghCheckInputs(true))return;
+  ghStatus("正在查询最近一次编译…");
+  ghFetch(ghBase()+"/actions/workflows/"+encodeURIComponent($("g_workflow").value.trim())+"/runs?per_page=1")
+    .then(function(r){
+      var runs=(r.data&&r.data.workflow_runs)||[];
+      if(!runs.length){ghStatus("这个仓库还没有编译记录。先上传仓库包，再点「开始编译」。");return;}
+      $("btnStopPoll").classList.remove("hidden");
+      pollRun(runs[0].id);
+    }).catch(function(e){ghStatus("查询失败："+esc(e.message));});
+}
+function stopPoll(hide){
+  if(pollTimer){clearTimeout(pollTimer);pollTimer=null;}
+  if(hide!==false)$("btnStopPoll").classList.add("hidden");
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener("click",function(e){
+  var t=e.target;
+  var dev=t.closest("[data-device]");
+  if(dev){state.device=dev.getAttribute("data-device");refresh();return;}
+  var pre=t.closest("[data-preset]");
+  if(pre){applyPreset(+pre.getAttribute("data-preset"));return;}
+  var tab=t.closest("[data-tab]");
+  if(tab){state.tab=tab.getAttribute("data-tab");renderTabs();return;}
+  var all=t.closest("[data-cat-all]"),none=t.closest("[data-cat-none]");
+  if(all||none){
+    var cat=(all||none).getAttribute(all?"data-cat-all":"data-cat-none");
+    PLUGINS.filter(function(p){return p.cat===cat;}).forEach(function(p){
+      if(cat==="theme"&&all){/* 主题全选无意义，只选当前主题 */}
+      else setPlugin(p.id,!!all);
+    });
+    refresh();return;
+  }
+});
+document.addEventListener("change",function(e){
+  var t=e.target;
+  if(t.hasAttribute("data-plugin")){setPlugin(t.getAttribute("data-plugin"),t.checked);refresh();return;}
+  if(t.id==="f_theme"){Object.keys(THEME_OF).forEach(function(k){state.plugins[k]=THEME_OF[k]===t.value;});state.plugins["kucat-config"]=(t.value==="kucat");refresh();return;}
+  if(t.id==="f_mode"){
+    if(t.value==="router"){$("f_dhcp").checked=true;if($("f_wanproto").value==="none")$("f_wanproto").value="dhcp";}
+    else{$("f_dhcp").checked=false;$("f_wanproto").value="none";}
+    refresh();return;
+  }
+  refresh();
+});
+document.addEventListener("input",function(e){
+  if(e.target.id==="pluginSearch"){renderPlugins();return;}
+  if(e.target.closest("#sec-settings"))refresh();
+});
+$("btnLogo").addEventListener("click",function(){download("xwrt-logo.svg",XWRT_LOGO_SVG,"image/svg+xml;charset=utf-8");});
+$("btnPluginNone").addEventListener("click",function(){
+  PLUGINS.forEach(function(p){state.plugins[p.id]=!!p.required;});
+  state.plugins[PLUGIN_OF_THEME[$("f_theme").value]]=true;
+  syncKucatConfig();
+  refresh();
+});
+$("btnCopy").addEventListener("click",function(){
+  var text=genAll()[state.tab].text;
+  var done=function(){$("copyMsg").textContent="已复制 "+genAll()[state.tab].name+" 到剪贴板。";};
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done();});
+  else{fallbackCopy(text);done();}
+});
+function fallbackCopy(text){
+  var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+  ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();
+}
+$("btnDownloadOne").addEventListener("click",function(){
+  var f=genAll()[state.tab];download(f.name,f.text);
+});
+$("btnDownloadZip").addEventListener("click",function(){
+  var r=refresh();
+  if(r.validation.errors.length){$("copyMsg").textContent="配置还有红色错误，修正后再下载仓库包。";
+    $("sec-summary").scrollIntoView({behavior:"smooth"});return;}
+  download("xwrt-"+state.device+"-build-repo.zip",makeZip(repoFiles(r.settings)));
+  $("copyMsg").textContent="仓库包已下载：解压后把全部文件（含隐藏的 .github）上传到你的 Private 仓库根目录。";
+});
+$("btnExport").addEventListener("click",function(){
+  var s=readSettings();s.wifikey="";s.rootpass="";s.pppoepass="";
+  download("xwrt-scheme-"+state.device+".json",JSON.stringify({
+    device:state.device,plugins:selectedPlugins().map(function(p){return p.id;}),settings:s},null,2),
+    "application/json");
+});
+$("btnImport").addEventListener("click",function(){$("fileImport").click();});
+$("fileImport").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;
+  f.text().then(function(t){
+    try{
+      var data=JSON.parse(t);
+      if(data.device&&DEVICES.some(function(d){return d.id===data.device;}))state.device=data.device;
+      PLUGINS.forEach(function(p){state.plugins[p.id]=!!p.required||(data.plugins||[]).indexOf(p.id)>=0;});
+      if(data.settings)applySettings(data.settings);
+      syncKucatConfig();
+      refresh();
+    }catch(e){$("copyMsg").textContent="导入失败：文件不是有效的方案 JSON。";}
+  });
+  this.value="";
+});
+$("btnTestRepo").addEventListener("click",testRepo);
+$("btnBuild").addEventListener("click",startBuild);
+$("btnLatest").addEventListener("click",latestRun);
+$("btnStopPoll").addEventListener("click",function(){stopPoll(true);ghStatus("已停止跟踪，编译仍在 GitHub 上继续，可稍后点「查询最近一次编译」。");});
+
+/* ---------- 初始化：K2P AP 预设 ---------- */
+renderPresets();
+applyPreset(0);
+</script>
+</body>
+</html>
