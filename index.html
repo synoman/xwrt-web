@@ -200,6 +200,8 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
     <div class="toolbar">
       <input type="search" id="pluginSearch" placeholder="搜索插件，如 PassWall2、Nikki、Momo、iStore、OpenClash、Docker、SMB…">
       <button class="btn small" id="btnPluginNone" type="button">取消全部可选插件</button>
+      <button class="btn small" id="btnMinimal" type="button">一键最小验证集</button>
+      <label class="switch" style="margin:0"><input type="checkbox" id="onlySelected">只看已选</label>
     </div>
     <div id="pluginCats"></div>
   </section>
@@ -451,6 +453,13 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
       <input type="file" id="fileImport" accept=".json,application/json" class="hidden">
     </div>
     <p class="hint" style="margin:8px 0 0">导出不含任何密码和 Token，可放心保存；导入后需重新填密码。</p>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn small" id="btnDiff" type="button">对比旧 .config</button>
+      <input type="file" id="fileDiff" accept=".config,.txt" class="hidden">
+      <button class="btn small" id="btnLogParse" type="button">解析失败日志</button>
+      <input type="file" id="fileLog" accept=".log,.txt,.zip" class="hidden">
+    </div>
+    <div id="diffOut" class="hint" style="white-space:pre-wrap"></div>
   </section>
 
   <section class="card" id="sec-output">
@@ -482,8 +491,9 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
     </div>
     <div class="btn-row">
       <button class="btn" id="btnTestRepo" type="button">检查仓库</button>
+      <button class="btn" id="btnSyncOnly" type="button">仅同步设置到仓库</button>
       <button class="btn primary" id="btnBuild" type="button">开始编译</button>
-      <button class="btn" id="btnLatest" type="button">查询最近一次编译</button>
+      <button class="btn" id="btnLatest" type="button">编译历史</button>
       <button class="btn ghost hidden" id="btnStopPoll" type="button">停止跟踪</button>
     </div>
     <div class="status-box" id="ghStatus"></div>
@@ -1677,6 +1687,9 @@ function validate(s){
   if(state.plugins.qos&&state.plugins.sqm)warnings.push("传统 QoS 与 SQM 重叠，一般二选一，优先 SQM");
   if(state.plugins.adblock&&state.plugins.adguardhome)warnings.push("Adblock 与 AdGuard Home 都是广告过滤，二选一即可");
   if(state.plugins["usb-printer"]&&state.plugins.p910nd)warnings.push("usb-printer 与 p910nd 都是打印共享，二选一即可");
+  if(state.plugins.ksmbd&&state.plugins.samba4)warnings.push("ksmbd 与 Samba4 都是 SMB 共享，二选一即可");
+  if(state.plugins.turboacc&&state.plugins.sqm)warnings.push("Turbo ACC 与 SQM 原理冲突，一般二选一");
+  if(state.plugins.pushbot&&state.plugins.wechatpush)warnings.push("PushBot 与微信推送功能重叠，二选一即可");
   if(s.ipv6mode==="native"&&(s.mode==="side"||s.mode==="ap"))warnings.push("原生 IPv6 模式需要上游委派前缀；旁路由/AP 场景上游常只给一个 /64，若 LAN 设备拿不到公网 IPv6，改用智能自动检测或中继 Relay 模式");
   if(s.ipv6mode==="relay"&&s.mode==="router"&&s.wanproto==="pppoe")warnings.push("中继 Relay 多用于二级路由；本机直接 PPPoE 拨号做主路由时，智能自动检测或原生模式通常更合适（运营商一般会委派前缀）");
   if(state.plugins.dockerman&&d.flash&&d.flash<64)errors.push("Docker 在 "+d.name+"（"+d.flash+"MB 闪存）上装不下，请取消 Dockerman 或换设备");
@@ -1746,8 +1759,10 @@ function renderDevices(){
 }
 function renderPlugins(){
   var kw=($("pluginSearch").value||"").toLowerCase();
+  var onlySel=$("onlySelected")&&$("onlySelected").checked;
   $("pluginCats").innerHTML=CATS.map(function(cat){
     var list=PLUGINS.filter(function(p){return p.cat===cat[0]
+      &&(!onlySel||state.plugins[p.id])
       &&(!kw||(p.name+" "+p.pkg+" "+p.desc+" "+p.fit).toLowerCase().indexOf(kw)>=0);});
     if(!list.length)return"";
     var onCount=list.filter(function(p){return state.plugins[p.id];}).length;
@@ -2266,7 +2281,7 @@ function pollRun(runId){
         pollTimer=setTimeout(tick,15000);
       }
     }).catch(function(e){
-      ghStatus("跟踪失败："+esc(e.message)+"（可稍后点「查询最近一次编译」）");
+      ghStatus("跟踪失败："+esc(e.message)+"（可稍后点「编译历史」）");
       stopPoll(false);
     });
   };
@@ -2345,13 +2360,18 @@ function downloadArtifact(id,name,kind){
 }
 function latestRun(){
   if(!ghCheckInputs(true))return;
-  ghStatus("正在查询最近一次编译…");
-  ghFetch(ghBase()+"/actions/workflows/"+encodeURIComponent($("g_workflow").value.trim())+"/runs?per_page=1")
+  ghStatus("正在编译历史…");
+  ghFetch(ghBase()+"/actions/workflows/"+encodeURIComponent($("g_workflow").value.trim())+"/runs?per_page=5")
     .then(function(r){
       var runs=(r.data&&r.data.workflow_runs)||[];
       if(!runs.length){ghStatus("这个仓库还没有编译记录。先上传仓库包，再点「开始编译」。");return;}
-      $("btnStopPoll").classList.remove("hidden");
-      pollRun(runs[0].id);
+      var html="<b>最近 "+runs.length+" 次编译</b><br>"+runs.map(function(r){
+        var st=r.status==="completed"?(r.conclusion==="success"?"✅ 成功":"❌ "+esc(r.conclusion||"失败")):"⏳ "+esc(r.status);
+        return "#"+r.run_number+" "+st+" · "+esc((r.created_at||"").replace("T"," ").slice(0,16))
+          +' · <a href="'+esc(r.html_url)+'" target="_blank" rel="noopener">查看/下载固件</a>';
+      }).join("<br>");
+      ghStatus(html);
+      if(runs[0].status!=="completed"){$("btnStopPoll").classList.remove("hidden");pollRun(runs[0].id);}
     }).catch(function(e){ghStatus("查询失败："+esc(e.message));});
 }
 function stopPoll(hide){
@@ -2441,10 +2461,52 @@ $("fileImport").addEventListener("change",function(){
   });
   this.value="";
 });
+$("onlySelected").addEventListener("change",renderPlugins);
+$("btnMinimal").addEventListener("click",function(){
+  PLUGINS.forEach(function(p){state.plugins[p.id]=!!p.required;});
+  state.plugins[PLUGIN_OF_THEME[$("f_theme").value]]=true;
+  if(state.plugins["theme-kucat"])state.plugins["kucat-config"]=true;
+  ["ttyd","autoreboot"].forEach(function(id){if(state.plugins[id]!==undefined)state.plugins[id]=true;});
+  refresh();
+});
+$("btnDiff").addEventListener("click",function(){$("fileDiff").click();});
+$("fileDiff").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;
+  f.text().then(function(t){
+    var old={};(t.match(/CONFIG_PACKAGE_([A-Za-z0-9_-]+)=y/g)||[]).forEach(function(m){old[m.slice(15,-2)]=1;});
+    var cur={};selectedPlugins().forEach(function(p){cur[p.pkg]=1;});
+    var added=Object.keys(cur).filter(function(k){return !old[k];});
+    var removed=Object.keys(old).filter(function(k){return !cur[k]&&k.indexOf("luci-app-")===0;});
+    $("diffOut").textContent="与旧 .config 对比：\n新增插件 "+added.length+" 个："+(added.join("、")||"无")
+      +"\n旧配置有、当前未选 "+removed.length+" 个："+(removed.slice(0,30).join("、")||"无");
+  });this.value="";
+});
+$("btnLogParse").addEventListener("click",function(){$("fileLog").click();});
+$("fileLog").addEventListener("change",function(){
+  var f=this.files[0];if(!f)return;
+  f.text().then(function(t){
+    var errs=(t.match(/.*(Error|error:|FAILED|冲突|conflict).*/g)||[]).slice(-15);
+    var pkgs={};(t.match(/package\/[A-Za-z0-9_\/-]+/g)||[]).forEach(function(m){pkgs[m]=1;});
+    $("diffOut").textContent="失败日志解析：\n关键错误行：\n"+(errs.join("\n")||"未找到 Error 行（zip 需先解压出 .log 再选）")
+      +"\n涉及包路径："+(Object.keys(pkgs).slice(0,10).join("、")||"无");
+  });this.value="";
+});
 $("btnTestRepo").addEventListener("click",testRepo);
+$("btnSyncOnly").addEventListener("click",function(){
+  if(!ghCheckInputs(true))return;
+  var s=readSettings();s.wifikey="";s.rootpass="";s.pppoepass="";
+  var file={path:"configs/my-scheme-"+state.device+".json",
+    text:JSON.stringify({device:state.device,plugins:selectedPlugins().map(function(p){return p.id;}),settings:s},null,2)};
+  var summary={created:[],updated:[],skipped:[],failed:[]};
+  syncStatusBox("正在同步当前设置到仓库（不触发编译）…");
+  syncSeedConfigs().then(function(){return syncOneSeedConfig(file,summary,false);}).then(function(){
+    if(summary.failed.length)syncStatusBox('<b style="color:var(--warn)">设置同步失败</b>：'+esc(summary.failed[0].message));
+    else syncStatusBox("<b>设置已同步到仓库</b>："+esc(file.path)+"（未触发编译）");
+  });
+});
 $("btnBuild").addEventListener("click",startBuild);
 $("btnLatest").addEventListener("click",latestRun);
-$("btnStopPoll").addEventListener("click",function(){stopPoll(true);ghStatus("已停止跟踪，编译仍在 GitHub 上继续，可稍后点「查询最近一次编译」。");});
+$("btnStopPoll").addEventListener("click",function(){stopPoll(true);ghStatus("已停止跟踪，编译仍在 GitHub 上继续，可稍后点「编译历史」。");});
 
 /* ---------- 初始化：K2P AP 预设 ---------- */
 renderPresets();
