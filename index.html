@@ -82,6 +82,7 @@ input[type=text],input[type=password],input[type=number],input[type=search],sele
   background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-height:40px;width:100%}
 textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;min-height:74px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+select:disabled{opacity:.5;cursor:not-allowed}
 .cat{margin:16px 0 6px;display:flex;align-items:center;gap:10px}
 .cat h3{margin:0;font-size:15px}
 .cat .sp{flex:1}
@@ -390,11 +391,12 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
             <option value="openwrt/openwrt|openwrt-23.05">OpenWrt 官方 23.05</option>
             <option value="coolsnowwolf/lede|master">LEDE（coolsnowwolf）</option>
           </select></div>
-        <div class="field"><label for="f_rootfs">根文件系统大小 MB（x86 / 盒子 / 树莓派）</label>
+        <div class="field"><label for="f_rootfs">rootfs / overlay 分区大小（MB）</label>
           <select id="f_rootfs">
-            <option value="">默认</option><option>256</option><option selected>512</option>
-            <option>1024</option><option>2048</option>
-          </select></div>
+            <option value="256">256 MB</option><option value="512" selected>512 MB（默认）</option>
+            <option value="1024">1024 MB</option><option value="2048">2048 MB</option>
+          </select>
+          <div class="sub" id="rootfsNote">overlay 可用空间约等于 rootfs 分区减去固件本体；装 iStore / 易有云等大插件建议 1024MB 以上。x86 / N1 等大存储设备可调，生成 .config 时写入 CONFIG_TARGET_ROOTFS_PARTSIZE。</div></div>
         <div class="field"><label class="switch"><input type="checkbox" id="f_cronreboot">定时重启</label></div>
         <div class="field"><label for="f_crontime">重启时间（每天）</label>
           <input type="text" id="f_crontime" value="04:30"></div>
@@ -466,7 +468,7 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
 
   <section class="card" id="sec-github">
     <h2><span class="no">5</span>GitHub 在线编译</h2>
-    <p class="hint">先把仓库包放进你自己的 <b>Private</b> 仓库，再在这里填仓库信息点「开始编译」。Token 只保存在当前页面内存里，刷新后需重填；它不会上传到任何服务器，只由你的浏览器直接发往 GitHub API。Token 需要 <span class="mono">repo</span> + <span class="mono">workflow</span> 权限（细粒度 Token 需 Actions、Contents 与 Workflows 读写；Workflows 读写让页面能在仓库 workflow 是旧版时自动更新它，避免 422 Unexpected inputs 和 checkout 报 couldn't find remote ref）。点「检查仓库」会同时核对 workflow 是否声明了页面发送的全部 inputs（device / source_repo / source_branch / payload_b64）、checkout 是否按分支拉取、以及是否带 v4 编译诊断（失败自动单线程重跑并上传日志尾部+.config）；是旧版时点「开始编译」会自动更新为 v4 再触发。点「检查仓库」或「开始编译」时，页面还会把仓库包里的全部 <span class="mono">configs/*.config</span> 种子配置（如迅雷下载宝 <span class="mono">xunlei-timecloud.config</span>、Newifi Mini Y1 <span class="mono">newifi-y1.config</span>）自动同步到仓库 <span class="mono">configs/</span> 目录：缺失的创建、内容不同的更新、相同的跳过，不用再手动上传这两个文件。同步的只是不含密码的默认预设种子配置，页面当前含 Wi-Fi / root / 宽带密码的生成配置不会写入 <span class="mono">configs/</span>；同步失败（比如 Token 缺 Contents 读写权限）只会给出提示，不会阻断编译。没有 Token 也能用上面的文件手动上传触发。</p>
+    <p class="hint">先把仓库包放进你自己的 <b>Private</b> 仓库，再在这里填仓库信息点「开始编译」。Token 只保存在当前页面内存里，刷新后需重填；它不会上传到任何服务器，只由你的浏览器直接发往 GitHub API。Token 需要 <span class="mono">repo</span> + <span class="mono">workflow</span> 权限（细粒度 Token 需 Actions、Contents 与 Workflows 读写；Workflows 读写让页面能在仓库 workflow 是旧版时自动更新它，避免 422 Unexpected inputs 和 checkout 报 couldn't find remote ref）。点「检查仓库」会同时核对 workflow 是否声明了页面发送的全部 inputs（device / source_repo / source_branch / payload_b64）、checkout 是否按分支拉取、以及是否带 v4 编译诊断（失败自动单线程重跑并上传日志尾部+.config）；是旧版时点「开始编译」会自动更新为 v4 再触发。点「检查仓库」或「开始编译」时，页面还会把仓库包里的全部 <span class="mono">configs/*.config</span> 种子配置（如 x86 <span class="mono">x86_64.config</span>、N1 <span class="mono">n1.config</span>——这两份带页面选的 rootfs/overlay 分区大小 <span class="mono">CONFIG_TARGET_ROOTFS_PARTSIZE</span>——以及迅雷下载宝 <span class="mono">xunlei-timecloud.config</span>、Newifi Mini Y1 <span class="mono">newifi-y1.config</span>）自动同步到仓库 <span class="mono">configs/</span> 目录：缺失的创建、内容不同的更新、相同的跳过，不用再手动上传这些文件。同步的只是不含密码的默认预设种子配置，页面当前含 Wi-Fi / root / 宽带密码的生成配置不会写入 <span class="mono">configs/</span>；同步失败（比如 Token 缺 Contents 读写权限）只会给出提示，不会阻断编译。没有 Token 也能用上面的文件手动上传触发。</p>
     <div class="form-grid">
       <div class="field"><label for="g_owner">GitHub 用户名</label><input type="text" id="g_owner" autocomplete="off" placeholder="your-name"></div>
       <div class="field"><label for="g_repo">仓库名</label><input type="text" id="g_repo" autocomplete="off" placeholder="openwrt-build"></div>
@@ -568,6 +570,8 @@ var DEVICES=[
    下载宝 16MB 闪存：aria2 + Transmission + SMB 共享，但 Samba4 太大，
    SMB 用轻量 ksmbd 代替；主题也用最轻的 Bootstrap 给下载插件腾空间。 */
 var DEVICE_SEED_PLUGINS={
+ "x86_64":["theme-argon","openclash","ttyd","diskman","partexp","advanced","onliner","attendedsysupgrade","dockerman","samba4","wireguard","wireguard-app","sqm","nlbwmon"],
+ "n1":["theme-argon","openclash","adguardhome","ttyd","partexp","diskman","dockerman","samba4"],
  "xunlei-timecloud":["theme-bootstrap","aria2","transmission","ksmbd","ttyd"],
  "newifi-y1":["theme-kucat","kucat-config","ttyd","upnp","ddns","autoreboot"]
 };
@@ -746,6 +750,10 @@ function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function q(s){return "'"+String(s==null?"":s).replace(/'/g,"'\\''")+"'";}
 function device(){return DEVICES.filter(function(d){return d.id===state.device;})[0];}
+/* rootfs/overlay 分区可调的设备：x86、N1、R2S/R5S、树莓派等大存储（flash 为空或 N1 的 8GB eMMC）；
+   K2P / Newifi Y1 / 迅雷下载宝等固定闪存路由器不可调，overlay 大小由固件体积决定 */
+function rootfsAdjustable(d){return !!d&&(!d.flash||d.id==="n1");}
+function rootfsSize(s){var v=parseInt(s&&s.rootfs,10);return [256,512,1024,2048].indexOf(v)>=0?v:512;}
 function selectedPlugins(){return PLUGINS.filter(function(p){return state.plugins[p.id];});}
 function isIP(s){var m=/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s||"");return !!m&&m.slice(1).every(function(n){return +n<=255;});}
 function download(name,content,type){
@@ -772,6 +780,7 @@ function readSettings(){
   FIELDS.forEach(function(f){s[f]=$("f_"+f).value.trim();});
   CHECKS.forEach(function(f){s[f]=$("f_"+f).checked;});
   if(!s.ipv6mode)s.ipv6mode="auto";
+  s.rootfs=String(rootfsSize(s)); /* 旧方案的空值/非法值回落到默认 512 */
   s.ipv6=s.ipv6mode!=="off";
   return s;
 }
@@ -803,7 +812,9 @@ function genConfig(s,opt){
   if(d.id==="x86_64"){L.push("CONFIG_GRUB_EFI_IMAGES=y");L.push("CONFIG_TARGET_IMAGES_GZIP=y");}
   if(d.extraConfig){L.push("");L.push("# ---- "+d.name+" 设备附加包 ----");
     d.extraConfig.forEach(function(line){L.push(line);});}
-  if(!d.flash&&s.rootfs)L.push("CONFIG_TARGET_ROOTFS_PARTSIZE="+s.rootfs);
+  if(rootfsAdjustable(d))L.push("CONFIG_TARGET_ROOTFS_PARTSIZE="+rootfsSize(s)
+    +"   # rootfs/overlay 分区大小 MB；overlay 可用空间约等于此值减去固件本体，装 iStore/易有云等大插件建议 1024 以上");
+  else L.push("# "+d.name+" 闪存固定（"+d.flash+"MB），overlay 大小由固件体积决定，不设置 CONFIG_TARGET_ROOTFS_PARTSIZE");
   L.push("CONFIG_LUCI_LANG_"+s.lang.replace("-","_")+"=y");
   if(s.ipv6mode&&s.ipv6mode!=="off"){
     L.push("");
@@ -1509,9 +1520,11 @@ function genReadme(s){
 "## 内容","",
 "- `.github/workflows/build-openwrt.yml` — GitHub Actions 编译流水线（workflow v4，workflow_dispatch 触发，inputs 为 device / source_repo / source_branch / payload_b64；旧版 workflow 缺这几个 inputs 时页面触发会报 422 Unexpected inputs，旧版 checkout 按 commit SHA 拉代码会报 couldn't find remote ref，v3 起改按分支名 ref: ${{ github.ref_name }} 拉取；v4 编译失败时自动用 make -j1 V=s 单线程重跑暴露报错包，并无论成败上传诊断 artifact（编译日志最后 500 行 compile-tail-500.log + 实际 .config），必须用本文件覆盖旧版）",
 "- `config.fragment` — .config 片段（设备 "+d.target+"/"+d.subtarget+"/"+d.profile+"，"+sel.length+" 个插件）",
+"- `configs/x86_64.config` — x86_64 软路由默认预设种子配置，含 rootfs/overlay 分区大小（CONFIG_TARGET_ROOTFS_PARTSIZE，跟随编译站页面选择，默认 512MB；装 iStore/易有云等大插件建议 1024MB 以上）",
+"- `configs/n1.config` — 斐讯 N1 旁路由默认预设种子配置，同样含 CONFIG_TARGET_ROOTFS_PARTSIZE",
 "- `configs/xunlei-timecloud.config` — 迅雷下载宝（ramips/mt7621，profile thunder_timecloud）默认预设种子配置：aria2 + Transmission + ksmbd 轻量 SMB + USB 存储驱动，16MB 闪存精简版",
 "- `configs/newifi-y1.config` — 百度/联想 Newifi Mini Y1（ramips/mt7620，profile lenovo_newifi-y1）默认预设种子配置：精简插件，适合 MT7620A + 128MB 内存 + 16MB 闪存",
-"  上面两个种子配置是各自的默认预设，与页面当前选择无关；手动编译那台设备时，把对应文件复制为 `config.fragment`（或源码根目录的 `.config`）再触发即可，从编译站页面触发则以页面选择为准。编译站页面点「检查仓库」或「开始编译」时会自动把这两个 `configs/*.config` 同步到仓库（缺失创建、不同更新、相同跳过），不用手动上传；同步的只是不含密码的种子配置，页面当前含密码的生成配置不会写入 `configs/`。",
+"  上面四个种子配置是各自的默认预设（x86/N1 的 rootfs 分区大小跟随页面选择）；手动编译那台设备时，把对应文件复制为 `config.fragment`（或源码根目录的 `.config`）再触发即可，从编译站页面触发则以页面选择为准。编译站页面点「检查仓库」或「开始编译」时会自动把这些 `configs/*.config` 同步到仓库（缺失创建、不同更新、相同跳过），不用手动上传；同步的只是不含密码的种子配置，页面当前含密码的生成配置不会写入 `configs/`。",
 "- `diy-part1.sh` — feeds 增删（feeds update 前执行）",
 "- `diy-part2.sh` — 源码默认值：主机名/IP/主题/固件名与版本号/banner（feeds install 后执行）",
 "- `diy.sh` — 上面两个的合并版，手动编译可用",
@@ -1587,8 +1600,10 @@ function makeZip(files){
    设备/插件选择无关。自动同步到仓库时也只同步这一份清单，保证和下载的
    仓库包内容一致；生成前先把密码类字段清空，种子配置里绝不带密码。 */
 function seedConfigFiles(s){
-  var clean=Object.assign({},s||readSettings(),
-    {wifikey:"",rootpass:"",pppoepass:"",sshkey:""});
+  var base=s||readSettings();
+  var clean=Object.assign({},base,
+    {wifikey:"",rootpass:"",pppoepass:"",sshkey:"",
+     rootfs:String(rootfsSize(base))}); /* x86/N1 种子配置带上页面选的 rootfs/overlay 分区大小 */
   return Object.keys(DEVICE_SEED_PLUGINS).map(function(id){
     var dev=DEVICES.filter(function(d){return d.id===id;})[0];
     return{path:"configs/"+id+".config",
@@ -1613,7 +1628,7 @@ function repoFiles(s){
       plugins:selectedPlugins().map(function(p){return p.id;}),
       source:s.source},null,2)+"\n"}
   ];
-  /* 两台新设备的默认预设种子配置，与页面当前选择无关，始终随仓库包同步 */
+  /* 各设备的默认预设种子配置（x86/N1 带 rootfs 分区大小），始终随仓库包同步 */
   files=files.concat(seedConfigFiles(s));
   if(s.ipv6mode==="auto")files.push(
     {path:"files/usr/bin/ipv6-auto-detect.sh",text:genIpv6AutoDetect()},
@@ -1626,9 +1641,8 @@ function repoFiles(s){
 /* ---------- 校验与摘要 ---------- */
 function capacity(s){
   var d=device();
-  if(d.flash)return{mb:d.flash,label:d.capLabel||("闪存 "+d.flash+"MB")};
-  var rootfs=parseInt(s.rootfs,10)||512;
-  return{mb:rootfs,label:(d.capLabel||"存储")+" "+rootfs+"MB"};
+  if(rootfsAdjustable(d))return{mb:rootfsSize(s),label:"rootfs/overlay 分区"};
+  return{mb:d.flash,label:d.capLabel||("闪存 "+d.flash+"MB")};
 }
 function estimate(){
   var d=device();
@@ -1667,7 +1681,7 @@ function validate(s){
   if(s.ipv6mode==="relay"&&s.mode==="router"&&s.wanproto==="pppoe")warnings.push("中继 Relay 多用于二级路由；本机直接 PPPoE 拨号做主路由时，智能自动检测或原生模式通常更合适（运营商一般会委派前缀）");
   if(state.plugins.dockerman&&d.flash&&d.flash<64)errors.push("Docker 在 "+d.name+"（"+d.flash+"MB 闪存）上装不下，请取消 Dockerman 或换设备");
   if(state.plugins.adguardhome&&d.flash&&d.flash<=16)warnings.push("AdGuard Home 体积大，"+d.name+" 的 16MB 闪存大概率超限");
-  if(state.plugins.partexp&&d.flash)warnings.push("luci-app-partexp 一键扩容只适用于 x86 虚拟机 / N1 / 树莓派等可扩容存储，"+d.name+" 是固定闪存路由器，勾了也用不上，建议取消");
+  if(state.plugins.partexp&&!rootfsAdjustable(d))warnings.push("luci-app-partexp 一键扩容只适用于 x86 虚拟机 / N1 / 树莓派等可扩容存储，"+d.name+" 是固定闪存路由器，勾了也用不上，建议取消");
   if(state.plugins.daed)warnings.push("daed 需要内核 eBPF 支持，ImmortalWrt/LEDE 需确认已开启，编译或运行失败时先取消它排查");
   if(state.plugins.turboacc&&state.plugins.sqm)warnings.push("Turbo ACC 流量卸载与 SQM QoS 原理冲突，一般二选一：要低延迟留 SQM，要跑满带宽留 Turbo ACC");
   if(state.plugins["kucat-config"]&&!state.plugins["theme-kucat"])warnings.push("已勾 KuCat 主题配置但没勾 KuCat 主题，配置插件不会生效");
@@ -1685,7 +1699,7 @@ function validate(s){
   if(istoreOn.length&&d.flash&&d.flash<=16)warnings.push("已勾 iStore（"+istoreOn.map(function(p){return p.name;}).join("、")+"），但 "+d.name+" 只有 "+d.flash+"MB 闪存，不建议装 iStore，大概率超限；x86 / N1 这类大存储设备更适合");
   else if(istoreOn.length&&d.flash&&d.flash<=32)warnings.push("已勾 iStore，"+d.name+" 的 "+d.flash+"MB 闪存偏紧，请留意预估体积，x86 / N1 更适合装 iStore");
   var cap=capacity(s),est=estimate();
-  if(est>cap.mb)warnings.push("预估体积 "+est.toFixed(1)+"MB 超过容量 "+cap.mb+"MB，编译可能失败或刷不进去，请精简插件");
+  if(est>cap.mb)warnings.push("预估体积 "+est.toFixed(1)+"MB 超过容量 "+cap.mb+"MB，编译可能失败或刷不进去，请精简插件"+(rootfsAdjustable(d)?"，或把 rootfs/overlay 分区调大（如 1024 / 2048MB）":""));
   else if(est>cap.mb*0.85)warnings.push("预估体积已接近容量上限，实际编译可能超限");
   if(s.fwname&&!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(s.fwname))errors.push("固件名只能用字母、数字、连字符和下划线");
   if(s.wanproto==="static"){
@@ -1791,6 +1805,11 @@ function refresh(){
   $("wrapPppoePass").style.display=s.wanproto==="pppoe"?"":"none";
   ["wrapWanIp","wrapWanMask","wrapWanGw","wrapWanDns"].forEach(function(id){
     $(id).style.display=s.wanproto==="static"?"":"none";});
+  var adj=rootfsAdjustable(d);
+  $("f_rootfs").disabled=!adj;
+  $("rootfsNote").textContent=adj
+    ?"overlay 可用空间约等于 rootfs 分区减去固件本体；装 iStore / 易有云等大插件建议 1024MB 以上。"+d.name+" 可调，生成 .config 时写入 CONFIG_TARGET_ROOTFS_PARTSIZE="+s.rootfs+"。"
+    :d.name+" 闪存固定（"+d.flash+"MB），overlay 大小由固件体积决定，此选项已禁用、不写入 .config；想多留 overlay 空间只能精简插件。";
   return{settings:s,validation:v};
 }
 function setPlugin(id,on){
@@ -1942,14 +1961,49 @@ function fetchWorkflowFile(){
     throw e;
   });
 }
-/* 把本页生成的 workflow 写入仓库（覆盖旧版或新建），需要 Token 有 Contents + Workflows 读写 */
-function pushWorkflowFile(existing){
+/* PUT contents 时 sha 对不上：GitHub 返回 409，或 422 且信息里带
+   "does not match <sha>"。这不是权限问题——文件在页面读取后又被改过
+   （或 GitHub 那边还没同步完），重新 GET 拿最新 sha 再 PUT 即可。
+   workflow 更新和 configs 同步共用这个判断。 */
+function isShaMismatch(e){
+  if(!e)return false;
+  return e.status===409
+    ||(e.status===422&&/does not match|sha/i.test(e.message||""));
+}
+function isPermissionError(e){
+  return !!e&&(e.status===401||e.status===403
+    ||/permission|not accessible|forbidden/i.test(e.message||""));
+}
+/* workflow 更新失败时的下一步提示：区分 sha 冲突与权限不足，
+   sha 冲突时不要误导用户去改 Token 权限（Token 可能已有 Workflows 读写）。 */
+function workflowUpdateHint(e){
+  if(isShaMismatch(e))
+    return "<br>这是 <b>sha 冲突</b>，不是 Token 权限问题，不用去改 Token 权限："
+      +"仓库里的 workflow 在页面读取后又被改过（或 GitHub 那边还没同步完），"
+      +"页面已自动重新读取最新 sha 重试过一次仍对不上。稍等几秒再点「开始编译」或下面的「一键更新仓库 workflow」即可；"
+      +"如果反复出现，用下面的复制/下载手动替换。";
+  if(isPermissionError(e))
+    return "<br>多半是 Token 没有 Workflows 读写权限：给 Token 加上 Workflows → Read and write 后重试，或用下面的复制/下载手动替换。";
+  return "<br>请确认分支名、workflow 文件名无误后重试，或用下面的复制/下载手动替换。";
+}
+/* 把本页生成的 workflow 写入仓库（覆盖旧版或新建），需要 Token 有 Contents + Workflows 读写。
+   「开始编译」的自动更新和一键更新按钮都走这里。PUT 撞上 sha mismatch
+   （409/422 does not match）时和 configs 同步一样：重新 GET 文件拿最新
+   sha 再 PUT 一次；重试时若仓库里已经是本页版本就不再重复写入。 */
+function pushWorkflowFile(existing,retried){
+  var text=genWorkflow(readSettings());
+  if(retried&&existing&&existing.text===text)return Promise.resolve({alreadyUpdated:true});
   var body={message:"Update XWRT workflow to v4 (inputs: "+WORKFLOW_INPUTS.join(", ")+"; checkout by branch; compile diagnostics)",
-    content:b64utf8(genWorkflow(readSettings())),
+    content:b64utf8(text),
     branch:$("g_branch").value.trim()||"main"};
   if(existing&&existing.sha)body.sha=existing.sha;
   return ghFetch(ghBase()+"/contents/"+workflowPath().split("/").map(encodeURIComponent).join("/"),{
-    method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+    .catch(function(e){
+      if(!retried&&isShaMismatch(e))
+        return fetchWorkflowFile().then(function(fresh){return pushWorkflowFile(fresh,true);});
+      throw e;
+    });
 }
 /* ---------- configs 种子配置自动同步 ----------
    点「检查仓库」/「开始编译」时，把仓库包里的全部 configs/*.config
@@ -1962,9 +2016,6 @@ function contentsUrl(path){
 }
 function syncStatusBox(html){
   var b=$("syncStatus");b.className="status-box show";b.innerHTML=html;
-}
-function isShaMismatch(e){
-  return e&&(e.status===409||/does not match|sha/i.test(e.message||""));
 }
 function syncOneSeedConfig(file,summary,retried){
   var branch=$("g_branch").value.trim()||"main";
@@ -2028,7 +2079,7 @@ function workflowFixButtons(){
     +'<button type="button" class="btn small primary" id="btnFixWorkflow">一键更新仓库 workflow</button>'
     +'<button type="button" class="btn small" id="btnCopyWorkflow">复制新版 workflow</button>'
     +'<button type="button" class="btn small" id="btnDownloadWorkflow">下载 '+esc(workflowFileName())+'</button></div>'
-    +'<div class="sub">一键更新需要 Token 有 Workflows 读写权限（细粒度 Token 在 Repository permissions 里把 Workflows 也改成 Read and write）；没有该权限时，复制新版内容到 GitHub 打开 '+esc(workflowPath())+' 点铅笔全选替换，保存即可，不用重新上传整个仓库包。</div>';
+    +'<div class="sub">一键更新需要 Token 有 Workflows 读写权限（细粒度 Token 在 Repository permissions 里把 Workflows 也改成 Read and write）；更新不了时也可以复制新版内容到 GitHub 打开 '+esc(workflowPath())+' 点铅笔全选替换，保存即可，不用重新上传整个仓库包。</div>';
 }
 function bindWorkflowButtons(afterFix){
   var fix=$("btnFixWorkflow"),copy=$("btnCopyWorkflow"),dl=$("btnDownloadWorkflow");
@@ -2047,7 +2098,7 @@ function bindWorkflowButtons(afterFix){
         if(afterFix)afterFix();
       }).catch(function(e){
         ghStatus("一键更新失败："+esc(e.message)
-          +"<br>多半是 Token 没有 Workflows 读写权限：给 Token 加上 Workflows → Read and write 后重试，或用下面的复制/下载手动替换。"+workflowFixButtons());
+          +workflowUpdateHint(e)+workflowFixButtons());
         bindWorkflowButtons(afterFix);
       });
   });
@@ -2164,7 +2215,7 @@ function startBuild(){
     if(e.fixable){
       ghStatus("仓库里的 workflow 是旧版：<b>"+esc((e.problems||[]).join("；"))
         +"</b>，自动更新失败："+esc(e.message)
-        +"<br>给 Token 加上 Workflows 读写权限后重新点「开始编译」即可自动更新，或手动替换："+workflowFixButtons());
+        +workflowUpdateHint(e)+workflowFixButtons());
       bindWorkflowButtons();
     }else ghStatus("触发失败："+esc(e.message));
   });
