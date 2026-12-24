@@ -2372,8 +2372,7 @@ document.addEventListener("click",function(e){
   if(all||none){
     var cat=(all||none).getAttribute(all?"data-cat-all":"data-cat-none");
     PLUGINS.filter(function(p){return p.cat===cat;}).forEach(function(p){
-      if(cat==="theme"&&all){/* 主题全选无意义，只选当前主题 */}
-      else setPlugin(p.id,!!all);
+      setPlugin(p.id,!!all);
     });
     refresh();return;
   }
@@ -2381,7 +2380,7 @@ document.addEventListener("click",function(e){
 document.addEventListener("change",function(e){
   var t=e.target;
   if(t.hasAttribute("data-plugin")){setPlugin(t.getAttribute("data-plugin"),t.checked);refresh();return;}
-  if(t.id==="f_theme"){Object.keys(THEME_OF).forEach(function(k){state.plugins[k]=THEME_OF[k]===t.value;});state.plugins["kucat-config"]=(t.value==="kucat");refresh();return;}
+  if(t.id==="f_theme"){state.plugins[PLUGIN_OF_THEME[t.value]]=true;if(t.value==="kucat")state.plugins["kucat-config"]=true;refresh();return;}
   if(t.id==="f_mode"){
     if(t.value==="router"){$("f_dhcp").checked=true;if($("f_wanproto").value==="none")$("f_wanproto").value="dhcp";}
     else{$("f_dhcp").checked=false;$("f_wanproto").value="none";}
