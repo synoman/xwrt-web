@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%3Cdefs%3E%0A%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230f172a%22%2F%3E%0A%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231e293b%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3C%2Fdefs%3E%0A%3Crect%20x%3D%2224%22%20y%3D%2224%22%20width%3D%22464%22%20height%3D%22464%22%20rx%3D%22104%22%20fill%3D%22url%28%23bg%29%22%2F%3E%0A%3Cline%20x1%3D%22362%22%20y1%3D%22150%22%20x2%3D%22150%22%20y2%3D%22362%22%20stroke%3D%22%23f8fafc%22%20stroke-width%3D%2234%22%20stroke-linecap%3D%22square%22%2F%3E%0A%3Cline%20x1%3D%22150%22%20y1%3D%22150%22%20x2%3D%22362%22%20y2%3D%22362%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%2234%22%20stroke-linecap%3D%22square%22%2F%3E%0A%3C%2Fsvg%3E">
-<title>XWRT 在线定制编译站 v2026.12.25.1</title>
+<title>XWRT 在线定制编译站 v2026.12.25.2</title>
 <style>
 :root{
   --bg:#eef2f5; --panel:#ffffff; --panel2:#f4f7f9; --ink:#16222b; --muted:#5b6b76;
@@ -157,7 +157,7 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
     <div class="hero-brand">
       <svg class="hero-logo" role="img" aria-label="XWRT Logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e293b"/></linearGradient></defs><rect x="24" y="24" width="464" height="464" rx="104" fill="url(#bg)"/><line x1="362" y1="150" x2="150" y2="362" stroke="#f8fafc" stroke-width="34" stroke-linecap="square"/><line x1="150" y1="150" x2="362" y2="362" stroke="#38bdf8" stroke-width="34" stroke-linecap="square"/></svg>
       <div>
-        <h1><span class="ow">XWRT</span><span class="sub">在线定制编译站</span> <span class="tag mono">v2026.12.25.1</span></h1>
+        <h1><span class="ow">XWRT</span><span class="sub">在线定制编译站</span> <span class="tag mono">v2026.12.25.2</span></h1>
         <p>选设备、勾插件、填默认设置，页面实时生成 <span class="mono">.config</span>、<span class="mono">diy-part1.sh</span> / <span class="mono">diy-part2.sh</span> 和首次启动脚本 <span class="mono">99-custom-init</span>；填好你自己的 GitHub 私有仓库后，点一下就能触发 GitHub Actions 在线编译，编完直接下载固件。x86 软路由和 N1、K2P 等 ARM 设备都能编，XWRT Logo 会一并预埋进固件。</p>
       </div>
     </div>
@@ -477,7 +477,7 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
 
   <section class="card" id="sec-github">
     <h2><span class="no">5</span>GitHub 在线编译</h2>
-    <p class="hint">先把仓库包放进你自己的 <b>Private</b> 仓库，再在这里填仓库信息点「开始编译」。Token 只保存在当前页面内存里，刷新后需重填；它不会上传到任何服务器，只由你的浏览器直接发往 GitHub API。Token 需要 <span class="mono">repo</span> + <span class="mono">workflow</span> 权限（细粒度 Token 需 Actions、Contents 与 Workflows 读写；Workflows 读写让页面能在仓库 workflow 是旧版时自动更新它，避免 422 Unexpected inputs 和 checkout 报 couldn't find remote ref）。点「检查仓库」会同时核对 workflow 是否声明了页面发送的全部 inputs（device / source_repo / source_branch / payload_b64）、checkout 是否按分支拉取、以及是否带 v4 编译诊断（失败自动单线程重跑并上传日志尾部+.config）；是旧版时点「开始编译」会自动更新为 v4 再触发。点「检查仓库」或「开始编译」时，页面还会把仓库包里的全部 <span class="mono">configs/*.config</span> 种子配置（如 x86 <span class="mono">x86_64.config</span>、N1 <span class="mono">n1.config</span>——这两份带页面选的 rootfs/overlay 分区大小 <span class="mono">CONFIG_TARGET_ROOTFS_PARTSIZE</span>——以及迅雷下载宝 <span class="mono">xunlei-timecloud.config</span>、Newifi Mini Y1 <span class="mono">newifi-y1.config</span>）自动同步到仓库 <span class="mono">configs/</span> 目录：缺失的创建、内容不同的更新、相同的跳过，不用再手动上传这些文件。同步的只是不含密码的默认预设种子配置，页面当前含 Wi-Fi / root / 宽带密码的生成配置不会写入 <span class="mono">configs/</span>；同步失败（比如 Token 缺 Contents 读写权限）只会给出提示，不会阻断编译。没有 Token 也能用上面的文件手动上传触发。</p>
+    <p class="hint">先把仓库包放进你自己的 <b>Private</b> 仓库，再在这里填仓库信息点「开始编译」。Token 只保存在当前页面内存里，刷新后需重填；它不会上传到任何服务器，只由你的浏览器直接发往 GitHub API。Token 需要 <span class="mono">repo</span> + <span class="mono">workflow</span> 权限（细粒度 Token 需 Actions、Contents 与 Workflows 读写；Workflows 读写让页面能在仓库 workflow 是旧版时自动更新它，避免 422 Unexpected inputs 和 checkout 报 couldn't find remote ref）。点「检查仓库」会同时核对 workflow 是否声明了页面发送的全部 inputs（device / source_repo / source_branch / payload_b64）、checkout 是否按分支拉取、以及是否带 v5 变体排雷与编译诊断（失败自动单线程重跑并上传日志尾部+.config）；是旧版时点「开始编译」会自动更新为 v5 再触发。点「检查仓库」或「开始编译」时，页面还会把仓库包里的全部 <span class="mono">configs/*.config</span> 种子配置（如 x86 <span class="mono">x86_64.config</span>、N1 <span class="mono">n1.config</span>——这两份带页面选的 rootfs/overlay 分区大小 <span class="mono">CONFIG_TARGET_ROOTFS_PARTSIZE</span>——以及迅雷下载宝 <span class="mono">xunlei-timecloud.config</span>、Newifi Mini Y1 <span class="mono">newifi-y1.config</span>）自动同步到仓库 <span class="mono">configs/</span> 目录：缺失的创建、内容不同的更新、相同的跳过，不用再手动上传这些文件。同步的只是不含密码的默认预设种子配置，页面当前含 Wi-Fi / root / 宽带密码的生成配置不会写入 <span class="mono">configs/</span>；同步失败（比如 Token 缺 Contents 读写权限）只会给出提示，不会阻断编译。没有 Token 也能用上面的文件手动上传触发。</p>
     <div class="form-grid">
       <div class="field"><label for="g_owner">GitHub 用户名</label><input type="text" id="g_owner" autocomplete="off" value="synoman" placeholder="your-name"></div>
       <div class="field"><label for="g_repo">仓库名</label><input type="text" id="g_repo" autocomplete="off" value="XWRT" placeholder="openwrt-build"></div>
@@ -880,6 +880,7 @@ function genDiyPart1(s){
     });
   }
   var sel=selectedPlugins(),third=sel.filter(function(p){return p.third;});
+  var thirdOther=third.filter(function(p){return p.cat!=="istore";});
   var istoreSel=sel.filter(function(p){return p.cat==="istore";});
   var add=s.feedsadd.split(/\n/).map(function(x){return x.trim();}).filter(Boolean);
   if(istoreSel.length){
@@ -892,6 +893,20 @@ function genDiyPart1(s){
     ISTORE_FEEDS.forEach(function(full){
       var nm=full.split(/\s+/)[1];
       L.push("grep -q '^src-git "+nm+" ' feeds.conf.default || echo "+q(full)+" >> feeds.conf.default");
+    });
+  }
+  /* 勾了第三方插件时自动加 kenzo + small 源（LEDE 系插件最全的两个源）；
+     最小验证集不含第三方插件，就不加，少一层失败风险。
+     用户已手动填同名源时不重复加。 */
+  if(thirdOther.length){
+    var manualNames=add.map(function(line){
+      var t=line.split(/\s+/);return /^src-git/.test(line)?t[1]:t[0];});
+    L.push("");
+    L.push("# kenzo + small 软件源（勾选了第三方插件 "+thirdOther.map(function(p){return p.name;}).join("、")+"，自动添加）");
+    [["kenzo","https://github.com/kenzok8/openwrt-packages"],
+     ["small","https://github.com/kenzok8/small"]].forEach(function(f){
+      if(manualNames.indexOf(f[0])<0)
+        L.push("grep -q '^src-git "+f[0]+" ' feeds.conf.default || echo "+q("src-git "+f[0]+" "+f[1])+" >> feeds.conf.default");
     });
   }
   if(add.length){
@@ -910,12 +925,10 @@ function genDiyPart1(s){
     });
   }
   L.push("");
-  var thirdOther=third.filter(function(p){return p.cat!=="istore";});
   if(istoreSel.length)
     L.push("# iStore 插件的软件源已在上方自动添加（istore / nas / nas_luci），feeds update 后即可编译。");
   if(thirdOther.length){
-    L.push("# 提醒: 以下插件不在官方 feeds 中: "+thirdOther.map(function(p){return p.name;}).join("、"));
-    L.push("# ImmortalWrt / LEDE 多数已自带；若编译后缺失，在页面「新增 feeds」里填对应仓库后重编。");
+    L.push("# 第三方插件 "+thirdOther.map(function(p){return p.name;}).join("、")+" 的源已在上方自动添加（kenzo / small）。");
   }else if(!istoreSel.length) L.push("# 所选插件均在官方 feeds 中，无需额外加源");
   L.push("");
   L.push('echo "diy-part1.sh done"');
@@ -1342,8 +1355,11 @@ var WORKFLOW_INPUTS=["device","source_repo","source_branch","payload_b64"];
 function genWorkflow(s){
   var src=((s&&s.source)||"immortalwrt/immortalwrt|openwrt-23.05").split("|");
   var L=[
-"# XWRT workflow v4 - inputs: device, source_repo, source_branch, payload_b64",
+"# XWRT workflow v5 - inputs: device, source_repo, source_branch, payload_b64",
 "# Generated by the XWRT build station. Do not remove inputs: the station sends all four.",
+"# v5: variant-conflict dedup + early check after defconfig (fail in minutes,",
+"#     not at packaging after 2h); keepers: odhcpd / libustream-openssl /",
+"#     wpad / dnsmasq-full (full versions, matching the station config).",
 "# v4: on compile failure, re-run single-threaded (make -j1 V=s) to expose the",
 "#     failing package; always upload diagnostics (compile log tail + .config).",
 "# v3: checkout by branch name (github.ref_name), not by the dispatch commit SHA.",
@@ -1457,6 +1473,31 @@ function genWorkflow(s){
 "          mkdir -p files",
 "          cp -a ../build/files/. files/",
 "          make defconfig",
+"          # === 变体排雷: defconfig 后强制去掉与必选完整版冲突的变体 ===",
+"          # 保留 odhcpd / libustream-openssl / wpad / dnsmasq-full 完整版;",
+"          # 设备默认包常带 odhcpd-ipv6only / libustream-mbedtls /",
+"          # wpad-basic-mbedtls / dnsmasq, 两边同时选中会在打包阶段",
+"          # 报 opkg 文件冲突, 编译 1-2 小时才失败。这里几分钟内拦住。",
+"          for p in dnsmasq dnsmasq-dhcpv6 odhcpd-ipv6only libustream-mbedtls libustream-wolfssl wpad-basic wpad-basic-mbedtls wpad-basic-openssl wpad-basic-wolfssl wpad-mini wpad-mbedtls wpad-openssl wpad-wolfssl wpad-mesh-openssl wpad-mesh-wolfssl hostapd hostapd-basic hostapd-mini hostapd-mbedtls hostapd-openssl hostapd-wolfssl wpa-supplicant wpa-supplicant-basic wpa-supplicant-mini wpa-supplicant-mbedtls wpa-supplicant-openssl wpa-supplicant-wolfssl wpa-supplicant-mesh-openssl wpa-supplicant-mesh-wolfssl firewall; do",
+"            sed -i \"s/^CONFIG_PACKAGE_${p}=y/# CONFIG_PACKAGE_${p} is not set/\" .config",
+"            sed -i \"s/^CONFIG_DEFAULT_${p}=y/# CONFIG_DEFAULT_${p} is not set/\" .config",
+"          done",
+"          for p in odhcpd libustream-openssl wpad dnsmasq-full; do",
+"            grep -q \"^CONFIG_PACKAGE_${p}=y\" .config || echo \"CONFIG_PACKAGE_${p}=y\" >> .config",
+"          done",
+"          make defconfig",
+"          echo \"=== 变体排雷检查 ===\"",
+"          grep -E \"^CONFIG_PACKAGE_(libustream-[a-z]+|odhcpd[a-z-]*|wpad[a-z-]*|dnsmasq[a-z-]*)=y\" .config || true",
+"          fail=0",
+"          for pair in \"libustream-openssl libustream-mbedtls\" \"libustream-openssl libustream-wolfssl\" \"odhcpd odhcpd-ipv6only\" \"dnsmasq-full dnsmasq\" \"wpad wpad-basic\" \"wpad wpad-basic-mbedtls\" \"wpad wpad-openssl\"; do",
+"            set -- $pair",
+"            if grep -q \"^CONFIG_PACKAGE_$1=y\" .config && grep -q \"^CONFIG_PACKAGE_$2=y\" .config; then",
+"              echo \"::error::变体冲突残留: $1 与 $2 同时选中, 提前终止, 不浪费编译时间\"; fail=1",
+"            fi",
+"          done",
+"          [ \"$fail\" = 0 ] || exit 1",
+"          echo \"变体排雷通过: 无冲突\"",
+"          df -h . | tail -1",
 "        working-directory: openwrt",
 "",
 "      - name: Download packages",
@@ -1528,7 +1569,7 @@ function genReadme(s){
 "# XWRT 定制编译仓库（"+d.name+"）","",
 "由 XWRT 在线定制编译站生成（已整合 DIY.SH 定制工具全部选项），个人自用。**本仓库必须设为 Private**，因为首次启动脚本里可能含有 Wi-Fi / root 密码。","",
 "## 内容","",
-"- `.github/workflows/build-openwrt.yml` — GitHub Actions 编译流水线（workflow v4，workflow_dispatch 触发，inputs 为 device / source_repo / source_branch / payload_b64；旧版 workflow 缺这几个 inputs 时页面触发会报 422 Unexpected inputs，旧版 checkout 按 commit SHA 拉代码会报 couldn't find remote ref，v3 起改按分支名 ref: ${{ github.ref_name }} 拉取；v4 编译失败时自动用 make -j1 V=s 单线程重跑暴露报错包，并无论成败上传诊断 artifact（编译日志最后 500 行 compile-tail-500.log + 实际 .config），必须用本文件覆盖旧版）",
+"- `.github/workflows/build-openwrt.yml` — GitHub Actions 编译流水线（workflow v5，workflow_dispatch 触发，inputs 为 device / source_repo / source_branch / payload_b64；旧版 workflow 缺这几个 inputs 时页面触发会报 422 Unexpected inputs，旧版 checkout 按 commit SHA 拉代码会报 couldn't find remote ref，v3 起改按分支名 ref: ${{ github.ref_name }} 拉取；v5 编译失败时自动用 make -j1 V=s 单线程重跑暴露报错包，并无论成败上传诊断 artifact（编译日志最后 500 行 compile-tail-500.log + 实际 .config），必须用本文件覆盖旧版）",
 "- `config.fragment` — .config 片段（设备 "+d.target+"/"+d.subtarget+"/"+d.profile+"，"+sel.length+" 个插件）",
 "- `configs/x86_64.config` — x86_64 软路由默认预设种子配置，含 rootfs/overlay 分区大小（CONFIG_TARGET_ROOTFS_PARTSIZE，跟随编译站页面选择，默认 512MB；装 iStore/易有云等大插件建议 1024MB 以上）",
 "- `configs/n1.config` — 斐讯 N1 旁路由默认预设种子配置，同样含 CONFIG_TARGET_ROOTFS_PARTSIZE",
@@ -1952,14 +1993,14 @@ function missingWorkflowInputs(text){
    报 couldn't find remote ref <sha>，运行几十秒就失败），或缺 v4 的编译
    诊断（失败自动 make -j1 V=s 单线程重跑、无论成败上传日志尾部+.config；
    v3 及更早版本编译失败时 Artifacts 是空的，看不到哪个包报错）。
-   任一存在都应把仓库 workflow 更新为本页版本（v4）。 */
+   任一存在都应把仓库 workflow 更新为本页版本（v5）。 */
 function workflowProblems(text){
   var t=String(text||""),problems=[],missing=missingWorkflowInputs(t);
   if(missing.length)problems.push("缺少 inputs："+missing.join("、")+"（触发会报 422 Unexpected inputs）");
   if(t.indexOf("ref: ${{ github.ref_name }}")<0)
     problems.push("checkout 还是旧写法（按 commit SHA 拉取，会报 couldn't find remote ref）");
-  if(t.indexOf("XWRT workflow v4")<0||t.indexOf("compile-tail-500.log")<0||t.indexOf("make -j1 V=s")<0)
-    problems.push("缺 v4 编译诊断（失败自动单线程重跑并上传日志尾部+.config，旧版失败时没有日志可看）");
+  if(t.indexOf("XWRT workflow v5")<0||t.indexOf("compile-tail-500.log")<0||t.indexOf("make -j1 V=s")<0||t.indexOf("变体排雷")<0)
+    problems.push("缺 v5 变体排雷/编译诊断（旧版会在打包阶段才因变体冲突失败、且失败时没有日志可看）");
   return{missing:missing,problems:problems};
 }
 /* 读取仓库里的 workflow 文件；不存在返回 null，其他错误照常抛出 */
@@ -2005,7 +2046,7 @@ function workflowUpdateHint(e){
 function pushWorkflowFile(existing,retried){
   var text=genWorkflow(readSettings());
   if(retried&&existing&&existing.text===text)return Promise.resolve({alreadyUpdated:true});
-  var body={message:"Update XWRT workflow to v4 (inputs: "+WORKFLOW_INPUTS.join(", ")+"; checkout by branch; compile diagnostics)",
+  var body={message:"Update XWRT workflow to v5 (inputs: "+WORKFLOW_INPUTS.join(", ")+"; checkout by branch; compile diagnostics)",
     content:b64utf8(text),
     branch:$("g_branch").value.trim()||"main"};
   if(existing&&existing.sha)body.sha=existing.sha;
@@ -2106,7 +2147,7 @@ function bindWorkflowButtons(afterFix){
     ghStatus("正在把新版 workflow 写入仓库…");
     fetchWorkflowFile().then(function(existing){return pushWorkflowFile(existing);})
       .then(function(){
-        ghStatus('<b style="color:var(--ok)">仓库 workflow 已更新为本页版本（v4）</b>（inputs：'+WORKFLOW_INPUTS.join(" / ")+"，checkout 按分支拉取，失败自动单线程重跑并上传诊断日志）。现在点「开始编译」即可。");
+        ghStatus('<b style="color:var(--ok)">仓库 workflow 已更新为本页版本（v5）</b>（inputs：'+WORKFLOW_INPUTS.join(" / ")+"，checkout 按分支拉取，失败自动单线程重跑并上传诊断日志）。现在点「开始编译」即可。");
         if(afterFix)afterFix();
       }).catch(function(e){
         ghStatus("一键更新失败："+esc(e.message)
@@ -2125,7 +2166,7 @@ function ensureWorkflow(){
       :{missing:WORKFLOW_INPUTS.slice(),problems:["仓库里还没有 workflow 文件"]};
     if(!chk.problems.length)return{updated:false};
     ghStatus("检测到仓库里的 workflow 是旧版：<b>"+esc(chk.problems.join("；"))
-      +"</b>。正在自动更新为本页版本（v4）…");
+      +"</b>。正在自动更新为本页版本（v5）…");
     return pushWorkflowFile(existing).then(function(){return{updated:true,missing:chk.missing,problems:chk.problems};},
       function(e){e.fixable=true;e.missing=chk.missing;e.problems=chk.problems;throw e;});
   }).catch(function(e){
@@ -2148,9 +2189,9 @@ function testRepo(){
       var chk=workflowProblems(existing.text);
       if(chk.problems.length){
         return head+"<br><b style=\"color:var(--bad)\">仓库里的 workflow 是旧版</b>：<b>"
-          +esc(chk.problems.join("；"))+"</b>。点「开始编译」时页面会自动更新为本页版本（v4），也可以现在一键更新。"+workflowFixButtons();
+          +esc(chk.problems.join("；"))+"</b>。点「开始编译」时页面会自动更新为本页版本（v5），也可以现在一键更新。"+workflowFixButtons();
       }
-      return head+"<br><b style=\"color:var(--ok)\">workflow 版本正确（v4）</b>，已声明全部 inputs（"
+      return head+"<br><b style=\"color:var(--ok)\">workflow 版本正确（v5）</b>，已声明全部 inputs（"
         +WORKFLOW_INPUTS.join(" / ")+"），checkout 按分支拉取，编译失败会自动单线程重跑并上传诊断日志，可以直接点「开始编译」。";
     }).catch(function(e){
       return head+"<br>workflow 文件读取失败："+esc(e.message)+"（确认分支和 workflow 文件名无误、Token 有 Contents 读取权限）";
@@ -2207,12 +2248,12 @@ function startBuild(){
        在 GitHub 内部同步完再触发；立刻触发正是之前 checkout 拉不到那个新
        commit SHA 的诱因之一（checkout 已改按分支拉取，这里再加一层保险）。 */
     var wait=(pre.updated||(syncSummary&&syncSummary.changed))
-      ?(ghStatus((pre.updated?"workflow 已自动更新为本页版本（v4），":"configs 已同步，")
+      ?(ghStatus((pre.updated?"workflow 已自动更新为本页版本（v5），":"configs 已同步，")
           +"等 5 秒让仓库同步完再触发…"),
         new Promise(function(resolve){setTimeout(resolve,5000);}))
       :Promise.resolve();
     return wait.then(function(){
-      ghStatus((pre.updated?"workflow 已自动更新为本页版本（v4）。":"")
+      ghStatus((pre.updated?"workflow 已自动更新为本页版本（v5）。":"")
         +"正在触发编译…"+(sendSecrets?"":"（本次不发送密码，固件里密码为空）"));
       return dispatch();
     }).catch(function(e){
@@ -2311,7 +2352,7 @@ function showArtifacts(runId,head){
     bindArtifactButtons();
   }).catch(function(e){ghStatus(head+"<br>读取固件包失败："+esc(e.message));});
 }
-/* 编译失败提示区：指出失败步骤，并把 v4 workflow 上传的诊断包
+/* 编译失败提示区：指出失败步骤，并把 v5 workflow 上传的诊断包
    （compile-tail-500.log 日志尾部 + openwrt.config）下载入口摆出来，
    指引用户下载后发给 Muse 分析。旧版 workflow 的运行没有诊断包，
    则提示先更新 workflow 再编，或去 GitHub 下载完整日志。 */
@@ -2331,8 +2372,8 @@ function showFailureArtifacts(runId,head,steps,failedSteps,checkoutFailed){
         +"<br>2）解压后把里面的 <span class=\"mono\">compile-tail-500.log</span>（编译日志最后 500 行，单线程重跑的报错就在里面）和 <span class=\"mono\">openwrt.config</span>（实际生效的配置）两个文件发给 Muse；"
         +"<br>3）Muse 看完会告诉你改哪个插件/配置，改好后回本页再点「开始编译」即可，不用自己翻几万行日志。");
     }else{
-      ghStatus(intro+"<br>这次运行<b>没有诊断包</b>——多半是仓库里的 workflow 还是 v4 之前的旧版，失败时不留日志（Artifacts 为空）。"
-        +"<br><b>下一步：</b>直接再点「开始编译」，页面预检会把 workflow 自动更新为 v4 再触发；新版失败时会自动用 <span class=\"mono\">make -j1 V=s</span> 单线程重跑暴露报错包，并上传诊断包（日志最后 500 行 + .config），到时下载发给 Muse 分析。"
+      ghStatus(intro+"<br>这次运行<b>没有诊断包</b>——多半是仓库里的 workflow 还是 v5 之前的旧版，失败时不留日志（Artifacts 为空）。"
+        +"<br><b>下一步：</b>直接再点「开始编译」，页面预检会把 workflow 自动更新为 v5 再触发；新版失败时会自动用 <span class=\"mono\">make -j1 V=s</span> 单线程重跑暴露报错包，并上传诊断包（日志最后 500 行 + .config），到时下载发给 Muse 分析。"
         +"<br>想先看这次的报错：点上方「在 GitHub 打开」→ 点失败的步骤展开日志，或在运行页面右上角「…」→ Download log archive 下载完整日志，把最后几百行发给 Muse 也可以。");
     }
     bindArtifactButtons();
@@ -2505,9 +2546,9 @@ $("btnBuild").addEventListener("click",startBuild);
 $("btnLatest").addEventListener("click",latestRun);
 $("btnStopPoll").addEventListener("click",function(){stopPoll(true);ghStatus("已停止跟踪，编译仍在 GitHub 上继续，可稍后点「编译历史」。");});
 
-/* ---------- 初始化：K2P AP 预设 ---------- */
+/* ---------- 初始化：默认 x86 极简预设，先验证编译链路 ---------- */
 renderPresets();
-applyPreset(0);
+applyPreset(7);
 </script>
 </body>
 </html>
