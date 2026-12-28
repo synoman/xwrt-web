@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%3Cdefs%3E%0A%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230f172a%22%2F%3E%0A%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231e293b%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3C%2Fdefs%3E%0A%3Crect%20x%3D%2224%22%20y%3D%2224%22%20width%3D%22464%22%20height%3D%22464%22%20rx%3D%22104%22%20fill%3D%22url%28%23bg%29%22%2F%3E%0A%3Cline%20x1%3D%22362%22%20y1%3D%22150%22%20x2%3D%22150%22%20y2%3D%22362%22%20stroke%3D%22%23f8fafc%22%20stroke-width%3D%2234%22%20stroke-linecap%3D%22square%22%2F%3E%0A%3Cline%20x1%3D%22150%22%20y1%3D%22150%22%20x2%3D%22362%22%20y2%3D%22362%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%2234%22%20stroke-linecap%3D%22square%22%2F%3E%0A%3C%2Fsvg%3E">
-<title>XWRT 在线定制编译站 v2026.12.25.20</title>
+<title>XWRT 在线定制编译站 v2026.12.28.59</title>
 <style>
 :root{
   --bg:#eef2f5; --panel:#ffffff; --panel2:#f4f7f9; --ink:#16222b; --muted:#5b6b76;
@@ -157,14 +157,14 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
     <div class="hero-brand">
       <svg class="hero-logo" role="img" aria-label="XWRT Logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e293b"/></linearGradient></defs><rect x="24" y="24" width="464" height="464" rx="104" fill="url(#bg)"/><line x1="362" y1="150" x2="150" y2="362" stroke="#f8fafc" stroke-width="34" stroke-linecap="square"/><line x1="150" y1="150" x2="362" y2="362" stroke="#38bdf8" stroke-width="34" stroke-linecap="square"/></svg>
       <div>
-        <h1><span class="ow">XWRT</span><span class="sub">在线定制编译站</span> <span class="tag mono">v2026.12.25.20</span></h1>
-        <p>选设备、勾插件、填默认设置，页面实时生成 <span class="mono">.config</span>、<span class="mono">diy-part1.sh</span> / <span class="mono">diy-part2.sh</span> 和首次启动脚本 <span class="mono">99-custom-init</span>；填好你自己的 GitHub 私有仓库后，点一下就能触发 GitHub Actions 在线编译，编完直接下载固件。x86 软路由和 N1、K2P 等 ARM 设备都能编，XWRT Logo 会一并预埋进固件。</p>
+        <h1><span class="ow">XWRT</span><span class="sub">在线定制编译站</span> <span class="tag mono">v2026.12.28.59</span></h1>
+        <p>选设备、勾插件、填默认设置，页面实时生成 <span class="mono">.config</span>、<span class="mono">diy-part1.sh</span> / <span class="mono">diy-part2.sh</span> 和首次启动脚本 <span class="mono">99-custom-init</span>；填好你自己的 GitHub 仓库后（公开仓只编不含密码/订阅的干净固件），点一下就能触发 GitHub Actions 在线编译，编完直接下载固件。x86 软路由和 N1、K2P 等 ARM 设备都能编，XWRT Logo 会一并预埋进固件。</p>
       </div>
     </div>
     <div class="chips">
       <span class="chip">10 类设备</span><span class="chip" id="chipPlugins">插件可选</span>
       <span class="chip">已整合 DIY.SH 定制工具（全部选项）</span>
-      <span class="chip">ImmortalWrt / OpenWrt / LEDE 源码</span><span class="chip">个人自用 · 仓库须 Private</span>
+      <span class="chip">ImmortalWrt / OpenWrt / LEDE 源码</span><span class="chip">公开仓只出干净固件 · 密码/订阅留空</span>
       <button class="btn small" id="btnLogo" type="button">下载 XWRT Logo（SVG 矢量）</button>
     </div>
     <nav class="steps">
@@ -303,7 +303,7 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
           ② <b>只有公网 IPv6 地址、无委派前缀</b>（如主路由只给一个 /64 或单个地址的二级路由场景）→ <b>中继模式</b>，lan 与 wan6 的 dhcpv6/ra/ndp 设为 relay、wan6 为 master，把上游 IPv6 透传给 LAN 设备；<br>
           ③ <b>无 IPv6</b>（60 秒内没拿到地址/前缀）→ 暂关闭 LAN 侧 IPv6，下次开机或 wan6 上线时再重新检测，上游恢复后自动开启。<br>
           判定结果写入 <span class="mono">/tmp/ipv6-auto-mode</span>，日志在后台或 SSH 里用 <span class="mono">logread | grep ipv6-auto</span> 查看；模式没变时不会重复改配置、重启服务。以后换了上游环境（比如主路由开始委派前缀）也不用改设置，重启即自动适配。<br>
-          手动模式：<b>原生</b>需要上游 DHCPv6-PD 委派前缀（如 /60、/56）；<b>中继</b>适合上游只给一个 /64 的二级路由；<b>混合</b>两者兼顾。开启 IPv6 后 .config 自动包含 ipv6helper / odhcpd / odhcp6c。</div></div>
+          手动模式：<b>原生</b>需要上游 DHCPv6-PD 委派前缀（如 /60、/56）；<b>中继</b>适合上游只给一个 /64 的二级路由；<b>混合</b>两者兼顾。开启 IPv6 后 .config 自动包含 odhcpd / odhcp6c（不含 ipv6helper，它与 odhcpd 完整版冲突，IPv6 模式由自带检测脚本处理）。</div></div>
         <div class="field"><label for="f_ula">IPv6 ULA 前缀（可留空）</label>
           <input type="text" id="f_ula" placeholder="如 fd00:1234::/48"></div>
         <div class="field"><label class="switch"><input type="checkbox" id="f_filteraaaa">DNS 过滤 AAAA 记录</label>
@@ -327,7 +327,7 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
           </select></div>
         <div class="field"><label for="f_wifikey">Wi-Fi 密码（至少 8 位）</label>
           <input type="password" id="f_wifikey" autocomplete="new-password" placeholder="填你自己的密码">
-          <div class="sub">会写进生成脚本，仓库必须 Private</div></div>
+          <div class="sub">会写进生成脚本；公开仓编译时请留空，下载固件后本地再设置</div></div>
         <div class="field"><label for="f_country">无线国家代码</label>
           <select id="f_country">
             <option value="CN">CN 中国</option><option value="US">US 美国</option>
@@ -387,18 +387,21 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
       <div class="form-grid">
         <div class="field"><label for="f_source">源码</label>
           <select id="f_source">
-            <option value="immortalwrt/immortalwrt|openwrt-23.05">ImmortalWrt 23.05（推荐，插件全）</option>
-            <option value="immortalwrt/immortalwrt|openwrt-24.10">ImmortalWrt 24.10</option>
-            <option value="openwrt/openwrt|openwrt-24.10">OpenWrt 官方 24.10</option>
-            <option value="openwrt/openwrt|openwrt-23.05">OpenWrt 官方 23.05</option>
-            <option value="coolsnowwolf/lede|master">LEDE（coolsnowwolf）</option>
-          </select></div>
+            <option value="coolsnowwolf/lede|master" selected>Lean LEDE master（BleachWrt 配方，推荐）</option>
+            <option value="immortalwrt/immortalwrt|openwrt-23.05">ImmortalWrt 23.05（旧链路，未按新配方验证）</option>
+            <option value="immortalwrt/immortalwrt|openwrt-24.10">ImmortalWrt 24.10（未验证）</option>
+            <option value="openwrt/openwrt|openwrt-24.10">OpenWrt 官方 24.10（未验证）</option>
+          </select>
+          <div class="sub">默认照抄 BleachWrt 配方：Lean 源码 + 其 feeds（luci 锁 openwrt-25.12）+ 按勾选克隆插件仓。换其他源码时插件来源/包名映射走旧逻辑，未重点验证。</div></div>
+        <div class="field"><label for="f_sourcecommit">源码 commit（已预填本机预检通过的版本，清空则跟 master 最新）</label>
+          <input type="text" id="f_sourcecommit" value="acbe5e7b35e476e5efc4e3d4a4783e69b16e9cbc" placeholder="留空=master 最新">
+          <div class="sub">每次编译的实际源码 commit 会写进诊断包 source-head.txt；编坏了把上次成功的 commit 填回来即可回退。</div></div>
         <div class="field"><label for="f_rootfs">rootfs / overlay 分区大小（MB）</label>
           <select id="f_rootfs">
             <option value="256">256 MB</option><option value="512" selected>512 MB（默认）</option>
             <option value="1024">1024 MB</option><option value="2048">2048 MB</option>
           </select>
-          <div class="sub" id="rootfsNote">overlay 可用空间约等于 rootfs 分区减去固件本体；装 iStore / 易有云等大插件建议 1024MB 以上。x86 / N1 等大存储设备可调，生成 .config 时写入 CONFIG_TARGET_ROOTFS_PARTSIZE。</div></div>
+          <div class="sub" id="rootfsNote">overlay 可用空间约等于 rootfs 分区减去固件本体；装 iStore / 易有云等大插件建议 1024MB 以上。⚠ 改 rootfs 大小后 sysupgrade 升级会重分同盘分区、overlay 配置可能丢失，改之前先备份配置。</div></div>
         <div class="field"><label class="switch"><input type="checkbox" id="f_cronreboot">定时重启</label></div>
         <div class="field"><label for="f_crontime">重启时间（每天）</label>
           <input type="text" id="f_crontime" value="04:30"></div>
@@ -406,6 +409,9 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
           <textarea id="f_static" placeholder="nas,AA:BB:CC:DD:EE:FF,192.168.1.10"></textarea></div>
         <div class="field wide"><label for="f_exclude">排除的默认包（每行一个包名）</label>
           <textarea id="f_exclude" placeholder="luci-app-aria2"></textarea></div>
+        <div class="field wide"><label for="f_extrapkgs">额外包名（每行一个，清单里没有的包直接输入）</label>
+          <textarea id="f_extrapkgs" placeholder="luci-app-xxx"></textarea>
+          <div class="sub">直接写入 .config，编译前有存活校验兜底：源里没有这个包会几分钟内报错列名单，不会静默丢失。</div></div>
         <div class="field wide"><label for="f_custom">自定义首次启动命令（原样追加到 99-custom-init 末尾）</label>
           <textarea id="f_custom" placeholder="uci set system.@system[0].description='My Router'"></textarea></div>
       </div>
@@ -432,7 +438,7 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
           <div class="sub">如模式切换菜单脚本，刷机后 SSH 进去 sh /root/文件名 即可用</div></div>
         <div class="field wide"><label for="f_openclashyaml">OpenClash 菜单设置（粘贴 /etc/config/openclash 内容，留空不预埋）</label>
           <textarea id="f_openclashyaml" style="min-height:120px" placeholder="SSH 登录路由器 cat /etc/config/openclash 复制全文粘贴到这里"></textarea>
-          <div class="sub">预埋到固件 /etc/config/openclash，插件设置/模式/订阅地址等菜单项刷完即恢复。含订阅链接时只发私有仓库</div></div>
+          <div class="sub">预埋到固件 /etc/config/openclash，插件设置/模式/订阅地址等菜单项刷完即恢复。含订阅链接时只能发私有仓库，公开仓请留空</div></div>
         <div class="field wide"><label for="f_embedscript">预埋脚本内容（留空则不预埋）</label>
           <textarea id="f_embedscript" style="min-height:120px" placeholder="#!/bin/sh&#10;echo hello XWRT"></textarea></div>
       </div>
@@ -456,7 +462,7 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
       <button class="btn small" id="btnImport" type="button">导入方案</button>
       <input type="file" id="fileImport" accept=".json,application/json" class="hidden">
     </div>
-    <p class="hint" style="margin:8px 0 0">导出不含任何密码和 Token，可放心保存；导入后需重新填密码。</p>
+    <p class="hint" style="margin:8px 0 0">导出含全部设置（含 Wi-Fi / root / 宽带密码与 OpenClash 设置），不要外发；导入会原样恢复。Token 不在导出里。</p>
     <div class="btn-row" style="margin-top:8px">
       <button class="btn small" id="btnDiff" type="button">对比旧 .config</button>
       <input type="file" id="fileDiff" accept=".config,.txt" class="hidden">
@@ -468,7 +474,7 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
 
   <section class="card" id="sec-output">
     <h2><span class="no">4</span>生成文件</h2>
-    <p class="hint">随左侧选择实时更新。下载「完整仓库包」后，把解压内容放进你的 GitHub 私有仓库根目录即可编译。</p>
+    <p class="hint">随左侧选择实时更新。下载「完整仓库包」后，把解压内容放进你的 GitHub 仓库根目录即可编译。注意：仓库包可能含页面里填的密码/订阅，含敏感信息时只能放私有仓库；公开仓请先清空密码/订阅再下载。</p>
     <div class="tabs" id="outTabs"></div>
     <pre class="code" id="outCode"></pre>
     <div class="btn-row">
@@ -482,7 +488,7 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
 
   <section class="card" id="sec-github">
     <h2><span class="no">5</span>GitHub 在线编译</h2>
-    <p class="hint">先把仓库包放进你自己的 <b>Private</b> 仓库，再在这里填仓库信息点「开始编译」。Token 只保存在当前页面内存里，刷新后需重填；它不会上传到任何服务器，只由你的浏览器直接发往 GitHub API。Token 需要 <span class="mono">repo</span> + <span class="mono">workflow</span> 权限（细粒度 Token 需 Actions、Contents 与 Workflows 读写；Workflows 读写让页面能在仓库 workflow 是旧版时自动更新它，避免 422 Unexpected inputs 和 checkout 报 couldn't find remote ref）。点「检查仓库」会同时核对 workflow 是否声明了页面发送的全部 inputs（device / source_repo / source_branch / payload_b64）、checkout 是否按分支拉取、以及是否带 v5 变体排雷与编译诊断（失败自动单线程重跑并上传日志尾部+.config）；是旧版时点「开始编译」会自动更新为 v6 再触发。点「检查仓库」或「开始编译」时，页面还会把仓库包里的全部 <span class="mono">configs/*.config</span> 种子配置（如 x86 <span class="mono">x86_64.config</span>、N1 <span class="mono">n1.config</span>——这两份带页面选的 rootfs/overlay 分区大小 <span class="mono">CONFIG_TARGET_ROOTFS_PARTSIZE</span>——以及迅雷下载宝 <span class="mono">xunlei-timecloud.config</span>、Newifi Mini Y1 <span class="mono">newifi-y1.config</span>）自动同步到仓库 <span class="mono">configs/</span> 目录：缺失的创建、内容不同的更新、相同的跳过，不用再手动上传这些文件。同步的只是不含密码的默认预设种子配置，页面当前含 Wi-Fi / root / 宽带密码的生成配置不会写入 <span class="mono">configs/</span>；同步失败（比如 Token 缺 Contents 读写权限）只会给出提示，不会阻断编译。没有 Token 也能用上面的文件手动上传触发。</p>
+    <p class="hint">先把仓库包放进你自己的仓库，再在这里填仓库信息点「开始编译」。<b>公开仓只编干净固件</b>：密码/订阅字段留空、不要勾选下方「发送密码」、不要点「仅同步设置到仓库」——公开仓的 Actions 日志和固件产物登录 GitHub 的人都能看能下载，敏感设置下载固件后在本地补。含密码编译只用私有仓库。Token 只保存在当前页面内存里，刷新后需重填；它不会上传到任何服务器，只由你的浏览器直接发往 GitHub API。Token 需要 <span class="mono">repo</span> + <span class="mono">workflow</span> 权限（细粒度 Token 需 Actions、Contents 与 Workflows 读写；Workflows 读写让页面能在仓库 workflow 是旧版时自动更新它，避免 422 Unexpected inputs 和 checkout 报 couldn't find remote ref）。点「检查仓库」会同时核对 workflow 是否声明了页面发送的全部 inputs（device / source_repo / source_branch / source_commit / payload_b64）、checkout 是否按分支拉取、以及是否带 workflow v34 修复（源码克隆到 /mnt 大盘、swapoff 腾盘、toolchain 缓存、payload gzip 压缩/仓库文件兜底、已选包存活校验、真镜像收集、mosdns 去重、变体排雷、全量 apk 版本/autogen 审计修复（改版包默认 build dir 钉回上游版本）、python installer 修复（setuptools distutils-precedence.pth）、tailscale 文件冲突修复（luci-app-tailscale 与 tailscale 本体同装 etc/config+etc/init.d 导致 package/install 覆盖报错，build #7）与克隆插件 config/init 冲突审计、编译诊断）；是旧版时点「开始编译」会自动更新为 workflow v34 再触发。点「检查仓库」或「开始编译」时，页面还会把仓库包里的全部 <span class="mono">configs/*.config</span> 种子配置（如 x86 <span class="mono">x86_64.config</span>、N1 <span class="mono">n1.config</span>——这两份带页面选的 rootfs/overlay 分区大小 <span class="mono">CONFIG_TARGET_ROOTFS_PARTSIZE</span>——以及迅雷下载宝 <span class="mono">xunlei-timecloud.config</span>、Newifi Mini Y1 <span class="mono">newifi-y1.config</span>）自动同步到仓库 <span class="mono">configs/</span> 目录：缺失的创建、内容不同的更新、相同的跳过，不用再手动上传这些文件。同步的只是不含密码的默认预设种子配置，页面当前含密码的生成配置不会写入 <span class="mono">configs/*.config</span>（但点「仅同步设置到仓库」会把含全部密码的当前方案写入 <span class="mono">configs/my-scheme-*.json</span>，公开仓绝对不要点、页面会拦截，只允许私有仓库）；同步失败（比如 Token 缺 Contents 读写权限）只会给出提示，不会阻断编译。没有 Token 也能用上面的文件手动上传触发。</p>
     <div class="form-grid">
       <div class="field"><label for="g_owner">GitHub 用户名</label><input type="text" id="g_owner" autocomplete="off" value="synoman" placeholder="your-name"></div>
       <div class="field"><label for="g_repo">仓库名</label><input type="text" id="g_repo" autocomplete="off" value="XWRT" placeholder="openwrt-build"></div>
@@ -491,8 +497,8 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
       <div class="field wide"><label for="g_token">GitHub Token</label>
         <input type="password" id="g_token" autocomplete="off" placeholder="ghp_… 或 github_pat_…"></div>
       <div class="field wide"><label class="switch"><input type="checkbox" id="g_sendsecrets">
-        把 Wi-Fi / root / 宽带密码一并发送到私有仓库编译</label>
-        <div class="sub">不勾选则发送的配置里密码为空，刷完需手动设置；勾选时密码会出现在该私有仓库的 Actions 运行记录中，只对有仓库权限的人可见</div></div>
+        把 Wi-Fi / root / 宽带密码一并发送编译（仅私有仓库，公开仓会被拦截）</label>
+        <div class="sub">不勾选则 Wi-Fi / root / 宽带密码、OpenClash 设置（含订阅地址）、SSH 公钥、自定义脚本都不发送，刷完需手动设置；勾选时这些会出现在仓库的 Actions 运行记录和固件产物中；公开仓时所有登录 GitHub 的人都能看能下载，所以页面检测到公开仓会直接拦截发送。公开仓请不勾选、密码/订阅留空，编干净固件后本地再设置</div></div>
     </div>
     <div class="btn-row">
       <button class="btn" id="btnTestRepo" type="button">检查仓库</button>
@@ -506,9 +512,9 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
     <details style="margin-top:14px">
       <summary style="cursor:pointer;min-height:36px">手动编译步骤（不用 Token）</summary>
       <ol style="font-size:13.5px;padding-left:20px;margin:8px 0">
-        <li>在 GitHub 建一个 <b>Private</b> 仓库，把仓库包解压后的全部文件上传到根目录（含隐藏的 <span class="mono">.github</span> 文件夹）。</li>
+        <li>在 GitHub 建仓库（公开仓只能放脱敏 workflow/种子配置、编干净固件；含密码的仓库包只能放 <b>Private</b> 仓库），把仓库包解压后的全部文件上传到根目录（含隐藏的 <span class="mono">.github</span> 文件夹）。</li>
         <li>打开仓库的 Actions 页，选「Build XWRT Custom」，点 Run workflow。</li>
-        <li>等编译完成（一般 40 分钟到 2 小时），在该次运行页面底部的 Artifacts 下载固件。编译失败时 Artifacts 里有 xwrt-diagnostics-* 诊断包，下载解压后把 compile-tail-500.log 和 openwrt.config 发给 Muse 分析，就能定位是哪个包报错。</li>
+        <li>等编译完成（一般 40 分钟到 2 小时），在该次运行页面底部的 Artifacts 下载固件。编译失败时 Artifacts 里有 xwrt-diagnostics-* 诊断包，下载解压后把 compile-tail-1000.log 和 openwrt.config 发给 Muse 分析，就能定位是哪个包报错。</li>
         <li>以后改配置：回本页改好，重新下载仓库包覆盖上传，再 Run workflow；或填 Token 在本页一键触发。填了 Token 时，点「检查仓库」或「开始编译」还会自动把 <span class="mono">configs/*.config</span> 种子配置同步到仓库，新设备配置不用再手动上传。</li>
       </ol>
     </details>
@@ -540,7 +546,7 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
     </ul>
   </section>
 
-<footer>XWRT · 固件体积为粗略估算，实际以编译结果为准；刷机前请确认设备型号与固件 profile 完全对应，并保留原厂固件与救砖方法。含密码的脚本只放 Private 仓库。</footer>
+<footer>XWRT · 固件体积为粗略估算，实际以编译结果为准；刷机前请确认设备型号与固件 profile 完全对应，并保留原厂固件与救砖方法。含密码的脚本只放 Private 仓库；公开仓只编密码/订阅留空的干净固件。</footer>
 </div>
 
 <div class="bottombar">
@@ -616,13 +622,24 @@ var PLUGINS=[
  ["istore","iStore 商店本体","luci-app-store",3.5,"istore","iStore 应用商店，刷完后在后台一键装插件；K2P 16MB 闪存不建议装，x86 / N1 更适合",1],
  ["istore-quickstart","iStoreOS 快速设置","luci-app-quickstart",1.5,"istore","快速设置 / 网络向导（iStoreOS 风格首页与向导）；建议与 iStore 商店本体一起勾",1],
  ["istore-filemanager","文件管理器","luci-app-filemanager",1,"istore","网页文件管理器，浏览、上传、下载路由器文件；建议与 iStore 商店本体一起勾",1],
+ ["alist","Alist 网盘","luci-app-alist",8,"service","多网盘聚合挂载（Alist）",1],
+ ["firewall-app","防火墙","luci-app-firewall",0.2,"network","LuCI 防火墙设置页",0],
+ ["oui","OUI 设备识别","luci-app-oui",0.2,"network","按 MAC 前缀识别设备厂商（Lean luci feed 自带）",1],
+ ["package-manager","软件包管理","luci-app-package-manager",0.3,"sys","LuCI 软件包安装/卸载页面",0],
+ ["poweroff","关机","luci-app-poweroff",0.05,"sys","后台关机按钮",1],
+ ["qiyougamebooster","奇游加速","luci-app-qiyougamebooster",1,"service","奇游游戏加速",1],
+ ["softethervpn","SoftEther VPN","luci-app-softethervpn",3,"vpn","SoftEther VPN 服务",1],
+ ["uhttpd-app","uhttpd 设置","luci-app-uhttpd",0.1,"sys","uhttpd Web 服务器设置页",0],
+ ["unblockneteasemusic","解锁网易云","luci-app-unblockneteasemusic",1,"service","网易云灰色歌曲解锁",1],
+ ["uugamebooster","UU 加速","luci-app-uugamebooster",1,"service","网易 UU 游戏加速",1],
+ ["vssr","VSSR","luci-app-vssr",1,"proxy","VSSR 代理（老牌）",1],
  ["ttyd","TTYD 网页终端","luci-app-ttyd",0.4,"sys","浏览器里直接开 SSH 终端",0],
  ["autoreboot","定时重启","luci-app-autoreboot",0.1,"sys","按计划重启路由器",0],
- ["filetransfer","文件传输","luci-app-filetransfer",0.2,"sys","网页上传下载文件到路由器",0],
+ ["filetransfer","文件传输","luci-app-fileassistant",0.2,"sys","网页上传下载文件到路由器（Lean 源码包名 luci-app-filetransfer，旧源码为 fileassistant）",1],
  ["diskman","磁盘管理","luci-app-diskman",1.2,"sys","分区、格式化、挂载管理（配合 partexp 扩容）；x86 / N1 / 带 USB 硬盘的设备适用，K2P 无存储接口基本用不上",0,0,"x86/N1 适用 · K2P 不适用"],
  ["acme","ACME 证书","luci-app-acme",0.6,"sys","自动申请 Let's Encrypt 证书",0],
  ["dockerman-js","Dockerman JS","luci-app-dockerman-js",1.5,"docker","Docker 管理 JS 版，与普通 Dockerman 二选一（同源包同装会在打包阶段文件冲突，勾选时自动互斥）",1],
- ["bandwidthd","带宽监控","luci-app-bandwidthd",0.5,"network","带宽使用统计监控",1],
+ ["bandwidthd","带宽监控","luci-app-bandwidthd",0.5,"network","带宽使用统计监控（BleachWrt 配方：克隆 AlexZhuo 界面仓 + Lean packages 本体）",1],
  ["netspeedtest","网速测试","luci-app-netspeedtest",0.5,"network","后台测速工具",1],
  ["syncdial","多线多拨","luci-app-syncdial",0.3,"network","PPPoE 多拨，与 MultiWAN 配合",1],
  ["watchcat","Watchcat 断线重启","luci-app-watchcat",0.1,"sys","断网自动重启或重连",0],
@@ -640,11 +657,13 @@ var PLUGINS=[
  ["vlmcsd","KMS 激活服务","luci-app-vlmcsd",0.3,"service","局域网 KMS 激活服务器（vlmcsd）",1],
  ["ddns-go","DDNS-Go","luci-app-ddns-go",4,"service","新一代动态 DNS，支持阿里云/腾讯云/Cloudflare 等，界面比传统 DDNS 好用；体积偏大，K2P 慎装",1,0,"x86/N1 优先 · K2P 慎装"],
  ["lucky","Lucky 大吉","luci-app-lucky",5,"service","端口转发、DDNS、反向代理、内网穿透一站式工具；体积偏大，K2P 慎装",1,0,"x86/N1 优先 · K2P 慎装"],
- ["usb-printer","USB 打印机共享","luci-app-usb-printer",0.3,"service","USB 打印机共享（p910nd），局域网电脑直接添加网络打印机；需设备有 USB 口",1,0,"N1/x86 适用"],
- ["cups","CUPS 打印服务器","luci-app-cups",8,"service","完整打印/扫描服务器（配合 usb-printer），老打印机如 HP M1005 可网络打印；体积大，仅 x86 / N1 适用，K2P 不适用",1,0,"x86/N1 适用 · K2P 不适用"],
+ ["usb-printer","USB 打印机共享","luci-app-usb-printer",0.3,"service","USB 打印机共享，与 p910nd 打印服务器必须同时装才能工作（勾选自动联动，要么全装要么全取消）；需设备有 USB 口",1,0,"N1/x86 适用"],
+ ["p910nd","p910nd 打印服务器","luci-app-p910nd",0.2,"service","p910nd 打印服务器，与 USB 打印机共享必须同时装才能工作（勾选自动联动，要么全装要么全取消）",0],
+ ["cups","CUPS 打印服务器","luci-app-cupsd",8,"service","完整打印/扫描服务器（配合 usb-printer），老打印机如 HP M1005 可网络打印；体积大，仅 x86 / N1 适用，K2P 不适用",1,0,"x86/N1 适用 · K2P 不适用"],
  ["theme-kucat","KuCat 主题","luci-theme-kucat",1.2,"theme","清爽现代风格；勾选会自动勾上下方 KuCat 主题配置插件",1],
  ["kucat-config","KuCat 主题配置","luci-app-kucat-config",0.3,"theme","KuCat 主题的配置插件（配色/背景/布局等设置项）；与 luci-theme-kucat 联动，勾主题自动勾选，单独勾它也会自动切到 KuCat 主题",1,0,"跟随 KuCat 主题"],
- ["theme-argon","Argon 主题","luci-theme-argon",1.5,"theme","经典毛玻璃风格",1],
+ ["theme-argon","Argon 主题","luci-theme-argon",1.5,"theme","Argon 主题，经典毛玻璃风格，与 Argon 主题设置必须同时装（勾选自动联动）",1],
+ ["argon-config","Argon 主题设置","luci-app-argon-config",0.2,"theme","Argon 主题设置，与 Argon 主题必须同时装（勾选自动联动）",1],
  ["theme-design","Design 主题","luci-theme-design",1.0,"theme","简洁扁平风格",1],
  ["theme-bootstrap","Bootstrap 主题","luci-theme-bootstrap",0.4,"theme","官方默认主题",0],
  ["theme-material","Material 主题","luci-theme-material",0.5,"theme","Material Design 风格",0],
@@ -654,9 +673,9 @@ var PLUGINS=[
  ["adguardhome","AdGuard Home","luci-app-adguardhome",13,"proxy","全网广告过滤 DNS",0],
  ["smartdns","SmartDNS","luci-app-smartdns",1.5,"proxy","智能 DNS 分流解析",0],
  ["mosdns","MosDNS","luci-app-mosdns",9,"proxy","规则分流 DNS",1],
- ["ddns","动态 DNS","luci-app-ddns",0.3,"proxy","DDNS 域名解析更新",0],
- ["upnp","UPnP","luci-app-upnp",0.2,"proxy","自动端口映射",0],
- ["frpc","frp 客户端","luci-app-frpc",4,"proxy","frp 内网穿透客户端（配合 frps 服务端）",0],
+ ["ddns","动态 DNS","luci-app-ddns",0.3,"network","DDNS 域名解析更新",0],
+ ["upnp","UPnP","luci-app-upnp",0.2,"network","自动端口映射",0],
+ ["frpc","frp 客户端","luci-app-frpc",4,"service","frp 内网穿透客户端（配合 frps 服务端）",0],
  ["zerotier","ZeroTier","luci-app-zerotier",1.8,"proxy","虚拟局域网组网",0],
  ["tailscale","Tailscale","luci-app-tailscale",13,"proxy","基于 WireGuard 的组网",1],
  ["homeproxy","HomeProxy","luci-app-homeproxy",12,"proxy","基于 sing-box 的代理插件，规则分流；内核体积大、吃内存，x86 / N1 适用，K2P 不适用",1,0,"x86/N1 适用 · K2P 不适用"],
@@ -669,13 +688,13 @@ var PLUGINS=[
  ["minidlna","MiniDLNA","luci-app-minidlna",2,"storage","局域网媒体服务",0],
  ["vsftpd","FTP 服务","luci-app-vsftpd",0.4,"storage","vsftpd 文件传输",0],
  ["hdidle","硬盘休眠","luci-app-hd-idle",0.2,"storage","USB 硬盘自动休眠（hd-idle）",0],
- ["openlist","OpenList 网盘聚合","luci-app-openlist",12,"storage","网盘/本地存储聚合挂载（原 AList 的继任项目），WebDAV/直链分享；体积大，x86 / N1 适用，K2P 不适用",1,0,"x86/N1 适用 · K2P 不适用"],
+ ["openlist","OpenList 网盘聚合","luci-app-openlist",12,"storage","网盘/本地存储聚合挂载（原 AList 的继任项目），WebDAV/直链分享（Lean feed 自带，golang 1.27 可编）；体积大，x86 / N1 适用，K2P 不适用",1,0,"x86/N1 适用 · K2P 不适用"],
  ["nfs","NFS 文件共享","luci-app-nfs",1.5,"storage","NFS 服务，Linux/播放器挂载共享目录",0],
- ["wireguard","WireGuard","luci-proto-wireguard",0.6,"vpn","现代 VPN 协议",0],
+ ["wireguard","WireGuard","luci-proto-wireguard",0.6,"vpn","WireGuard 协议包，含配置界面（网络→接口里建 WireGuard 接口）",0],
+ ["wireguard-app","WireGuard 配置界面","luci-app-wireguard",0.3,"vpn","旧版独立配置界面【上游已删除、无源，勾选也不会编入；配置功能已并入 luci-proto-wireguard，勾 WireGuard 协议包即可】",0],
  ["openvpn","OpenVPN","luci-app-openvpn",2.2,"vpn","OpenVPN 服务端/客户端",0],
  ["ipsec","IPsec (strongSwan)","luci-app-ipsec-vpnd",4,"vpn","IPsec VPN 服务",0],
  ["openvpn-server","OpenVPN 服务器","luci-app-openvpn-server",2.5,"vpn","一键搭建 OpenVPN 服务器并生成客户端配置（LEDE/ImmortalWrt 常见）",1],
- ["wireguard-app","WireGuard 配置界面","luci-app-wireguard",0.3,"vpn","WireGuard 的 LuCI 配置界面，与上方 WireGuard 协议包配合使用，建议一起勾",0],
  ["easytier","EasyTier 组网","luci-app-easytier",6,"vpn","国产虚拟组网工具，异地组网/内网穿透，配置简单；体积偏大，K2P 慎装",1,0,"x86/N1 优先 · K2P 慎装"],
  ["sqm","SQM QoS","luci-app-sqm",0.5,"network","智能队列，降延迟",0],
  ["mwan3","MWAN3 多拨负载","luci-app-mwan3",0.6,"network","多 WAN 负载均衡",0],
@@ -684,7 +703,7 @@ var PLUGINS=[
  ["statistics","系统统计图表","luci-app-statistics",1.2,"network","collectd 图表",0],
  ["wol","网络唤醒","luci-app-wol",0.2,"network","Wake-on-LAN",0],
  ["udpxy","udpxy 组播转单播","luci-app-udpxy",0.2,"network","IPTV 组播转发",0],
- ["igmpproxy","IGMP Proxy","luci-app-igmpproxy",0.2,"network","组播代理",0],
+ ["igmpproxy","IGMP Proxy","luci-app-igmpproxy",0.2,"network","组播代理【各源码均无 LuCI 界面源，勾选也不会编入固件，页面会警告；组播可用 omcproxy/udpxy】",1],
  ["arpbind","IP/MAC 绑定","luci-app-arpbind",0.1,"network","IP 与 MAC 地址绑定，防 ARP 欺骗、固定设备 IP",1],
  ["onliner","在线用户","luci-app-onliner",0.2,"network","查看当前在线设备/用户列表与连接数",1],
  ["turboacc","Turbo ACC 网络加速","luci-app-turboacc",1.5,"network","流量卸载 Shortcut-FE / BBR / 全锥 NAT 加速；与 SQM、代理 TUN 模式可能冲突，一般二选一；MT7621（K2P/Newifi）可用",1],
@@ -712,13 +731,12 @@ var PLUGINS=[
  ["gecoosac","集客 AC 控制器","luci-app-gecoosac",2,"network","集客（Gecoos）AP 集中管理 AC 控制器",1],
  ["ddnsto","DDNSTO 远程控制","luci-app-ddnsto",3,"service","DDNSTO 内网穿透/远程访问路由器后台",1],
  ["nps","Nps 内网穿透","luci-app-nps",4,"service","NPS 内网穿透客户端（需自备 nps 服务端）",1],
- ["frps","frp 服务端","luci-app-frps",4,"proxy","frp 内网穿透服务端（有公网 IP 的设备上跑，配合 frpc）",0],
+ ["frps","frp 服务端","luci-app-frps",4,"service","frp 内网穿透服务端（有公网 IP 的设备上跑，配合 frpc）",0],
  ["lxc","LXC 容器管理器","luci-app-lxc",8,"docker","LXC 轻量容器管理；x86 / N1 适用，K2P 不适用",0,0,"x86/N1 适用 · K2P 不适用"],
  ["qiyou","奇游联机宝","luci-app-qiyou",3,"service","奇游游戏加速/联机宝插件（需奇游账号）",1],
  ["uuplugin","UU 游戏加速器","luci-app-uuplugin",5,"service","网易 UU 主机/游戏加速插件（需 UU 会员）",1],
  ["xlnetacc","迅雷快鸟","luci-app-xlnetacc",0.5,"service","迅雷快鸟宽带提速（需迅雷会员、运营商支持）",1],
  ["airplay2","AirPlay 2 音频接收器","luci-app-airplay2",2,"service","把路由器变 AirPlay 2 音频接收端（接 USB 声卡/音箱）",1],
- ["p910nd","p910nd 打印服务器","luci-app-p910nd",0.2,"service","p910nd 轻量 USB 打印共享，与 usb-printer 二选一即可",0],
  ["omcproxy","组播代理 omcproxy","luci-app-omcproxy",0.3,"network","IPv4/IPv6 组播代理（IPTV 组播转发），与 igmpproxy/udpxy 按需选",0],
  ["diag-core","网络诊断","luci-app-diag-core",0.3,"network","后台网络诊断工具（ping/traceroute/nslookup 界面）",0],
  ["qos","QoS（传统）","luci-app-qos",0.3,"network","传统 QoS 限速；与 SQM 原理重叠，一般二选一，优先 SQM",0],
@@ -758,6 +776,10 @@ var VARIANT_EXCLUDES=[
  /* firewall4（必选） vs 旧版 firewall（iptables） */
  "firewall"
 ];
+/* workflow/本地脚本 defconfig 后强制删除的全部变体 = 页面变体表 + 三个
+   额外项（luci-ssl 拉 mbedtls、px5g-mbedtls、ipv6helper 官方源无此包） */
+var WORKFLOW_VARIANT_EXCLUDES=["luci-ssl","px5g-mbedtls","ipv6helper"].concat(VARIANT_EXCLUDES);
+var BUILD_DEPS="ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential bzip2 ccache clang cmake cpio curl device-tree-compiler ecj fastjar flex gawk gettext gcc-multilib g++-multilib git gnutls-dev gperf haveged help2man intltool java-propose-classpath lib32gcc-s1 libelf-dev libfuse-dev python3-setuptools libc6-dev-i386 genisoimage libnsl-dev xz-utils libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses-dev libpython3-dev libreadline-dev libssl-dev libtool libyaml-dev libz-dev lld llvm lrzsz mkisofs msmtp nano ninja-build p7zip p7zip-full patch pkgconf python3 python3-pip python3-ply python3-docutils python3-pyelftools qemu-utils re2c rsync scons squashfs-tools subversion swig texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev";
 var THEME_OF={"theme-kucat":"kucat","theme-argon":"argon","theme-design":"design","theme-bootstrap":"bootstrap","theme-material":"material"};
 var PLUGIN_OF_THEME={kucat:"theme-kucat",argon:"theme-argon",design:"theme-design",bootstrap:"theme-bootstrap",material:"theme-material"};
 
@@ -786,13 +808,62 @@ function b64utf8(str){
   bytes.forEach(function(b){bin+=String.fromCharCode(b);});
   return btoa(bin);
 }
+function bytesToB64(bytes){
+  var bin="",CH=0x8000;
+  for(var i=0;i<bytes.length;i+=CH)
+    bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
+  return btoa(bin);
+}
+/* payload 先 gzip 再 base64（前缀 gz:），workflow 端 base64 -d | gunzip。
+   GitHub workflow_dispatch inputs 总上限 65535 字符，未压缩时 84 插件
+   +菜单脚本+OpenClash 设置很容易超。浏览器不支持 CompressionStream
+   或压缩失败时回退未压缩 base64（workflow 兼容无前缀旧格式）。
+   返回 {text, rawBytes, sentChars, compressed}。 */
+function encodePayload(jsonStr){
+  var rawBytes=new TextEncoder().encode(jsonStr).length;
+  var plain=function(){var t=b64utf8(jsonStr);
+    return{text:t,rawBytes:rawBytes,sentChars:t.length,compressed:false};};
+  if(typeof CompressionStream==="undefined"||typeof Blob==="undefined"
+     ||!Blob.prototype.stream)return Promise.resolve(plain());
+  try{
+    var stream=new Blob([jsonStr]).stream()
+      .pipeThrough(new CompressionStream("gzip"));
+    return new Response(stream).arrayBuffer().then(function(buf){
+      var t="gz:"+bytesToB64(new Uint8Array(buf));
+      return{text:t,rawBytes:rawBytes,sentChars:t.length,compressed:true};
+    }).catch(function(){return plain();});
+  }catch(e){return Promise.resolve(plain());}
+}
+var PAYLOAD_FILE_PATH=".xwrt/payload.b64.txt";
+var PAYLOAD_INPUT_LIMIT=60000;
+/* 压缩后仍超 inputs 上限时，把 payload 全文写进仓库文件，触发参数只传
+   file:<path> 标记，workflow 从 checkout 出的文件读。文件可能含密码/
+   订阅（与「仅同步设置到仓库」同级），含敏感信息时仓库必须是
+   Private；startBuild 在上传前会查仓库可见性，公开仓直接拦截。 */
+function uploadPayloadFile(text,retried){
+  var branch=$("g_branch").value.trim()||"main";
+  return ghFetch(contentsUrl(PAYLOAD_FILE_PATH)+"?ref="+encodeURIComponent(branch))
+    .then(function(r){return r.data.sha;},
+      function(e){if(e.status===404)return null;throw e;})
+    .then(function(sha){
+      var body={message:"Update XWRT build payload ("+text.length+" chars)",
+        content:b64utf8(text),branch:branch};
+      if(sha)body.sha=sha;
+      return ghFetch(contentsUrl(PAYLOAD_FILE_PATH),{method:"PUT",
+        headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    })
+    .catch(function(e){
+      if(!retried&&isShaMismatch(e))return uploadPayloadFile(text,true);
+      throw e;
+    });
+}
 
 /* ---------- 读取设置 ---------- */
 var FIELDS=["mode","hostname","fwname","fwversion","timezone","lang","theme","ntp","lanip","netmask","gateway","dns",
  "dhcpstart","dhcplimit","dhcplease","wanproto","pppoeuser","pppoepass","wanip","wanmask","wangateway","wandns","ula","ipv6mode",
  "ssid24","ssid5","encryption","wifikey","country","channel24","channel5","htmode24","htmode5","txpower",
  "rootpass","sshport","sshroot","sshkey","luciport","source","rootfs","crontime",
- "static","exclude","custom","feedsadd","feedsremove","croncustom","portforward","fwcustom","embedname","embedscript","openclashyaml"];
+ "static","exclude","extrapkgs","sourcecommit","custom","feedsadd","feedsremove","croncustom","portforward","fwcustom","embedname","embedscript","openclashyaml"];
 var CHECKS=["xwrtmenu","dhcp","filteraaaa","wifienabled","sshpass","https","cronreboot"];
 function readSettings(){
   var s={};
@@ -805,7 +876,7 @@ function readSettings(){
 }
 function applySettings(s){
   if(s.ipv6mode==null&&s.ipv6!=null)s.ipv6mode=s.ipv6?"auto":"off";
-  FIELDS.forEach(function(f){if(s[f]!=null)$("f_"+f).value=s[f];});
+  FIELDS.forEach(function(f){if(s[f]!=null&&!(f==="sourcecommit"&&!String(s[f]).trim()))$("f_"+f).value=s[f];}); /* 旧方案 sourcecommit 为空时保留预填的已预检 commit */
   CHECKS.forEach(function(f){if(s[f]!=null)$("f_"+f).checked=!!s[f];});
 }
 
@@ -817,6 +888,76 @@ function embedName(s){
 }
 /* opt 可选: {device:指定设备, pluginIds:指定插件清单, seed:true 种子配置}
    仓库包 configs/ 里的种子配置用它生成，不受当前页面选择影响 */
+/* 23.05 无可用源的插件: 保留选项与预设 id, 但生成配置时跳过并留注释,
+   页面校验区同步警告, 不静默 (run14 存活校验拦下的就是这类) */
+var NOSOURCE_PLUGINS={"oui":1,"igmpproxy":1,"bandwidthd":1,"openlist":1,"wireguard-app":1}; /* 旧源码(ImmortalWrt 23.05)无源名单 */
+var NOSOURCE_LEAN={"igmpproxy":1,"diag-core":1,"wireguard-app":1}; /* Lean 下无源: igmpproxy 无界面源; diag-core/wireguard-app 上游已删除 (coolsnowwolf/luci master 与 openwrt-25.12 均无 applications/luci-app-wireguard 目录, 2026-12-26 实查; WireGuard 配置功能已并入 luci-proto-wireguard, 在 网络→接口 里建 WireGuard 接口即可) */
+function isLean(s){return /^coolsnowwolf\/lede/.test((s&&s.source)||"coolsnowwolf/lede|master");}
+function noSource(p,s){return isLean(s)?!!NOSOURCE_LEAN[p.id]:!!NOSOURCE_PLUGINS[p.id];}
+function pkgName(p,s){
+  if(isLean(s)){
+    if(p.id==="filetransfer")return "luci-app-filetransfer";
+    if(p.id==="aliyundrive-webdav")return "luci-app-go-aliyundrive-webdav";
+    return p.pkg; /* package-manager 在 25.12 是本名, 不再映射 opkg */
+  }
+  /* luci-app-package-manager 是 24.10+ 的新名, 23.05 里叫 luci-app-opkg */
+  if(p.id==="package-manager"&&/23\.05/.test((s&&s.source)||""))return "luci-app-opkg";
+  return p.pkg;
+}
+/* ipv6helper 一律排除 (run15 实测): 它依赖 odhcpd-ipv6only, 与必选
+   odhcpd 完整版冲突; IPv6 由我们自己的 ipv6-auto 检测脚本处理 */
+function workflowVariantExcludes(s){
+  return ["luci-ssl","px5g-mbedtls","ipv6helper"].concat(VARIANT_EXCLUDES);
+}
+/* BleachWrt 配方克隆仓表: [触发插件id列表, 仓库, 分支(空=默认), 克隆目录, sparse子目录(可选)]
+   只克隆勾选相关的; 其余插件走 Lean feeds 自带 (luci openwrt-25.12 +
+   packages + helloworld)。仓库均已逐个 ls-remote 核实存在 (2026-12-26)。 */
+var LEAN_CLONES=[
+ [["mosdns"],"https://github.com/sbwml/luci-app-mosdns.git","v5","package/mosdns"],
+ [["mosdns"],"https://github.com/sbwml/v2ray-geodata.git","","package/v2ray-geodata"],
+ [["alist"],"https://github.com/sbwml/luci-app-alist.git","","package/alist"],
+ [["oaf"],"https://github.com/destan19/OpenAppFilter.git","","package/OpenAppFilter"],
+ [["easytier"],"https://github.com/EasyTier/luci-app-easytier.git","","package/luci-app-easytier"],
+ [["poweroff"],"https://github.com/esirplayground/luci-app-poweroff.git","","package/luci-app-poweroff"],
+ [["iptvhelper"],"https://github.com/riverscn/openwrt-iptvhelper.git","","package/openwrt-iptvhelper"],
+ [["onliner"],"https://github.com/selfcan/luci-app-onliner.git","","package/luci-app-onliner"],
+ [["cups"],"https://github.com/sirpdboy/luci-app-cupsd.git","","package/luci-app-cupsd"],
+ [["netspeedtest"],"https://github.com/sirpdboy/netspeedtest.git","main","package/netspeedtest"],
+ [["advanced"],"https://github.com/sirpdboy/luci-app-advanced.git","","package/luci-app-advanced"],
+ [["partexp"],"https://github.com/sirpdboy/luci-app-partexp.git","","package/luci-app-partexp"],
+ [["bandwidthd"],"https://github.com/AlexZhuo/luci-app-bandwidthd.git","","package/luci-app-bandwidthd"],
+ [["gecoosac"],"https://github.com/laipeng668/luci-app-gecoosac.git","","package/luci-app-gecoosac"],
+ [["mentohust"],"https://github.com/BoringCat/luci-app-mentohust.git","","package/luci-app-mentohust"],
+ [["aliyundrive-webdav"],"https://github.com/jerrykuku/go-aliyundrive-webdav.git","","package/go-aliyundrive-webdav"],
+ [["aliyundrive-webdav"],"https://github.com/jerrykuku/luci-app-go-aliyundrive-webdav.git","","package/luci-app-go-aliyundrive-webdav"],
+ [["theme-kucat"],"https://github.com/sirpdboy/luci-theme-kucat.git","","package/luci-theme-kucat"],
+ [["kucat-config"],"https://github.com/sirpdboy/luci-app-kucat-config.git","","package/luci-app-kucat-config"],
+ [["tailscale"],"https://github.com/asvow/luci-app-tailscale.git","","package/luci-app-tailscale"],
+ [["theme-design"],"https://github.com/0x676e67/luci-app-design-config.git","","package/luci-app-design-config"],
+ [["aliyundrive-fuse"],"https://github.com/messense/aliyundrive-fuse.git","","package/.aliyundrive-fuse-tmp","openwrt/aliyundrive-fuse openwrt/luci-app-aliyundrive-fuse"]
+];
+/* 克隆仓与 feeds 同名包去重: feeds update 后、install 前删 feeds 里的
+   同名包, 只留 package/ 克隆的配对版 (sbwml mosdns/alist 等)。
+   cfg 为 config.fragment 路径 (workflow 与本地脚本位置不同)。 */
+function feedDedupLines(cfg){
+  return [
+   "# 克隆仓与 feeds 同名包去重 (只在选中对应插件时删 feeds 版, 留 package/ 配对版)",
+   "if grep -q '^CONFIG_PACKAGE_luci-app-mosdns=y' "+cfg+"; then rm -rf feeds/luci/applications/luci-app-mosdns feeds/packages/net/mosdns feeds/packages/net/v2ray-geodata; fi",
+   "if grep -q '^CONFIG_PACKAGE_luci-app-alist=y' "+cfg+"; then rm -rf feeds/luci/applications/luci-app-alist feeds/packages/net/alist; fi",
+   "if grep -q '^CONFIG_PACKAGE_luci-app-oaf=y' "+cfg+"; then rm -rf feeds/packages/net/open-app-filter; fi",
+   "if grep -q '^CONFIG_PACKAGE_luci-app-easytier=y' "+cfg+"; then rm -rf feeds/packages/net/easytier; fi",
+   "if grep -q '^CONFIG_PACKAGE_luci-app-cupsd=y' "+cfg+"; then rm -rf feeds/packages/net/cups feeds/packages/utils/cups feeds/packages/libs/libcups; fi",
+   "# netspeedtest 依赖 python3-pkg-resources 在 Lean packages feed 已改名 python3-setuptools (实查 coolsnowwolf/packages lang/python/python-setuptools/Makefile 的 Package 名), 克隆/feed 两处都替换",
+   "if grep -q '^CONFIG_PACKAGE_luci-app-netspeedtest=y' "+cfg+"; then for f in package/netspeedtest/luci-app-netspeedtest/Makefile feeds/netspeedtest/luci-app-netspeedtest/Makefile; do [ -f \"$f\" ] && sed -i 's/python3-pkg-resources/python3-setuptools/g' \"$f\"; done; fi",
+   "# eqos 在 coolsnowwolf/luci openwrt-25.12 的 LUCI_DEPENDS 含 +kmod-qca-nss-drv-qdisc +kmod-qca-nss-drv-igs (高通 NSS 专属, x86 无此 kmod, run16 defconfig 后 luci-app-eqos 被静默丢弃); 剥掉 NSS 依赖, tc+kmod-sched-core+kmod-ifb 在 x86 可用",
+   "if grep -q '^CONFIG_PACKAGE_luci-app-eqos=y' "+cfg+"; then for f in feeds/luci/applications/luci-app-eqos/Makefile package/feeds/luci/luci-app-eqos/Makefile; do [ -f \"$f\" ] && sed -i 's/ +kmod-qca-nss-drv-qdisc//g; s/ +kmod-qca-nss-drv-igs//g' \"$f\"; done; echo 'eqos: stripped qca-nss deps for x86'; fi",
+   "# MosDNS 配对守卫: sbwml 仓界面+本体都在 package/mosdns, 缺了提前停",
+   "if grep -q '^CONFIG_PACKAGE_luci-app-mosdns=y' "+cfg+"; then",
+   "  if [ ! -e package/mosdns/luci-app-mosdns/Makefile ] || [ ! -e package/mosdns/mosdns/Makefile ]; then echo '::error::sbwml mosdns clone missing (package/mosdns), stopping early.'; exit 1; fi",
+   "  echo 'mosdns paired clone OK: sbwml luci-app + binary, no init clash patch needed.'",
+   "fi"
+  ];
+}
 function genConfig(s,opt){
   opt=opt||{};
   var d=opt.device||device(),L=[];
@@ -831,18 +972,29 @@ function genConfig(s,opt){
   if(d.id==="x86_64"){L.push("CONFIG_GRUB_EFI_IMAGES=y");L.push("CONFIG_TARGET_IMAGES_GZIP=y");}
   if(d.extraConfig){L.push("");L.push("# ---- "+d.name+" 设备附加包 ----");
     d.extraConfig.forEach(function(line){L.push(line);});}
-  if(rootfsAdjustable(d))L.push("CONFIG_TARGET_ROOTFS_PARTSIZE="+rootfsSize(s)
-    +"   # rootfs/overlay 分区大小 MB；overlay 可用空间约等于此值减去固件本体，装 iStore/易有云等大插件建议 1024 以上");
+  if(rootfsAdjustable(d)){L.push("# rootfs/overlay 分区大小 MB (行尾不能带注释, Kconfig 会忽略整行回落默认 160)");
+    L.push("CONFIG_TARGET_ROOTFS_PARTSIZE="+rootfsSize(s));}
   else L.push("# "+d.name+" 闪存固定（"+d.flash+"MB），overlay 大小由固件体积决定，不设置 CONFIG_TARGET_ROOTFS_PARTSIZE");
   L.push("CONFIG_LUCI_LANG_"+s.lang.replace("-","_")+"=y");
+  L.push("# ccache 已禁用: libcryptopp configure 自定义检查不接受带空格的 ccache CXX (build #2 实测), 同类 autotools 包有同风险; 加速靠 toolchain 缓存");
+  L.push("CONFIG_DEVEL=y");
+  L.push("# CONFIG_CCACHE is not set");
+  L.push("# ImageBuilder: 同轮产出拼装器+全部插件包, 以后改插件组合几分钟拼装不用全量编译");
+  L.push("CONFIG_IB=y");
+  L.push("CONFIG_IB_STANDALONE=y");
   if(s.ipv6mode&&s.ipv6mode!=="off"){
     L.push("");
     L.push("# ---- IPv6（模式: "+s.ipv6mode+"，固件集成开启；odhcpd/odhcp6c 已在基础必选中） ----");
     L.push("CONFIG_IPV6=y");
-    L.push("CONFIG_PACKAGE_ipv6helper=y   # LEDE/ImmortalWrt 的 IPv6 助手包；官方源码无此包时 defconfig 会自动忽略");
+    L.push("# CONFIG_PACKAGE_ipv6helper is not set   # 它依赖 odhcpd-ipv6only 与必选 odhcpd 完整版冲突 (run15); IPv6 用自带 ipv6-auto 检测");
     L.push("CONFIG_PACKAGE_odhcpd=y");
     L.push("CONFIG_PACKAGE_odhcp6c=y");
     L.push("CONFIG_PACKAGE_luci-proto-ipv6=y");
+  }
+  if(d.id==="x86_64"){
+    L.push("");
+    L.push("# ---- x86 常用无界面工具包 (BleachWrt 预置同款, 无 LuCI 选项) ----");
+    ["bash","tcpdump","iperf3","ethtool","pciutils","usbutils","lsblk","parted","e2fsprogs","dosfstools","exfat-mkfs","automount","unzip","tar","xz","wget-ssl","jq","bind-client","coremark","smartmontools","lm-sensors","open-vm-tools"].forEach(function(pkg){L.push("CONFIG_PACKAGE_"+pkg+"=y");});
   }
   var sel=opt.pluginIds?PLUGINS.filter(function(p){return p.required||opt.pluginIds.indexOf(p.id)>=0;})
     :selectedPlugins();
@@ -871,9 +1023,36 @@ function genConfig(s,opt){
   droppedConflicts.forEach(function(g){
     var loser=PLUGINS.filter(function(p){return p.id===g[1];})[0];
     L.push("# CONFIG_PACKAGE_"+loser.pkg+" is not set   # 互斥排雷自动排除："+g[2]);});
-  optPlugins.forEach(function(p){L.push("CONFIG_PACKAGE_"+p.pkg+"=y"
+  optPlugins.forEach(function(p){
+    if(noSource(p,s)){L.push("# 已跳过 "+p.pkg+" ("+p.name+"): 当前源码无可用源, 勾选也不会编入; 取消勾选或换源码");return;}
+    L.push("CONFIG_PACKAGE_"+pkgName(p,s)+"=y"
     +(p.cat==="istore"?"   # iStore，diy-part1.sh 已自动添加 iStore 软件源"
-      :p.third?"   # 第三方源，需源码自带或 diy.sh 加源":""));});
+      :isLean(s)?"   # Lean feeds 自带或 diy-part1 按 BleachWrt 配方克隆"
+      :p.third?"   # 第三方源，diy-part1.sh 已自动添加对应 feeds 源":""));});
+  if(sel.some(function(pp){return pp.id==="alist";})){
+    /* alist 双保险: 编译机已装 libfuse-dev (BUILD_DEPS), 固件里再显式
+       选 libfuse, 不只依赖 sbwml 包的 DEPENDS +libfuse (run17 死因) */
+    L.push("CONFIG_PACKAGE_libfuse=y   # alist 依赖双保险 (编译机 libfuse-dev + 固件 libfuse)");
+  }
+  if(isLean(s)){
+    /* Lean 默认包里带 turboacc/ssr-plus/accesscontrol/vsftpd 等, 没勾选
+       就明确关掉, 免得 defconfig 按 DEFAULT_PACKAGES 塞进固件与
+       SQM/OpenClash 冲突或白占体积 (勾了的保留) */
+    var leanDefaults=[["turboacc","luci-app-turboacc"],["ssrplus","luci-app-ssr-plus"],
+      ["accesscontrol","luci-app-accesscontrol"],["vsftpd","luci-app-vsftpd"]];
+    var selIdSet={};sel.forEach(function(pp){selIdSet[pp.id]=1;});
+    leanDefaults.forEach(function(dd){
+      if(!selIdSet[dd[0]])L.push("# CONFIG_PACKAGE_"+dd[1]+" is not set   # Lean 默认包, 未勾选自动排除");});
+  }
+  if(!opt.seed&&s.extrapkgs){
+    var seenPkgs={};
+    sel.forEach(function(pp){seenPkgs[pkgName(pp,s)]=1;});
+    var extra=s.extrapkgs.split(/\n/).map(function(x){return x.trim();})
+      .filter(function(x){return x&&/^[A-Za-z0-9][A-Za-z0-9_+.-]*$/.test(x)&&!seenPkgs[x]
+        &&VARIANT_EXCLUDES.indexOf(x)<0;});
+    if(extra.length){L.push("");L.push("# ---- 额外包名 (自由输入, 存活校验兜底) ----");
+      extra.forEach(function(x){L.push("CONFIG_PACKAGE_"+x+"=y   # 自由输入");});}
+  }
   /* 必选包与 libustream-openssl 不允许被「排除的默认包」关掉；
      已在变体冲突处理里排除过的也不再重复写一行 */
   var reqPkgs=REQUIRED_PLUGINS.map(function(p){return p.pkg;}).concat(["libustream-openssl"]);
@@ -895,10 +1074,67 @@ function genDiyPart1(s){
     L.push("# 删除不需要的 feeds");
     remove.forEach(function(name){
       if(/^[A-Za-z0-9_-]+$/.test(name))
-        L.push("sed -i '/^src-git(-full)? "+name+" /d' feeds.conf.default");
+        L.push("sed -i -E '/^src-git(-full)? "+name+" /d' feeds.conf.default");
     });
   }
-  var sel=selectedPlugins(),third=sel.filter(function(p){return p.third;});
+  var sel=selectedPlugins();
+  if(isLean(s)){
+    /* Lean 配方: feeds 用源码自带 (packages/luci-25.12/routing/
+       telephony/helloworld/video), 不再加 kenzo/small/smallpkg;
+       缺的插件按 BleachWrt 名单克隆到 package/, 只克隆勾选相关 */
+    var selIdsL={};sel.forEach(function(pp){selIdsL[pp.id]=1;});
+    var needIstore=sel.some(function(pp){return pp.cat==="istore"||pp.id==="linkease"||pp.id==="ddnsto";});
+    var addL=s.feedsadd.split(/\n/).map(function(x){return x.trim();}).filter(Boolean);
+    if(needIstore){
+      L.push("");L.push("# iStore/易有云/DDNSTO 软件源 (linkease 官方双仓)");
+      ISTORE_FEEDS.forEach(function(full){
+        var nm=full.split(/\s+/)[1];
+        L.push("grep -qE '^src-git(-full)? "+nm+" ' feeds.conf.default || echo "+q(full)+" >> feeds.conf.default");});
+    }
+    var cloned=[];
+    LEAN_CLONES.forEach(function(c){
+      if(!c[0].some(function(id){return selIdsL[id];}))return;
+      cloned.push(c[3].replace("package/",""));
+      L.push("");L.push("# 克隆 "+c[3]+" (BleachWrt 配方, 勾选了 "+c[0].join("/")+")");
+      var br=c[2]?" -b "+c[2]:"";
+      if(c[4]){
+        if(c[3].indexOf(".aliyundrive-fuse-tmp")>=0){
+          L.push("[ -d package/luci-app-aliyundrive-fuse ] || { git clone --depth 1 --filter=blob:none --sparse "+c[1]+" "+c[3]
+            +" && git -C "+c[3]+" sparse-checkout set "+c[4]
+            +" && mv "+c[3]+"/openwrt/aliyundrive-fuse package/aliyundrive-fuse"
+            +" && mv "+c[3]+"/openwrt/luci-app-aliyundrive-fuse package/luci-app-aliyundrive-fuse"
+            +" && rm -rf "+c[3]+"; }");
+        }else{
+          L.push("[ -d "+c[3]+" ] || { git clone --depth 1"+br+" --filter=blob:none --sparse "+c[1]+" "+c[3]+".tmp"
+            +" && git -C "+c[3]+".tmp sparse-checkout set "+c[4]
+            +" && mv "+c[3]+".tmp/"+c[4]+" "+c[3]+" && rm -rf "+c[3]+".tmp; }");
+        }
+      }else{
+        L.push("[ -d "+c[3]+" ] || git clone --depth 1"+br+" "+c[1]+" "+c[3]);
+      }
+    });
+    /* 用户手动 feedsadd 最后追加 (同旧逻辑白名单校验) */
+    addL.forEach(function(line){
+      var full=null,nm="",url="",branch="";
+      var m=line.match(/^src-git(-full)?\s+(\S+)\s+(\S+)$/);
+      if(m){nm=m[2];url=m[3];full=line;}
+      else{var pp2=line.split(/\s+/);
+        if(pp2.length>=2){nm=pp2[0];url=pp2[1];branch=pp2[2]||"";
+          full="src-git "+nm+" "+url+(branch?";"+branch:"");}}
+      var urlParts=url.split(";");
+      if(!full||!/^[A-Za-z0-9_-]+$/.test(nm)
+        ||!/^(https?:\/\/|git@)[^\s'";]+$/.test(urlParts[0])
+        ||(urlParts[1]&&!/^[A-Za-z0-9._\/-]+$/.test(urlParts[1]))
+        ||(branch&&!/^[A-Za-z0-9._\/-]+$/.test(branch))){
+        L.push("# 跳过格式不合法的新增 feeds 行: "+line.replace(/[^\x20-\x7e]/g,"?"));return;}
+      L.push("grep -qE '^src-git(-full)? "+nm+" ' feeds.conf.default || echo "+q(full)+" >> feeds.conf.default");
+    });
+    L.push("");
+    L.push("# Lean 配方: feeds 自带 + 克隆仓 "+(cloned.length?cloned.join(", "):"(无)")+(needIstore?" + iStore 源":""));
+    L.push("");L.push('echo "diy-part1.sh done"');
+    return L.join("\n")+"\n";
+  }
+  var third=sel.filter(function(p){return p.third;});
   var thirdOther=third.filter(function(p){return p.cat!=="istore";});
   var istoreSel=sel.filter(function(p){return p.cat==="istore";});
   var add=s.feedsadd.split(/\n/).map(function(x){return x.trim();}).filter(Boolean);
@@ -911,7 +1147,7 @@ function genDiyPart1(s){
     L.push("# iStore 软件源（勾选了 "+istoreSel.map(function(p){return p.name;}).join("、")+"，自动添加）");
     ISTORE_FEEDS.forEach(function(full){
       var nm=full.split(/\s+/)[1];
-      L.push("grep -q '^src-git "+nm+" ' feeds.conf.default || echo "+q(full)+" >> feeds.conf.default");
+      L.push("grep -qE '^src-git(-full)? "+nm+" ' feeds.conf.default || echo "+q(full)+" >> feeds.conf.default");
     });
   }
   /* 勾了第三方插件时自动加 kenzo + small 源（LEDE 系插件最全的两个源）；
@@ -925,22 +1161,57 @@ function genDiyPart1(s){
     [["kenzo","https://github.com/kenzok8/openwrt-packages"],
      ["small","https://github.com/kenzok8/small"]].forEach(function(f){
       if(manualNames.indexOf(f[0])<0)
-        L.push("grep -q '^src-git "+f[0]+" ' feeds.conf.default || echo "+q("src-git "+f[0]+" "+f[1])+" >> feeds.conf.default");
+        L.push("grep -qE '^src-git(-full)? "+f[0]+" ' feeds.conf.default || echo "+q("src-git "+f[0]+" "+f[1])+" >> feeds.conf.default");
     });
+  }
+  /* run14 缺失包补源 (2026-12-26 逐个核实仓库存在):
+     small-package 是 kenzok8 的大包合集 (与代理小仓 small 是两个仓库),
+     含 aliyundrive/bandwidthd/easytier/iptvhelper/oaf/onliner/openlist/
+     poweroff/tailscale/timecontrol/cupsd/fileassistant 等; 排在 kenzo/small
+     之后追加, 同名包仍用先装的源, 只补缺失的。netspeedtest/gecoosac/
+     ledeluci(wireguard 界面) 同理按需加; kucat 主题+配置是单包仓库,
+     直接 clone 到 package/ (主题锁 v2.5.9 JS 版适配 23.05, master 是 ucode 版) */
+  var selIds={};sel.forEach(function(p){selIds[p.id]=1;});
+  var extraFeeds=[];
+  if(["aliyundrive-fuse","aliyundrive-webdav","easytier","iptvhelper","oaf","onliner","poweroff","tailscale","timecontrol","cups","filetransfer"].some(function(id){return selIds[id];}))
+    extraFeeds.push(["smallpkg","https://github.com/kenzok8/small-package"]);
+  if(selIds["netspeedtest"])extraFeeds.push(["netspeedtest","https://github.com/sirpdboy/netspeedtest;main"]);
+  if(selIds["gecoosac"])extraFeeds.push(["gecoosac","https://github.com/openwrt-fork/openwrt-gecoosac"]);
+  /* wireguard 界面只摘 coolsnowwolf/luci 的单个目录, 整仓作 feed 会与官方 luci 大量重名 */
+  extraFeeds.forEach(function(f){
+    L.push("");
+    L.push("# 补源 "+f[0]+"（所选插件在官方/kenzo/small 源里没有，run14 存活校验实测）");
+    L.push("grep -qE '^src-git(-full)? "+f[0]+" ' feeds.conf.default || echo "+q("src-git "+f[0]+" "+f[1])+" >> feeds.conf.default");
+  });
+  if(selIds["theme-kucat"]||selIds["kucat-config"]){
+    L.push("");
+    L.push("# KuCat 主题+配置是 sirpdboy 单包仓库，直接 clone 到 package/（主题 v2.5.9 JS 版适配 23.05）");
+    if(selIds["theme-kucat"])L.push("[ -d package/luci-theme-kucat ] || git clone --depth 1 -b v2.5.9 https://github.com/sirpdboy/luci-theme-kucat.git package/luci-theme-kucat");
+    if(selIds["kucat-config"])L.push("[ -d package/luci-app-kucat-config ] || git clone --depth 1 https://github.com/sirpdboy/luci-app-kucat-config.git package/luci-app-kucat-config");
   }
   if(add.length){
     L.push("");
     L.push("# 新增 feeds 软件源");
     add.forEach(function(line){
-      var full;
-      if(/^src-git/.test(line))full=line;
+      /* 源名/地址/分支白名单校验：源名会拼进 grep 模式，含引号或正则
+         字符会让脚本语法错误甚至注入命令，非法行直接跳过并留注释 */
+      var full=null,nm="",url="",branch="";
+      var m=line.match(/^src-git(-full)?\s+(\S+)\s+(\S+)$/);
+      if(m){nm=m[2];url=m[3];full=line;}
       else{
         var p=line.split(/\s+/);
-        if(p.length<2)return;
-        full="src-git "+p[0]+" "+p[1]+(p[2]?";"+p[2]:"");
+        if(p.length>=2){nm=p[0];url=p[1];branch=p[2]||"";
+          full="src-git "+nm+" "+url+(branch?";"+branch:"");}
       }
-      var nm=full.split(/\s+/)[1]||"";
-      L.push("grep -q '^src-git "+nm+" ' feeds.conf.default || echo "+q(full)+" >> feeds.conf.default");
+      var urlParts=url.split(";");
+      if(!full||!/^[A-Za-z0-9_-]+$/.test(nm)
+        ||!/^(https?:\/\/|git@)[^\s'";]+$/.test(urlParts[0])
+        ||(urlParts[1]&&!/^[A-Za-z0-9._\/-]+$/.test(urlParts[1]))
+        ||(branch&&!/^[A-Za-z0-9._\/-]+$/.test(branch))){
+        L.push("# 跳过格式不合法的新增 feeds 行（源名只允许字母数字_-，地址需 http(s):// 或 git@ 开头）: "+line.replace(/[^\x20-\x7e]/g,"?"));
+        return;
+      }
+      L.push("grep -qE '^src-git(-full)? "+nm+" ' feeds.conf.default || echo "+q(full)+" >> feeds.conf.default");
     });
   }
   L.push("");
@@ -983,6 +1254,465 @@ function genDiyPart2(s){
   L.push("");
   L.push("# 5) XWRT Logo 已随仓库包预埋到 files/www/luci-static/brand/logo.svg 与 files/www/favicon.svg");
   L.push("");
+  /* amule 2.3.3 autogen.sh assumes autopoint creates intl/, but modern
+     gettext autopoint (external libintl) no longer does, so automake dies
+     with "required file intl/Makefile.in not found" (build #3). Patch its
+     Build/Configure to tolerate autogen failure, create intl/Makefile.am
+     and rerun automake. Idempotent via marker; missing file is fatal. */
+  if(selectedPlugins().some(function(p){return p.id==="amule";})){
+    L.push("");
+    L.push("# 6) amule intl fix (modern gettext autopoint creates no intl/ dir)");
+    L.push("AMULE_MK=feeds/packages/net/amule/Makefile");
+    L.push("if [ ! -f \"$AMULE_MK\" ]; then echo \"ERROR: amule selected but $AMULE_MK missing\" >&2; exit 1; fi");
+    L.push("if grep -q XWRT_AMULE_FIX \"$AMULE_MK\"; then echo \"amule intl fix already applied\"; else");
+    L.push("python3 - <<'XWRT_PY'");
+    L.push("import sys");
+    L.push("p='feeds/packages/net/amule/Makefile'");
+    L.push("t=open(p).read()");
+    L.push("old='\\tcd $(PKG_BUILD_DIR) && sh ./autogen.sh\\n'");
+    L.push("new='\\tcd $(PKG_BUILD_DIR) && (sh ./autogen.sh || true) && mkdir -p intl && touch intl/Makefile.am && automake --foreign -a -c -f # XWRT_AMULE_FIX\\n'");
+    L.push("if t.count(old)!=1: sys.exit('ERROR: amule autogen line not found exactly once, refusing to guess')");
+    L.push("open(p,'w').write(t.replace(old,new))");
+    L.push("print('amule intl fix applied')");
+    L.push("XWRT_PY");
+    L.push("fi");
+  }
+  /* Full apk-version audit (v55; v56 build-dir pin after build #5, see
+     pin_lines below. Build #4 cups 2.3.3op2 died at
+     mkpkg): scan EVERY Makefile under package/ + feeds/ in diy-part2,
+     not just cloned pkgs. Legality is judged AFTER the buildroot's own
+     scripts/apk-version.sh transform (alpha/beta/rc suffixes, hyphen
+     dates, +hash etc. are already converted there, e.g. libmspack
+     0.10.1alpha -> 0.10.1_alpha, udpxy 1.0-25.1 -> 1.0.25.1, vlmcsd
+     has PKG_APK_VERSION) so those are NOT touched. Only versions still
+     invalid after the transform get fixed, and only for known shapes:
+     letter suffix (2.3.3op2, 16n, 0.15.1b, v1.22c), git-YYYYMMDD,
+     and PKG_VERSION already carrying -rN while PKG_RELEASE is also set.
+     Source name/url are pinned to the upstream version so tarball +
+     hash do not change, and implicit default PKG_BUILD_DIR /
+     HOST_BUILD_DIR (and git PKG_SOURCE_SUBDIR) are pinned to the
+     upstream version too: unpack does not rename the tarball top dir
+     (cups-2.3.3op2), so a version-only change leaves an empty
+     cups-2.3.3 build dir (build #5 'No rule to make target all').
+     PKG_RELEASE is kept. PKG_APK_VERSION
+     overrides are respected. Anything else invalid is a loud WARNING
+     in diy-part2.log, never silent. Idempotent via markers; cups
+     selected but Makefile missing / unexpected version is fatal. */
+  var selIds2={};selectedPlugins().forEach(function(pp){selIds2[pp.id]=1;});
+  var cloneRoots=[];
+  LEAN_CLONES.forEach(function(c){
+    if(!c[0].some(function(id){return selIds2[id];}))return;
+    if(c[3].indexOf(".aliyundrive-fuse-tmp")>=0)
+      cloneRoots.push("package/aliyundrive-fuse","package/luci-app-aliyundrive-fuse");
+    else cloneRoots.push(c[3]);
+  });
+  L.push("");
+  L.push("# 7) apk version audit: scan all package/ + feeds/ Makefiles (cups 2.3.3op2 -> 2.3.3, letter-suffix fixes, source + default build dir pinned to upstream version)");
+  L.push("python3 - <<'XWRT_PY'");
+  L.push("import glob,os,re,sys");
+  L.push("CUPS="+(selIds2["cups"]?"1":"0"));
+  L.push("CLONES="+JSON.stringify(cloneRoots).replace(/"/g,"'"));
+  L.push("LEGAL=re.compile(r'^[0-9]+(\\.[0-9]+)*(_(alpha|beta|pre|rc|cvs|svn|git|hg|p)[0-9]*)?(~[0-9A-Za-z]+)?(-r[0-9]+)?$')");
+  L.push("VER=re.compile(r'(?m)^PKG_VERSION[ \\t]*[:?+]?=[ \\t]*([^\\s#]+)')");
+  L.push("REL=re.compile(r'(?m)^PKG_RELEASE[ \\t]*[:?+]?=[ \\t]*([^\\s#]+)')");
+  L.push("def transform(v):  # scripts/apk-version.sh in the buildroot, same rules/order");
+  L.push("    v=re.sub(r'^v([0-9])',r'\\1',v)");
+  L.push("    v=re.sub(r'([0-9]{4})-([0-9]{2})-([0-9]{2})',r'\\1.\\2.\\3',v)");
+  L.push("    v=re.sub(r'-([0-9]+)$',r'-r\\1',v)");
+  L.push("    v=re.sub(r'([0-9])[._+-]?(alpha|beta|pre|rc|git|svn|cvs|hg|p)\\.?([0-9]*)([^a-zA-Z0-9]|$)',r'\\1_\\2\\3\\4',v)");
+  L.push("    v=re.sub(r'[+-]([0-9a-f]{7,})(-r[0-9]+)?$',r'~\\1\\2',v)");
+  L.push("    v=re.sub(r'([0-9])[+-]([0-9])',r'\\1.\\2',v)");
+  L.push("    return v");
+  L.push("def assign(lines,var):");
+  L.push("    return [l for l in lines if re.match(r'[ \\t]*'+var+r'[ \\t]*[:?+]?=',l)]");
+  L.push("def pkg_name(p,lines):");
+  L.push("    ms=[m.group(1) for m in (re.match(r'PKG_NAME[ \\t]*[:?+]?=[ \\t]*([^\\s#]+)',l) for l in lines) if m]");
+  L.push("    if len(ms)==1 and re.match(r'^[A-Za-z0-9][A-Za-z0-9._+-]*$',ms[0]): return ms[0]");
+  L.push("    if not ms: return os.path.basename(os.path.dirname(p))");
+  L.push("    return None");
+  L.push("REFS=re.compile(r'^[ \\t]*(PKG_SOURCE|PKG_SOURCE_URL|PKG_SOURCE_VERSION|PKG_SOURCE_SUBDIR|PKG_BUILD_DIR|HOST_BUILD_DIR|PKG_UNPACK|UNPACK_CMD|TAR_OPTIONS)[ \\t]*[:?+]?=')");
+  L.push("def pin_refs(lines,old):");
+  L.push("    out=[]; n=0");
+  L.push("    for l in lines:");
+  L.push("        if REFS.match(l) and ('$(PKG_VERSION)' in l or '${PKG_VERSION}' in l):");
+  L.push("            l=l.replace('$(PKG_VERSION)',old).replace('${PKG_VERSION}',old); n+=1");
+  L.push("        out.append(l)");
+  L.push("    return out,n");
+  L.push("def pin_lines(p,lines,old):");
+  L.push("    # Default PKG_BUILD_DIR=$(BUILD_DIR)/[name-variant/]name-$(PKG_VERSION)");
+  L.push("    # (package.mk), HOST_BUILD_DIR=$(BUILD_DIR_HOST)/name-$(PKG_VERSION)");
+  L.push("    # (host-build.mk); unpack extracts into PKG_BUILD_DIR/.. with NO rename");
+  L.push("    # (unpack.mk), so the tarball top dir must equal the build-dir basename.");
+  L.push("    # Changing PKG_VERSION alone (cups 2.3.3op2->2.3.3, build #5) leaves an");
+  L.push("    # empty cups-2.3.3 while sources land in cups-2.3.3op2: 'No rule to");
+  L.push("    # make target all'. Pin every implicit default back to the upstream");
+  L.push("    # version; explicit dirs get $(PKG_VERSION) pinned in place (pin_refs).");
+  L.push("    # git/svn/hg/bzr tarballs are generated with top dir PKG_SOURCE_SUBDIR");
+  L.push("    # (default name-version), so pin that too, else the generated top dir");
+  L.push("    # moves away from the pinned build dir (and breaks PKG_MIRROR_HASH).");
+  L.push("    name=pkg_name(p,lines); pins=[]");
+  L.push("    proto=any(re.match(r'PKG_SOURCE_PROTO[ \\t]*[:?+]?=[ \\t]*(git|svn|hg|bzr)\\b',l) for l in lines)");
+  L.push("    if name:");
+  L.push("        bd='PKG_BUILD_DIR:=$(BUILD_DIR)/$(if $(BUILD_VARIANT),'+name+'-$(BUILD_VARIANT)/)'+name+'-'+old");
+  L.push("        hd='HOST_BUILD_DIR:=$(BUILD_DIR_HOST)/'+name+'-'+old");
+  L.push("        sd='PKG_SOURCE_SUBDIR:='+name+'-'+old");
+  L.push("    else:");
+  L.push("        print('WARNING apk-version fix: PKG_NAME is not a plain literal in '+p+', pinning build dirs with recursive $(PKG_NAME) expansion')");
+  L.push("        bd='PKG_BUILD_DIR=$(BUILD_DIR)/$(if $(BUILD_VARIANT),$(PKG_NAME)-$(BUILD_VARIANT)/)$(PKG_NAME)-'+old");
+  L.push("        hd='HOST_BUILD_DIR=$(BUILD_DIR_HOST)/$(PKG_NAME)-'+old");
+  L.push("        sd='PKG_SOURCE_SUBDIR=$(PKG_NAME)-'+old");
+  L.push("    for var,line in (('PKG_BUILD_DIR',bd),('HOST_BUILD_DIR',hd)):");
+  L.push("        ex=assign(lines,var)");
+  L.push("        if not ex:");
+  L.push("            pins.append(line); print('apk-version build-dir pin: '+p+' '+line)");
+  L.push("        elif all(l[:1] in ' \\t' for l in ex):");
+  L.push("            print('WARNING apk-version fix: '+var+' only assigned indented/conditionally in '+p+', no default pinned; verify every branch sets it: '+ex[0].strip())");
+  L.push("        elif any('$(PKG_VERSION)' in l or '${PKG_VERSION}' in l for l in ex):");
+  L.push("            print('apk-version build-dir explicit, $(PKG_VERSION) refs pinned to '+old+': '+p)");
+  L.push("        elif any(old in l for l in ex):");
+  L.push("            print('apk-version build-dir explicit, already at upstream '+old+': '+p)");
+  L.push("        else:");
+  L.push("            print('apk-version build-dir explicit (not statically version-derived, left as-is): '+p+' '+ex[0].strip())");
+  L.push("    if proto:");
+  L.push("        if not assign(lines,'PKG_SOURCE_SUBDIR'):");
+  L.push("            pins.append(sd); print('apk-version source-subdir pin: '+p+' '+sd)");
+  L.push("        else:");
+  L.push("            print('apk-version source-subdir explicit, $(PKG_VERSION) refs pinned to '+old+' if present: '+p)");
+  L.push("    return pins");
+  L.push("PATCHED=set()");
+  L.push("def patch(p,old,new,marker):");
+  L.push("    rp=os.path.realpath(p)");
+  L.push("    if rp in PATCHED: return  # cups block + full scan can reach the same file; first call already logged");
+  L.push("    PATCHED.add(rp)");
+  L.push("    t=open(p).read()");
+  L.push("    if marker in t:");
+  L.push("        m=VER.search(t)");
+  L.push("        if not m or m.group(1)!=new: sys.exit('ERROR: '+p+' has '+marker+' but PKG_VERSION is '+(m.group(1) if m else 'missing')+', expected '+new)");
+  L.push("        lines=t.split('\\n'); changed=False");
+  L.push("        lines,n=pin_refs(lines,old)");
+  L.push("        if n: changed=True; print('apk-version fix upgrade: pinned '+str(n)+' explicit source/build-dir $(PKG_VERSION) ref(s) to '+old+' in '+p)");
+  L.push("        name=pkg_name(p,lines); base=os.path.basename(os.path.dirname(p))");
+  L.push("        if name and name!=base:");
+  L.push("            bad='PKG_SOURCE:='+base+'-'+old+'.tar.gz'");
+  L.push("            if bad in lines:");
+  L.push("                lines=[('PKG_SOURCE:='+name+'-'+old+'.tar.gz' if l==bad else l) for l in lines]; changed=True");
+  L.push("                print('apk-version fix upgrade: PKG_SOURCE default is $(PKG_NAME)-version, corrected '+bad+' in '+p)");
+  L.push("        pins=pin_lines(p,lines,old)");
+  L.push("        if pins:");
+  L.push("            at=[i for i,l in enumerate(lines) if marker in l]");
+  L.push("            at=at[0]+1 if at else [i for i,l in enumerate(lines) if VER.match(l)][0]+1");
+  L.push("            lines[at:at]=pins; changed=True");
+  L.push("        if changed:");
+  L.push("            open(p,'w').write('\\n'.join(lines))");
+  L.push("            print('apk-version fix upgraded (build-dir pin added): '+p+' '+old+' -> '+new)");
+  L.push("        else:");
+  L.push("            print('apk-version fix already applied: '+p+' '+new)");
+  L.push("        return");
+  L.push("    ms=list(VER.finditer(t))");
+  L.push("    if len(ms)!=1: sys.exit('ERROR: '+p+' PKG_VERSION assignments='+str(len(ms))+', refusing to guess')");
+  L.push("    if ms[0].group(1)!=old: sys.exit('ERROR: '+p+' PKG_VERSION='+ms[0].group(1)+', expected '+old+', refusing to guess')");
+  L.push("    lines=t.split('\\n'); out=[]");
+  L.push("    has_source=bool(assign(lines,'PKG_SOURCE'))");
+  L.push("    has_url=bool(assign(lines,'PKG_SOURCE_URL'))");
+  L.push("    proto=any(re.match(r'PKG_SOURCE_PROTO[ \\t]*[:?+]?=[ \\t]*(git|svn|hg|bzr)\\b',l) for l in lines)");
+  L.push("    name=pkg_name(p,lines)");
+  L.push("    pins=pin_lines(p,lines,old)");
+  L.push("    inc=[i for i,l in enumerate(lines) if 'include $(INCLUDE_DIR)/package.mk' in l or 'include $(INCLUDE_DIR)/host-build.mk' in l]");
+  L.push("    ver=[i for i,l in enumerate(lines) if VER.match(l)]");
+  L.push("    if inc and ver and inc[0]<ver[0]: print('WARNING apk-version fix: '+p+' includes package.mk/host-build.mk before PKG_VERSION, build-dir defaults may already be frozen; verify manually')");
+  L.push("    lines,n=pin_refs(lines,old)");
+  L.push("    for l in lines:");
+  L.push("        if VER.match(l):");
+  L.push("            l=re.sub(r'(^PKG_VERSION[ \\t]*[:?+]?=[ \\t]*)[^\\s#]+',r'\\g<1>'+new,l)");
+  L.push("            out.append(l)");
+  L.push("            out.append('# '+marker+': upstream '+old+' is not a valid apk version; PKG_RELEASE kept, source name/url and default build dir pinned to '+old)");
+  L.push("            out.extend(pins)");
+  L.push("            if has_url and not has_source and not proto:");
+  L.push("                out.append('PKG_SOURCE:='+(name or '$(PKG_NAME)')+'-'+old+'.tar.gz')");
+  L.push("                print('apk-version source pin: '+p+' '+out[-1])");
+  L.push("            continue");
+  L.push("        out.append(l)");
+  L.push("    open(p,'w').write('\\n'.join(out))");
+  L.push("    print('apk-version fix: '+p+' '+old+' -> '+new+' (PKG_RELEASE unchanged, source + build dir pinned)')");
+  L.push("if CUPS:");
+  L.push("    cands=[]; seen=set()");
+  L.push("    for pat in ('package/luci-app-cupsd/cups/Makefile','feeds/*/cups/Makefile','package/feeds/*/cups/Makefile'):");
+  L.push("        for q in sorted(glob.glob(pat)):");
+  L.push("            rp=os.path.realpath(q)");
+  L.push("            if rp not in seen: seen.add(rp); cands.append(q)");
+  L.push("    if not cands: sys.exit('ERROR: cups selected but cups Makefile not found (package/luci-app-cupsd/cups/Makefile or feeds/*/cups/Makefile)')");
+  L.push("    for q in cands:");
+  L.push("        t=open(q).read()");
+  L.push("        if 'XWRT_CUPS_APK_VERSION' in t: patch(q,'2.3.3op2','2.3.3','XWRT_CUPS_APK_VERSION'); continue");
+  L.push("        m=VER.search(t)");
+  L.push("        if not m: sys.exit('ERROR: '+q+' has no PKG_VERSION line')");
+  L.push("        v=m.group(1)");
+  L.push("        if LEGAL.match(transform(v)): print('cups PKG_VERSION already apk-legal: '+q+' '+v); continue");
+  L.push("        if v!='2.3.3op2': sys.exit('ERROR: '+q+' PKG_VERSION='+v+' is apk-invalid and not the known 2.3.3op2, refusing to guess')");
+  L.push("        patch(q,v,'2.3.3','XWRT_CUPS_APK_VERSION')");
+  L.push("scanned=fixed=warned=varver=multi=0; seen=set()");
+  L.push("for root in ('package','feeds'):");
+  L.push("    if not os.path.isdir(root): print('WARNING apk-version scan: '+root+'/ missing, skipped'); continue");
+  L.push("    for dp,dn,fn in os.walk(root):");
+  L.push("        dn[:]=[d for d in dn if d!='.git']");
+  L.push("        if 'Makefile' not in fn: continue");
+  L.push("        q=os.path.join(dp,'Makefile'); rp=os.path.realpath(q)");
+  L.push("        if rp in seen: continue");
+  L.push("        seen.add(rp); scanned+=1");
+  L.push("        t=open(q,errors='ignore').read()");
+  L.push("        if re.search(r'(?m)^PKG_APK_VERSION[ \\t]*[:?+]?=',t): continue  # upstream already overrides apk version");
+  L.push("        ms=list(VER.finditer(t))");
+  L.push("        if not ms:");
+  L.push("            rm=REL.search(t)");
+  L.push("            if rm and '$' not in rm.group(1) and not LEGAL.match(transform(rm.group(1))):");
+  L.push("                print('WARNING apk-version scan: no PKG_VERSION and PKG_RELEASE apk-invalid, not auto-fixed: '+q+' '+rm.group(1)); warned+=1");
+  L.push("            continue");
+  L.push("        if len(ms)!=1: multi+=1; continue");
+  L.push("        v=ms[0].group(1)");
+  L.push("        if '$' in v:");
+  L.push("            varver+=1");
+  L.push("            if any(q.startswith(c+'/') or q==c+'/Makefile' for c in CLONES): print('apk-version scan: cloned pkg variable PKG_VERSION, cannot verify statically: '+q+' '+v)");
+  L.push("            continue");
+  L.push("        mk=re.search(r'# (XWRT_APK_VERSION_FIX|XWRT_CUPS_APK_VERSION): upstream ([^\\s]+) is not',t)");
+  L.push("        if mk: patch(q,mk.group(2),v,mk.group(1)); continue  # already patched (v55): version is legal now, still verify/upgrade build-dir pin");
+  L.push("        if 'XWRT_APK_VERSION_FIX' in t or 'XWRT_CUPS_APK_VERSION' in t: print('WARNING apk-version scan: fix marker present but upstream version unparsable, build-dir pin not verified: '+q); warned+=1; continue");
+  L.push("        rm=REL.search(t); rel=rm.group(1) if rm else ''");
+  L.push("        full=v+(('-r'+rel) if re.match(r'^[0-9]+$',rel) else '')");
+  L.push("        if LEGAL.match(transform(full)): continue");
+  L.push("        nv=None");
+  L.push("        mm=re.match(r'^v?([0-9]+(?:\\.[0-9]+)*)([A-Za-z]+)([0-9]*)$',v)");
+  L.push("        if mm:");
+  L.push("            suf=mm.group(2).lower()");
+  L.push("            nv=mm.group(1)+(('_'+suf+mm.group(3)) if suf in ('alpha','beta','pre','rc','p') else '')");
+  L.push("        elif re.match(r'^git-[0-9]+$',v): nv=v[4:]");
+  L.push("        elif re.match(r'^[0-9]+(?:\\.[0-9]+)*-r[0-9]+$',v) and re.match(r'^[0-9]+$',rel): nv=re.sub(r'-r[0-9]+$','',v)");
+  L.push("        if nv is None or not LEGAL.match(transform(nv+(('-r'+rel) if re.match(r'^[0-9]+$',rel) else ''))):");
+  L.push("            print('WARNING apk-version scan: PKG_VERSION apk-invalid after apk-version.sh transform, not auto-fixed: '+q+' '+full+' -> '+transform(full)); warned+=1; continue");
+  L.push("        patch(q,v,nv,'XWRT_APK_VERSION_FIX'); fixed+=1");
+  L.push("print('apk-version scan done: scanned=%d fixed=%d warnings=%d variable-version=%d multi-assignment=%d'%(scanned,fixed,warned,varver,multi))");
+  L.push("XWRT_PY");
+  /* Generic autogen/intl tolerance (v55): amule (build #3) is not the
+     only package whose Build/Configure runs ./autogen.sh assuming
+     autopoint creates intl/ (usbip/pagekitec/netifyd/jool/antileech/
+     e2guardian in current feeds). Patch only the exact simple
+     invocation lines, and only as a fallback: if autogen.sh succeeds
+     nothing changes; if it fails, create intl/Makefile.am and rerun
+     automake (amule fix), then configure proceeds/fails loudly.
+     gettext-full (upstream gettext itself, AM_TOOL_PATHS) is excluded.
+     Unpatched autogen lines are WARNINGs, never silent. Idempotent. */
+  L.push("");
+  L.push("# 8) autogen/intl tolerance: ./autogen.sh fallback (modern gettext autopoint creates no intl/)");
+  L.push("python3 - <<'XWRT_PY'");
+  L.push("import os,re");
+  L.push("LINE=re.compile(r'^(\\t+)\\(?[ \\t]*cd \\$\\(PKG_BUILD_DIR\\)[ \\t]*(?:&&|;)[ \\t]*(?:sh[ \\t]+)?\\./autogen\\.sh[ \\t]*\\)?[ \\t]*;?[ \\t]*$')");
+  L.push("scanned=fixed=warned=0; seen=set()");
+  L.push("for root in ('package','feeds'):");
+  L.push("    if not os.path.isdir(root): continue");
+  L.push("    for dp,dn,fn in os.walk(root):");
+  L.push("        dn[:]=[d for d in dn if d!='.git']");
+  L.push("        if 'Makefile' not in fn: continue");
+  L.push("        q=os.path.join(dp,'Makefile'); rp=os.path.realpath(q)");
+  L.push("        if rp in seen: continue");
+  L.push("        seen.add(rp); scanned+=1");
+  L.push("        if 'gettext-full' in q: continue");
+  L.push("        lines=open(q,errors='ignore').read().split('\\n'); out=[]; changed=False");
+  L.push("        for l in lines:");
+  L.push("            if 'autogen.sh' in l and 'PKG_REMOVE_FILES' not in l and 'XWRT_AUTOGEN_FIX' not in l and 'XWRT_AMULE_FIX' not in l:");
+  L.push("                m=LINE.match(l)");
+  L.push("                if m:");
+  L.push("                    out.append(m.group(1)+'cd $(PKG_BUILD_DIR) && (sh ./autogen.sh || { mkdir -p intl && touch intl/Makefile.am && automake --foreign -a -c -f; }) # XWRT_AUTOGEN_FIX')");
+  L.push("                    changed=True; fixed+=1; print('autogen/intl fallback: '+q); continue");
+  L.push("                print('WARNING autogen scan: autogen.sh invocation not auto-patched (check intl/ assumption): '+q+': '+l.strip()); warned+=1");
+  L.push("            out.append(l)");
+  L.push("        if changed: open(q,'w').write('\\n'.join(out))");
+  L.push("print('autogen scan done: scanned=%d fixed=%d warnings=%d'%(scanned,fixed,warned))");
+  L.push("XWRT_PY");
+  /* python-setuptools installer fix (v57, build #6): setuptools 84 wheel
+     built fine, then `python -m installer --destdir ipkg-install` died
+     with FileExistsError on distutils-precedence.pth (first file in the
+     wheel; setuptools' own setup.py install_with_pth extra_path hack
+     puts that .pth at the wheel root). installer refuses to overwrite
+     ANY existing file unless --overwrite-existing (installer>=1.0;
+     upstream openwrt/packages python3-package.mk already passes it,
+     the Lean feed snapshot in build #6 does not). The .pth was already
+     in ipkg-install before installer ran: either a side effect of the
+     wheel-build step (PYTHON3PATH includes ipkg-install site-packages)
+     or residue of the parallel attempt before the single-thread retry
+     re-ran this package without .built. Not a parallel race (each
+     package has its own ipkg-install) and not a version incompatibility
+     (wheel built, .pth is a legitimate wheel member). Fix, in
+     Py3Build/Install/Default (covers setuptools and every other PyPI
+     package using the default installer path, incl. .pth/namespace
+     packages): remove PKG_INSTALL_DIR first so installer starts from
+     an empty destdir (default Compile only builds a wheel into
+     openwrt-build, it must not pre-populate ipkg-install; audited
+     below with WARNINGs), plus --overwrite-existing when the feed's
+     pinned installer version supports it (>=1.0). Downgrading
+     setuptools would not help: every setuptools>=60 wheel ships the
+     same .pth. Idempotent via marker; unlocatable primary mk is fatal,
+     never silent. */
+  L.push("");
+  L.push("# 9) python installer fix: empty PKG_INSTALL_DIR before -m installer (+ --overwrite-existing if installer>=1.0); setuptools distutils-precedence.pth FileExistsError, build #6");
+  L.push("python3 - <<'XWRT_PY'");
+  L.push("import glob,os,re,sys");
+  L.push("def vt(v): return tuple(int(x) for x in re.findall(r'\\d+',v)[:3]) or (0,)");
+  L.push("pins=[]");
+  L.push("for pat in ('feeds/*/lang/python/python-installer/Makefile','feeds/*/lang/python/host-pip-requirements/*.txt','feeds/*/lang/python/python3-host.mk'):");
+  L.push("    for f in sorted(glob.glob(pat)):");
+  L.push("        tx=open(f,errors='ignore').read()");
+  L.push("        for m in re.finditer(r'(?mi)^[ \\t]*installer[ \\t]*==[ \\t]*([0-9][0-9A-Za-z.]*)',tx): pins.append((f,m.group(1)))");
+  L.push("        if f.endswith('python-installer/Makefile'):");
+  L.push("            m=re.search(r'(?m)^PKG_VERSION[ \\t]*[:?+]?=[ \\t]*([0-9][^\\s#]*)',tx)");
+  L.push("            if m: pins.append((f,m.group(1)))");
+  L.push("overwrite_ok=False");
+  L.push("if pins:");
+  L.push("    best=max(pins,key=lambda x:vt(x[1])); overwrite_ok=vt(best[1])>=(1,0)");
+  L.push("    print('python installer pin: '+', '.join(f+'='+v for f,v in pins)+' -> --overwrite-existing '+('supported' if overwrite_ok else 'NOT supported (<1.0), pre-clean only'))");
+  L.push("else: print('WARNING python installer fix: installer version pin not found in feed, using pre-clean only (no --overwrite-existing)')");
+  L.push("mks=[]; seen=set()");
+  L.push("for f in sorted(glob.glob('feeds/*/lang/python/python3-package.mk')):");
+  L.push("    rp=os.path.realpath(f)");
+  L.push("    if rp not in seen: seen.add(rp); mks.append(f)");
+  L.push("setuptools_mks=sorted(glob.glob('feeds/*/lang/python/python-setuptools/Makefile'))");
+  L.push("for f in setuptools_mks:");
+  L.push("    m=re.search(r'(?m)^PKG_VERSION[ \\t]*[:?+]?=[ \\t]*([^\\s#]+)',open(f,errors='ignore').read())");
+  L.push("    print('python-setuptools: '+f+' PKG_VERSION='+(m.group(1) if m else '?'))");
+  L.push("if not mks:");
+  L.push("    if setuptools_mks: sys.exit('ERROR: python-setuptools present but no feeds/*/lang/python/python3-package.mk found, refusing to guess')");
+  L.push("    print('WARNING python installer fix: no python3-package.mk found and no python-setuptools, skipped')");
+  L.push("for mk in mks:");
+  L.push("    tx=open(mk,errors='ignore').read(); primary=mk.startswith('feeds/packages/')");
+  L.push("    if 'XWRT_PY3_INSTALLER_FIX' in tx: print('python installer fix already applied: '+mk); continue");
+  L.push("    m=re.search(r'(?ms)^define Py3Build/Install/Default[ \\t]*\\n.*?^endef[ \\t]*$',tx)");
+  L.push("    if not m or '-m installer' not in m.group(0):");
+  L.push("        msg='Py3Build/Install/Default with -m installer not found in '+mk");
+  L.push("        if primary: sys.exit('ERROR: '+msg+', refusing to guess')");
+  L.push("        print('WARNING python installer fix: '+msg+', skipped'); continue");
+  L.push("    block=m.group(0)");
+  L.push("    if '--overwrite-existing' in block: print('python installer fix: upstream already passes --overwrite-existing, no patch needed: '+mk); continue");
+  L.push("    nl=block.index('\\n')+1");
+  L.push("    newblock=block[:nl]+'\\ttest -n \"$(PKG_INSTALL_DIR)\" && rm -rf \"$(PKG_INSTALL_DIR)\" # XWRT_PY3_INSTALLER_FIX: installer refuses existing files (setuptools distutils-precedence.pth, build #6); default Compile only builds the wheel, ipkg-install must start empty\\n'+block[nl:]");
+  L.push("    if overwrite_ok:");
+  L.push("        if newblock.count('-m installer')!=1: print('WARNING python installer fix: -m installer occurs %d times in '+mk+', --overwrite-existing not added, pre-clean only'%newblock.count('-m installer'))");
+  L.push("        else: newblock=newblock.replace('-m installer','-m installer --overwrite-existing',1)");
+  L.push("    open(mk,'w').write(tx[:m.start()]+newblock+tx[m.end():])");
+  L.push("    print('python installer fix applied: '+mk+' (pre-clean PKG_INSTALL_DIR'+(' + --overwrite-existing' if overwrite_ok else '')+')')");
+  L.push("# audit similar python packages: default-installer users, .pth/namespace shippers, custom-Compile risk");
+  L.push("scanned=pthrisk=warned=0; risky=[]");
+  L.push("cand=sorted(set(glob.glob('feeds/*/lang/python/*/Makefile')+glob.glob('package/*/Makefile')))");
+  L.push("for f in cand:");
+  L.push("    tx=open(f,errors='ignore').read()");
+  L.push("    if 'python3-package.mk' not in tx: continue");
+  L.push("    scanned+=1; name=os.path.basename(os.path.dirname(f))");
+  L.push("    if re.search(r'setuptools|zope|google|azure|backports|namespace|virtualenv',name) or '.pth' in tx: pthrisk+=1; risky.append(name)");
+  L.push("    custom_compile=bool(re.search(r'(?m)^(define (Py3Build/Compile|Build/Compile)\\b|Py3Build/Compile[ \\t]*[:?+]?=)',tx))");
+  L.push("    custom_install=bool(re.search(r'(?m)^(define (Py3Build/Install|Build/Install)\\b|Py3Build/Install[ \\t]*[:?+]?=)',tx))");
+  L.push("    if custom_compile and not custom_install and 'PYTHON3_PKG_FORCE_DISTUTILS_SETUP:=1' not in tx:");
+  L.push("        warned+=1; print('WARNING python installer audit: custom Compile + default installer Install, pre-clean deletes PKG_INSTALL_DIR before wheel install - verify Compile does not pre-populate it: '+f)");
+  L.push("print('python installer audit done: scanned=%d pth-risk=%d (%s) warnings=%d'%(scanned,pthrisk,','.join(risky) or 'none',warned))");
+  L.push("XWRT_PY");
+  /* tailscale file-clash fix (v58, build #7): all 814 packages compiled,
+     package/install died: luci-app-tailscale-1.2.6 (asvow clone,
+     LEAN_CLONES) overwrites etc/config/tailscale + etc/init.d/tailscale
+     owned by tailscale-1.106.5 (feeds/packages). Do NOT delete the
+     luci-app copies: its setting.js binds enabled/config_path/fw_mode/
+     accept_routes/advertise_routes/access/login_server/authkey and its
+     init runs usr/sbin/tailscale_helper; the stock init/config know
+     none of that (port/state_file/log_* only), so keeping stock would
+     silently break the UI. asvow README says the opposite: delete the
+     two install lines from feeds/packages/net/tailscale/Makefile.
+     We delete only $(1)/etc/{config,init.d}/tailscale install lines
+     (conffiles entry kept), idempotent via marker, missing luci files
+     or unrecognized stock lines are fatal, never silent. Then audit
+     every selected clone root/etc/{config,init.d} + Makefile
+     $(1)/etc/{config,init.d} dest against all package/+feeds/
+     owners; multi-owner dests are loud WARNINGs (variants/unselected
+     owners are legitimate, run #7 proved the selected set clashes
+     only on tailscale). */
+  L.push("");
+  L.push("# 10) tailscale file-clash fix + cloned luci-app config/init clash audit (luci-app-tailscale vs tailscale etc/config+etc/init.d overwrite, build #7)");
+  L.push("python3 - <<'XWRT_PY'");
+  L.push("import os,re,sys");
+  L.push("TS="+(selIds2["tailscale"]&&isLean(s)?"1":"0"));
+  L.push("TSSEL="+(selIds2["tailscale"]?"1":"0"));
+  L.push("CLONES="+JSON.stringify(cloneRoots).replace(/"/g,"'"));
+  L.push("if TSSEL and not TS:");
+  L.push("    print('WARNING tailscale clash fix: tailscale selected but source is not Lean/asvow clone, stock-vs-luci config/init clash not patched here; verify the selected luci-app-tailscale source does not ship etc/config/tailscale + etc/init.d/tailscale alongside the tailscale package')");
+  L.push("if TS:");
+  L.push("    luci_files=['package/luci-app-tailscale/root/etc/config/tailscale','package/luci-app-tailscale/root/etc/init.d/tailscale','package/luci-app-tailscale/root/usr/sbin/tailscale_helper']");
+  L.push("    missing=[f for f in luci_files if not os.path.isfile(f) or os.path.getsize(f)==0]");
+  L.push("    if missing: sys.exit('ERROR: tailscale selected (Lean/asvow clone) but luci-app-tailscale files missing/empty: '+', '.join(missing))");
+  L.push("    mk='feeds/packages/net/tailscale/Makefile'");
+  L.push("    if not os.path.isfile(mk): sys.exit('ERROR: tailscale selected but '+mk+' missing, refusing to guess')");
+  L.push("    dests=('$(1)/etc/init.d/tailscale','$(1)/etc/config/tailscale')");
+  L.push("    lines=open(mk).read().split('\\n')");
+  L.push("    hit=[l for l in lines if any(d in l for d in dests)]");
+  L.push("    stray=[l.strip() for l in lines if ('tailscale.init' in l or 'tailscale.conf' in l) and not any(d in l for d in dests)]");
+  L.push("    if 'XWRT_TAILSCALE_FIX' in '\\n'.join(lines):");
+  L.push("        if hit: sys.exit('ERROR: '+mk+' has XWRT_TAILSCALE_FIX marker but stock install lines remain: '+repr(hit))");
+  L.push("        print('tailscale clash fix already applied: '+mk+' (luci-app-tailscale enhanced etc/config+etc/init.d+tailscale_helper kept)')");
+  L.push("    elif not hit:");
+  L.push("        if stray: sys.exit('ERROR: '+mk+' references tailscale.init/tailscale.conf in unrecognized form, refusing to guess: '+repr(stray))");
+  L.push("        print('WARNING tailscale clash fix: no stock $(1)/etc/init.d/tailscale or $(1)/etc/config/tailscale install lines in '+mk+'; upstream may already omit them, luci-app files present so no clash expected - verify manually')");
+  L.push("    else:");
+  L.push("        for d in dests:");
+  L.push("            if not any(d in l for l in hit): print('WARNING tailscale clash fix: only one stock install destination found, missing '+d+' in '+mk)");
+  L.push("        out=[]; removed=0");
+  L.push("        for l in lines:");
+  L.push("            if any(d in l for d in dests):");
+  L.push("                removed+=1; print('tailscale clash fix: removed stock install line from '+mk+': '+l.strip()); continue");
+  L.push("            out.append(l)");
+  L.push("        out.insert(1,'# XWRT_TAILSCALE_FIX: luci-app-tailscale (asvow) ships enhanced etc/config/tailscale + etc/init.d/tailscale + tailscale_helper that its UI binds to; stock tailscale must not install the same two paths or apk package/install fails (build #7). conffiles entry kept.')");
+  L.push("        open(mk,'w').write('\\n'.join(out))");
+  L.push("        print('tailscale clash fix applied: removed '+str(removed)+' stock install line(s) from '+mk+'; kept luci-app-tailscale etc/config/tailscale + etc/init.d/tailscale + usr/sbin/tailscale_helper')");
+  L.push("    left=[l for l in open(mk).read().split('\\n') if any(d in l for d in dests)]");
+  L.push("    if left: sys.exit('ERROR: tailscale clash fix verification failed, stock install lines remain in '+mk+': '+repr(left))");
+  L.push("    print('tailscale clash fix verified: '+mk+' installs neither etc/config/tailscale nor etc/init.d/tailscale; luci-app-tailscale is the sole selected owner of both')");
+  L.push("# audit: cloned luci-app config/init vs any other package dir (same dest)");
+  L.push("owners={}; clone_dests=set(); missing_roots=0");
+  L.push("DEST=re.compile(r'\\$\\(1\\)/(etc/(?:config|init\\.d)/[A-Za-z0-9_][A-Za-z0-9_.-]*)')");
+  L.push("ROOTD=re.compile(r'(?:^|/)root/(etc/(?:config|init\\.d))$')");
+  L.push("def add(dest,owner):");
+  L.push("    owners.setdefault(dest,{})[os.path.realpath(owner)]=owner");
+  L.push("def scan_rootfiles(dp,fn,only_clone_dests):");
+  L.push("    m=ROOTD.search(dp)");
+  L.push("    if not m: return");
+  L.push("    owner=dp.rsplit('/root/',1)[0] if '/root/' in dp else dp");
+  L.push("    for f in fn:");
+  L.push("        dest=m.group(1)+'/'+f");
+  L.push("        if only_clone_dests and dest not in clone_dests: continue");
+  L.push("        add(dest,owner)");
+  L.push("        if not only_clone_dests: clone_dests.add(dest)");
+  L.push("for root in CLONES:");
+  L.push("    if not os.path.isdir(root):");
+  L.push("        missing_roots+=1; print('WARNING file-clash audit: selected clone root missing, skipped: '+root); continue");
+  L.push("    for dp,dn,fn in os.walk(root):");
+  L.push("        dn[:]=[d for d in dn if d!='.git']");
+  L.push("        scan_rootfiles(dp,fn,False)");
+  L.push("        if 'Makefile' in fn:");
+  L.push("            tx=open(os.path.join(dp,'Makefile'),errors='ignore').read()");
+  L.push("            for dest in DEST.findall(tx): add(dest,dp); clone_dests.add(dest)");
+  L.push("scanned=0; seen=set()");
+  L.push("for base in ('package','feeds'):");
+  L.push("    if not os.path.isdir(base):");
+  L.push("        print('WARNING file-clash audit: '+base+'/ missing, skipped'); continue");
+  L.push("    for dp,dn,fn in os.walk(base):");
+  L.push("        dn[:]=[d for d in dn if d!='.git']");
+  L.push("        scan_rootfiles(dp,fn,True)");
+  L.push("        if 'Makefile' not in fn: continue");
+  L.push("        q=os.path.join(dp,'Makefile'); rp=os.path.realpath(q)");
+  L.push("        if rp in seen: continue");
+  L.push("        seen.add(rp); scanned+=1");
+  L.push("        tx=open(q,errors='ignore').read()");
+  L.push("        for dest in DEST.findall(tx):");
+  L.push("            if dest in clone_dests: add(dest,dp)");
+  L.push("warned=0");
+  L.push("for dest in sorted(clone_dests):");
+  L.push("    ow=sorted(owners.get(dest,{}).values())");
+  L.push("    if len(ow)>1:");
+  L.push("        warned+=1; print('WARNING file-clash audit: '+dest+' owned by multiple package dirs: '+', '.join(ow)+' (apk package/install fails if more than one owner is selected; unselected/mutually-exclusive variants are OK - check .config)')");
+  L.push("print('file-clash audit done: clone-roots='+str(len(CLONES))+' missing-roots='+str(missing_roots)+' clone config/init dests='+str(len(clone_dests))+' makefiles scanned='+str(scanned)+' warnings='+str(warned))");
+  L.push("XWRT_PY");
   L.push('echo "diy-part2.sh done"');
   return L.join("\n")+"\n";
 }
@@ -1292,7 +2022,9 @@ function genInit(s){
   L.push("");
   L.push("# 界面与安全");
   L.push("uci set luci.main.lang="+q(s.lang));
-  L.push("uci set luci.main.mediaurlbase='/luci-static/"+s.theme+"'");
+  /* 主题插件没勾时回落 bootstrap，避免首次启动指向不存在的主题 */
+  var themeEff=(PLUGIN_OF_THEME[s.theme]&&state.plugins[PLUGIN_OF_THEME[s.theme]])?s.theme:"bootstrap";
+  L.push("uci set luci.main.mediaurlbase='/luci-static/"+themeEff+"'");
   if(s.sshport&&s.sshport!=="22")L.push("uci set dropbear.@dropbear[0].Port="+q(s.sshport));
   L.push("uci set dropbear.@dropbear[0].PasswordAuth='"+(s.sshpass?"on":"off")+"'");
   L.push("uci set dropbear.@dropbear[0].RootPasswordAuth='"+(s.sshroot==="off"?"off":"on")+"'");
@@ -1377,12 +2109,48 @@ function genInit(s){
   return L.join("\n")+"\n";
 }
 /* 页面触发时发送的 inputs，必须与下方 genWorkflow 声明的完全一致，改一处就要改另一处 */
-var WORKFLOW_INPUTS=["device","source_repo","source_branch","payload_b64"];
+var WORKFLOW_INPUTS=["device","source_repo","source_branch","source_commit","payload_b64"];
 function genWorkflow(s){
-  var src=((s&&s.source)||"immortalwrt/immortalwrt|openwrt-23.05").split("|");
+  var src=((s&&s.source)||"coolsnowwolf/lede|master").split("|");
   var L=[
-"# XWRT workflow v10 - inputs: device, source_repo, source_branch, payload_b64",
-"# Generated by the XWRT build station. Do not remove inputs: the station sends all four.",
+"# XWRT workflow v34 - inputs: device, source_repo, source_branch, source_commit, payload_b64",
+"# v33: tailscale file-clash fix in diy-part2 (stock tailscale Makefile no longer installs etc/config/tailscale + etc/init.d/tailscale, luci-app-tailscale enhanced config/init/helper kept, build #7 package/install overwrite; cloned luci-app config/init clash audit); v32: python installer fix in diy-part2 (empty PKG_INSTALL_DIR before -m installer, --overwrite-existing when installer>=1.0; setuptools 84 distutils-precedence.pth FileExistsError, build #6; audit of .pth/namespace + custom-Compile python packages); v31: apk build-dir pin in diy-part2 (implicit PKG_BUILD_DIR/HOST_BUILD_DIR + git PKG_SOURCE_SUBDIR pinned to upstream version; cups tarball top cups-2.3.3op2 vs empty cups-2.3.3, build #5); v30: full apk/autogen audit in diy-part2 (scan all package/+feeds/ Makefiles, apk-version.sh transform aware, letter-suffix fixes beyond clones; generic autogen.sh intl fallback); v29: cups apk version fix in diy-part2 (PKG_VERSION 2.3.3op2 -> 2.3.3, source pinned, build #4) + cloned-pkg PKG_VERSION letter-suffix scan; v28: amule intl fix in diy-part2 (modern gettext autopoint creates no intl/, build #3); v27: CONFIG_CCACHE disabled - libcryptopp configure rejects space in ccache CXX (build #2); v26: full audit - mkdir build-logs in diy-part2/download, diagnostics/collect guards for missing bin dir (set -e/pipefail); v25: fix symlink relative build paths to $GITHUB_WORKSPACE (build #1 diy-part2 fail); v24: P3TERX audit P0 - source cloned to /mnt/workdir (big disk) with",
+"#     workspace symlink openwrt -> /mnt/workdir/openwrt so all later",
+"#     relative paths keep working; swapoff before deleting /swapfile;",
+"#     stupidloud/cachewrtbuild toolchain cache (mixkey incl. source_commit,",
+"#     ccache disabled there - independent ccache step kept, max 2G to fit",
+"#     the 10GB/repo cache quota with toolchain); owner-only job guard for",
+"#     public repos; download step drops <1KB partial files; firmware guard",
+"#     no longer counts rootfs.tar.gz as a real image.",
+"# v18: payload gzip (gz: prefix) + repo-file fallback (file: prefix)",
+"#     when compressed payload still exceeds workflow_dispatch input limit.",
+"# v17: BleachWrt recipe - Lean coolsnowwolf/lede master + its feeds +",
+"#     cloned plugin repos (sbwml mosdns/alist paired, sirpdboy, etc.),",
+"#     source_commit input locks the source (empty = branch HEAD, actual",
+"#     HEAD recorded in diagnostics), ImageBuilder + all packages are",
+"#     uploaded as separate artifacts for minutes-long reassembly.",
+"# v16: missing-package feeds (small-package/netspeedtest/gecoosac/",
+"#     kucat/wireguard clones), apply-config log in diagnostics.",
+"# v15: audit fixes - actions/cache for dl + ccache (CONFIG_CCACHE=y),",
+"#     selected-package survival check after defconfig, variant check over",
+"#     the full exclude list, firmware collect requires a real image file,",
+"#     mosdns patch only when luci-app-mosdns is selected, package-source",
+"#     audit + feed HEADs in diagnostics, single-thread retry skipped when",
+"#     <60min left before the 6h job timeout, email step cannot fail job.",
+"# v12: compile failure must fail the job. v11 swallowed the single-thread",
+"#     retry failure with || true, so a failed build showed Success with",
+"#     only a diagnostics artifact and no firmware (2026-12-26, 3h47m run).",
+"#     Empty firmware collection / missing upload now error out too.",
+"# v13: mosdns feed dedup. Official packages mosdns and small-feed",
+"#     luci-app-mosdns both ship /etc/init.d/mosdns, so package/install",
+"#     died with check_data_file_clashes after ~3h47m (2026-12-26 run 11).",
+"#     Remove official luci-app-mosdns + mosdns after feeds update so",
+"#     the paired small-feed luci-app-mosdns + mosdns are used instead.",
+"# v14: v13 was wrong - small feed has only luci-app-mosdns, no mosdns",
+"#     binary (run 12 guard stopped in minutes, proving it). Keep the",
+"#     official mosdns binary, strip its /etc/init.d/mosdns install",
+"#     line so the small luci-app init script is the only one.",
+"# Generated by the XWRT build station. Do not remove inputs: the station sends all five.",
 "# v5: variant-conflict dedup + early check after defconfig (fail in minutes,",
 "#     not at packaging after 2h); keepers: odhcpd / libustream-openssl /",
 "#     wpad / dnsmasq-full (full versions, matching the station config).",
@@ -1400,7 +2168,7 @@ function genWorkflow(s){
 "        type: string",
 "        default: '"+state.device+"'",
 "      source_repo:",
-"        description: 'Source repo, e.g. immortalwrt/immortalwrt'",
+"        description: 'Source repo, e.g. coolsnowwolf/lede'",
 "        required: true",
 "        type: string",
 "        default: '"+src[0]+"'",
@@ -1409,8 +2177,13 @@ function genWorkflow(s){
 "        required: true",
 "        type: string",
 "        default: '"+src[1]+"'",
+ "      source_commit:",
+"        description: 'Source commit to lock (empty = branch HEAD)'",
+"        required: false",
+"        type: string",
+"        default: '"+((s&&s.sourcecommit)||"")+"'",
 "      payload_b64:",
-"        description: 'Base64 payload from the build station (leave empty to use files in this repo)'",
+"        description: 'Payload from build station: gz:<base64 gzip>, file:<repo path>, or plain base64 (empty = use repo files)'",
 "        required: false",
 "        type: string",
 "        default: ''",
@@ -1420,19 +2193,25 @@ function genWorkflow(s){
 "",
 "jobs:",
 "  build:",
+"    # 公开仓防滥用: 只有仓库所有者本人触发才跑 (P3TERX 同款)",
+"    if: ${{ github.repository_owner == github.actor }}",
 "    runs-on: ubuntu-22.04",
 "    timeout-minutes: 360",
 "    steps:",
+"      - name: Record job start time (for the 6h timeout guard)",
+"        run: echo \"JOB_START_EPOCH=$(date +%s)\" >> \"$GITHUB_ENV\"",
+"",
 "      - name: Free disk space (all-select builds fill the runner disk)",
 "        run: |",
-"          echo '=== before ==='; df -h / | tail -1",
-"          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/lib/node_modules 2>/dev/null || true",
+"          echo '=== before ==='; df -h / /mnt | tail -n +1",
+"          sudo swapoff /swapfile 2>/dev/null || true",
+"          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost /usr/share/swift /usr/local/lib/node_modules /usr/local/share/powershell /usr/share/az_* /opt/microsoft /usr/local/.ghcup /usr/share/miniconda /opt/google/chrome /usr/lib/jvm /usr/share/gradle /swapfile 2>/dev/null || true",
 "          sudo docker image prune -af 2>/dev/null || true",
 "          sudo apt-get clean",
-"          echo '=== after ==='; df -h / | tail -1",
+"          echo '=== after ==='; df -h / /mnt",
 "",
 "      - name: Checkout this repo",
-"        uses: actions/checkout@v4",
+"        uses: actions/checkout@v7",
 "        with:",
 "          # 按分支名拉取，不要按触发时的 commit SHA 拉取：页面刚通过 API 更新完",
 "          # workflow 就立刻触发时，新提交可能还没同步到 git 拉取端；仓库历史",
@@ -1447,7 +2226,19 @@ function genWorkflow(s){
 "        run: |",
 "          mkdir -p build/files/etc/uci-defaults",
 "          if [ -n \"$PAYLOAD_B64\" ]; then",
-"            echo \"$PAYLOAD_B64\" | base64 -d > build/payload.json",
+"            case \"$PAYLOAD_B64\" in",
+"              file:*)",
+"                PAYLOAD_FILE=\"${PAYLOAD_B64#file:}\"",
+"                case \"$PAYLOAD_FILE\" in /*|*..*) echo \"::error::bad payload file path: $PAYLOAD_FILE\"; exit 1;; esac",
+"                if [ ! -f \"$PAYLOAD_FILE\" ]; then echo \"::error::payload file not found in repo: $PAYLOAD_FILE (page uploads it before dispatch; check branch)\"; exit 1; fi",
+"                echo \"payload from repo file: $PAYLOAD_FILE ($(wc -c < \"$PAYLOAD_FILE\") chars)\"",
+"                PAYLOAD_B64=\"$(cat \"$PAYLOAD_FILE\")\"",
+"                ;;",
+"            esac",
+"            case \"$PAYLOAD_B64\" in",
+"              gz:*) echo \"payload gzip: ${#PAYLOAD_B64} chars\"; printf '%s' \"${PAYLOAD_B64#gz:}\" | base64 -d | gunzip > build/payload.json ;;",
+"              *) echo \"payload plain base64: ${#PAYLOAD_B64} chars\"; printf '%s' \"$PAYLOAD_B64\" | base64 -d > build/payload.json ;;",
+"            esac",
 "            python3 - <<'PY'",
 "          import json, os",
 "          p = json.load(open('build/payload.json'))",
@@ -1460,8 +2251,9 @@ function genWorkflow(s){
 "          open('build/diy-part2.sh','w').write(files.get('diy_part2',''))",
 "          open('build/files/etc/uci-defaults/99-custom-init','w').write(files['init'])",
 "          for path, content in files.get('extra', {}).items():",
-"              if '..' in path.split('/'): continue",
-"              dest = os.path.join('build/files', path)",
+"              if path.startswith(('/', '\\\\')) or '..' in path.split('/'): continue",
+"              dest = os.path.normpath(os.path.join('build/files', path))",
+"              if not dest.startswith(os.path.normpath('build/files') + os.sep): continue",
 "              os.makedirs(os.path.dirname(dest), exist_ok=True)",
 "              open(dest,'w').write(content)",
 "          print('device:', p.get('device'))",
@@ -1473,47 +2265,117 @@ function genWorkflow(s){
 "            cp diy-part2.sh build/diy-part2.sh 2>/dev/null || true",
 "            cp -a files/. build/files/ 2>/dev/null || cp files/etc/uci-defaults/99-custom-init build/files/etc/uci-defaults/99-custom-init",
 "          fi",
-"          chmod +x build/diy.sh build/diy-part1.sh build/diy-part2.sh build/files/etc/uci-defaults/99-custom-init build/files/usr/bin/ipv6-auto-detect.sh build/files/etc/init.d/ipv6-auto build/files/etc/hotplug.d/iface/99-ipv6-auto 2>/dev/null || true",
+"          chmod +x build/diy.sh build/diy-part1.sh build/diy-part2.sh 2>/dev/null || true",
+"          find build/files -type f \\( -path '*/uci-defaults/*' -o -path '*/init.d/*' -o -path '*/hotplug.d/*' -o -path '*/usr/bin/*' -o -name '*.sh' -o -name 'xwrt-menu' \\) -exec chmod +x {} + 2>/dev/null || true",
 "          ls -la build build/files/etc/uci-defaults",
-"",
-"      - name: Free disk space",
-"        run: |",
-"          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true",
-"          df -h",
 "",
 "      - name: Install build dependencies",
 "        run: |",
 "          sudo apt-get update",
-"          sudo apt-get install -y ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential bzip2 ccache clang cmake cpio curl device-tree-compiler ecj fastjar flex gawk gettext gcc-multilib g++-multilib git gnutls-dev gperf haveged help2man intltool java-propose-classpath lib32gcc-s1 libelf-dev libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses-dev libpython3-dev libreadline-dev libssl-dev libtool libyaml-dev libz-dev lld llvm lrzsz mkisofs msmtp nano ninja-build p7zip p7zip-full patch pkgconf python3 python3-pip python3-ply python3-docutils python3-pyelftools qemu-utils re2c rsync scons squashfs-tools subversion swig texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev",
+"          sudo apt-get install -y "+BUILD_DEPS,
 "",
-"      - name: Clone source",
+"      - name: Clone source to /mnt (source_commit locks it for rollback)",
+"        env:",
+"          SOURCE_COMMIT: ${{ inputs.source_commit }}",
 "        run: |",
-"          git clone --depth 1 -b \"${{ inputs.source_branch }}\" \"https://github.com/${{ inputs.source_repo }}.git\" openwrt",
+"          mkdir -p build-logs",
+"          # P3TERX 同款: 源码放 /mnt 大盘, workspace 里只留软链 openwrt,",
+"          # 后续所有 openwrt/ 相对路径与 working-directory 不用改。",
+"          sudo mkdir -p /mnt/workdir",
+"          sudo chown \"$USER:$(id -gn)\" /mnt/workdir",
+"          if [ -n \"$SOURCE_COMMIT\" ]; then",
+"            git init -q /mnt/workdir/openwrt",
+"            git -C /mnt/workdir/openwrt remote add origin \"https://github.com/${{ inputs.source_repo }}.git\"",
+"            git -C /mnt/workdir/openwrt fetch --depth 1 origin \"$SOURCE_COMMIT\"",
+"            git -C /mnt/workdir/openwrt checkout -q FETCH_HEAD",
+"          else",
+"            git clone --depth 1 -b \"${{ inputs.source_branch }}\" \"https://github.com/${{ inputs.source_repo }}.git\" /mnt/workdir/openwrt",
+"          fi",
+"          ln -s /mnt/workdir/openwrt openwrt",
+"          df -h /mnt / | tee build-logs/disk-after-clone.txt",
+"          { echo \"source_repo: ${{ inputs.source_repo }}\"; echo \"source_branch: ${{ inputs.source_branch }}\"; echo \"source_commit_input: ${SOURCE_COMMIT:-<empty, branch HEAD>}\"; echo \"source_head: $(git -C openwrt rev-parse HEAD)\"; } | tee build-logs/source-head.txt",
+"",
+"      # 缓存 dl（源码包）和 ccache：key 含源码仓库/分支/设备/配置哈希，",
+"      # 配置变了 exact miss 时靠 restore-keys 前缀拿最近一份（dl 文件有",
+"      # 校验和、ccache 按编译器+源码哈希，都不会用错）。",
+"      # toolchain 缓存 (cachewrtbuild): 缓存 staging_dir host/tool, 命中后",
+"      # 跳过约 1 小时 toolchain 冷编。mixkey 含 source_commit, 源码变了",
+"      # 不会误用旧工具链; ccache 关掉避免与下方独立 ccache 步双管。",
+"      # continue-on-error: 缓存步异常不阻断编译, 回退全量冷编。",
+"      # 首次接入是冷缓存, 本轮编完才存下, 第二轮起加速。",
+"      - name: Cache toolchain (cachewrtbuild)",
+"        uses: stupidloud/cachewrtbuild@main",
+"        continue-on-error: true",
+"        with:",
+"          mixkey: ${{ inputs.device }}-${{ inputs.source_repo }}-${{ inputs.source_commit }}",
+"          prefix: /mnt/workdir/openwrt",
+"          ccache: false",
+"",
+"      - name: Restore download cache (openwrt/dl)",
+"        id: cache-dl",
+"        uses: actions/cache/restore@v6",
+"        continue-on-error: true",
+"        with:",
+"          path: /mnt/workdir/openwrt/dl",
+"          key: xwrt-dl-${{ inputs.source_repo }}-${{ inputs.source_branch }}-${{ inputs.source_commit }}-${{ inputs.device }}-${{ hashFiles('build/config.fragment') }}",
+"          restore-keys: |",
+"            xwrt-dl-${{ inputs.source_repo }}-${{ inputs.source_branch }}-${{ inputs.device }}-",
+"",
+"      - name: Restore ccache",
+"        id: cache-ccache",
+"        uses: actions/cache/restore@v6",
+"        continue-on-error: true",
+"        with:",
+"          path: .ccache-xwrt",
+"          key: xwrt-ccache-${{ inputs.source_repo }}-${{ inputs.source_branch }}-${{ inputs.source_commit }}-${{ inputs.device }}-${{ hashFiles('build/config.fragment') }}",
+"          restore-keys: |",
+"            xwrt-ccache-${{ inputs.source_repo }}-${{ inputs.source_branch }}-${{ inputs.device }}-",
 "",
 "      - name: Run diy-part1.sh and update feeds",
 "        run: |",
 "          cd openwrt",
-"          mkdir -p ../build-logs",
+"          mkdir -p $GITHUB_WORKSPACE/build-logs",
 "          set -o pipefail",
-"          { bash ../build/diy-part1.sh && ./scripts/feeds update -a && ./scripts/feeds install -a; } 2>&1 | tee ../build-logs/feeds.log",
+"          {",
+"            bash $GITHUB_WORKSPACE/build/diy-part1.sh && ./scripts/feeds update -a &&",
+].concat(feedDedupLines("$GITHUB_WORKSPACE/build/config.fragment").map(function(l){return "            "+l;})).concat([
+"            ./scripts/feeds install -a &&",
+"            # 包来源审计 (只告警不阻断): 记录各 feed 的 git HEAD 和每个",
+"            # 已选包实际来自哪个源; 同名包多源并存时告警, 进诊断包复盘。",
+"            {",
+"              echo '=== feed HEADs ===';",
+"              for d in feeds/*/; do [ -d \"$d/.git\" ] && echo \"$d $(git -C \"$d\" rev-parse --short HEAD 2>/dev/null)\"; done;",
+"              echo; echo '=== selected package sources ===';",
+"              for p in $(grep -oE '^CONFIG_PACKAGE_[A-Za-z0-9_+.-]+=y' $GITHUB_WORKSPACE/build/config.fragment | sed 's/^CONFIG_PACKAGE_//;s/=y$//' | sort -u); do",
+"                sel=$(for l in package/feeds/*/$p package/$p package/*/$p; do [ -e \"$l\" ] && echo \"$l\"; done | tr '\\n' ' ');",
+"                all=$(find feeds -maxdepth 5 -type d -name \"$p\" 2>/dev/null | cut -d/ -f2 | sort -u | tr '\\n' ' ');",
+"                echo \"$p selected=${sel:-none} feeds=[$all]\";",
+"                n=$(echo $all | wc -w); [ \"$n\" -gt 1 ] && echo \"::warning::package $p exists in multiple feeds: $all (installed links: ${sel:-none})\";",
+"              done;",
+"            } > $GITHUB_WORKSPACE/build-logs/package-sources.txt 2>&1 || true;",
+"            cnt=$(grep -c '::warning::' $GITHUB_WORKSPACE/build-logs/package-sources.txt || true); echo \"package-source audit done, $cnt multi-feed warnings (see diagnostics package-sources.txt)\";",
+"          } 2>&1 | tee $GITHUB_WORKSPACE/build-logs/feeds.log",
 "",
 "      - name: Run diy-part2.sh",
-"        run: set -o pipefail; bash ../build/diy-part2.sh 2>&1 | tee ../build-logs/diy-part2.log",
+"        run: mkdir -p $GITHUB_WORKSPACE/build-logs; set -o pipefail; bash $GITHUB_WORKSPACE/build/diy-part2.sh 2>&1 | tee $GITHUB_WORKSPACE/build-logs/diy-part2.log",
 "        working-directory: openwrt",
 "",
 "      - name: Apply config and overlay files",
 "        run: |",
+"          set -o pipefail",
+"          mkdir -p $GITHUB_WORKSPACE/build-logs",
+"          {",
 "          sed -i 's/px5g-mbedtls/px5g-standalone/g' feeds/luci/collections/luci/Makefile 2>/dev/null || true",
-"          cp ../build/config.fragment .config",
+"          cp $GITHUB_WORKSPACE/build/config.fragment .config",
 "          mkdir -p files",
-"          cp -a ../build/files/. files/",
+"          cp -a $GITHUB_WORKSPACE/build/files/. files/",
 "          make defconfig",
 "          # === 变体排雷: defconfig 后强制去掉与必选完整版冲突的变体 ===",
 "          # 保留 odhcpd / libustream-openssl / wpad / dnsmasq-full 完整版;",
 "          # 设备默认包常带 odhcpd-ipv6only / libustream-mbedtls /",
 "          # wpad-basic-mbedtls / dnsmasq, 两边同时选中会在打包阶段",
 "          # 报 opkg 文件冲突, 编译 1-2 小时才失败。这里几分钟内拦住。",
-"          for p in luci-ssl px5g-mbedtls ipv6helper dnsmasq dnsmasq-dhcpv6 odhcpd-ipv6only libustream-mbedtls libustream-wolfssl wpad-basic wpad-basic-mbedtls wpad-basic-openssl wpad-basic-wolfssl wpad-mini wpad-mbedtls wpad-openssl wpad-wolfssl wpad-mesh-openssl wpad-mesh-wolfssl hostapd hostapd-basic hostapd-mini hostapd-mbedtls hostapd-openssl hostapd-wolfssl wpa-supplicant wpa-supplicant-basic wpa-supplicant-mini wpa-supplicant-mbedtls wpa-supplicant-openssl wpa-supplicant-wolfssl wpa-supplicant-mesh-openssl wpa-supplicant-mesh-wolfssl firewall; do",
+"          for p in "+workflowVariantExcludes(s).join(" ")+"; do",
 "            sed -i \"s/^CONFIG_PACKAGE_${p}=y/# CONFIG_PACKAGE_${p} is not set/\" .config",
 "            sed -i \"s/^CONFIG_DEFAULT_${p}=y/# CONFIG_DEFAULT_${p} is not set/\" .config",
 "          done",
@@ -1524,36 +2386,93 @@ function genWorkflow(s){
 "          echo \"=== 变体排雷检查 ===\"",
 "          grep -E \"^CONFIG_PACKAGE_(libustream-[a-z]+|odhcpd[a-z-]*|wpad[a-z-]*|dnsmasq[a-z-]*)=y\" .config || true",
 "          fail=0",
-"          for pair in \"libustream-openssl libustream-mbedtls\" \"libustream-openssl libustream-wolfssl\" \"odhcpd odhcpd-ipv6only\" \"dnsmasq-full dnsmasq\" \"wpad wpad-basic\" \"wpad wpad-basic-mbedtls\" \"wpad wpad-openssl\"; do",
-"            set -- $pair",
-"            if grep -q \"^CONFIG_PACKAGE_$1=y\" .config && grep -q \"^CONFIG_PACKAGE_$2=y\" .config; then",
-"              echo \"::error::变体冲突残留: $1 与 $2 同时选中, 提前终止, 不浪费编译时间\"; fail=1",
+"          for p in "+workflowVariantExcludes(s).join(" ")+"; do",
+"            if grep -q \"^CONFIG_PACKAGE_${p}=y\" .config; then",
+"              echo \"::error::变体冲突残留: $p 被依赖重新拉入, 与必选完整版冲突, 提前终止, 不浪费编译时间\"; echo \"提示: 多半是某个已选/默认包依赖 $p (如 ipv6helper 拉 odhcpd-ipv6only, run15); config.fragment 相关行:\"; grep -nE \"ipv6helper|$p\" $GITHUB_WORKSPACE/build/config.fragment || true; grep -E \"^CONFIG_DEFAULT_.*=y\" .config | grep -iE \"ipv6|odhcp|dnsmasq|wpad|ustream\" || true; fail=1",
 "            fi",
 "          done",
 "          [ \"$fail\" = 0 ] || exit 1",
-"          echo \"变体排雷通过: 无冲突\"",
+"          echo \"变体排雷通过: 全部变体均未选中\"",
+"          # === 已选包存活校验: config.fragment 里 =y 的包 defconfig 后",
+"          # 必须还在 (变体排雷主动删的除外); 源里没包/依赖不满足会被",
+"          # defconfig 静默丢掉, 这里几分钟内拦住并列名单, 不编 3 小时。",
+"          echo \"=== 已选包存活校验 ===\"",
+"          missing=\"\"",
+"          for p in $(grep -oE '^CONFIG_PACKAGE_[A-Za-z0-9_+.-]+=y' $GITHUB_WORKSPACE/build/config.fragment | sed 's/^CONFIG_PACKAGE_//;s/=y$//' | sort -u); do",
+"            case \" "+workflowVariantExcludes(s).join(" ")+" \" in *\" $p \"*) continue;; esac",
+"            grep -q \"^CONFIG_PACKAGE_${p}=y\" .config || missing=\"$missing $p\"",
+"          done",
+"          if [ -n \"$missing\" ]; then",
+"            echo \"::error::以下已选包在 defconfig 后消失 (源里没有或依赖不满足):$missing — 取消这些插件或补 feeds 源后重编\"",
+"            for p in $missing; do echo \"--- $p 的 Makefile 依赖 ---\"; find package feeds -maxdepth 5 -path \"*/$p/Makefile\" 2>/dev/null | head -n 3 | while read f; do echo \"$f:\"; grep -E 'DEPENDS' \"$f\" || true; done; done",
+"            exit 1",
+"          fi",
+"          echo \"已选包存活校验通过\"",
 "          df -h . | tail -1",
+"          } 2>&1 | tee $GITHUB_WORKSPACE/build-logs/apply-config.log",
 "        working-directory: openwrt",
 "",
 "      - name: Download packages",
-"        run: set -o pipefail; make download -j8 2>&1 | tee ../build-logs/download.log",
-"        working-directory: openwrt",
-"",
-"      - name: Compile firmware",
 "        working-directory: openwrt",
 "        run: |",
 "          set -o pipefail",
-"          mkdir -p ../build-logs",
-"          echo \"=== parallel build: make -j$(nproc) ===\" | tee ../build-logs/compile.log",
-"          if make -j$(nproc) 2>&1 | tee -a ../build-logs/compile.log; then",
-"            echo \"=== parallel build succeeded ===\" | tee -a ../build-logs/compile.log",
-"          else",
-"            echo \"::warning::Parallel build failed; re-running single-threaded with V=s so the log shows exactly which package fails\"",
-"            echo \"=== retry single-threaded: make -j1 V=s ===\" | tee -a ../build-logs/compile.log",
-"            make -j1 V=s 2>&1 | tee -a ../build-logs/compile.log",
-"          fi",
+"          mkdir -p $GITHUB_WORKSPACE/build-logs",
+"          for i in 1 2 3; do",
+"            if make download -j8 2>&1 | tee $GITHUB_WORKSPACE/build-logs/download.log; then break; fi",
+"            if [ \"$i\" = 3 ]; then echo \"::error::make download failed after 3 attempts\"; exit 1; fi",
+"            echo \"download attempt $i failed, retrying in 15s...\"; sleep 15",
+"          done",
+"          # P3TERX 同款: 删 <1KB 的下载残包, 免得坏包进 dl 缓存反复失败",
+"          find dl -maxdepth 1 -type f -size -1024c -print -delete 2>/dev/null || true",
+"          df -h /mnt | tail -1",
 "",
-"      # 无论编译成功失败都上传诊断包：编译日志最后 500 行 + 实际 .config。",
+"      - name: Save download cache",
+"        if: success() && steps.cache-dl.outputs.cache-hit != 'true'",
+"        uses: actions/cache/save@v6",
+"        continue-on-error: true",
+"        with:",
+"          path: /mnt/workdir/openwrt/dl",
+"          key: xwrt-dl-${{ inputs.source_repo }}-${{ inputs.source_branch }}-${{ inputs.source_commit }}-${{ inputs.device }}-${{ hashFiles('build/config.fragment') }}",
+"",
+"      - name: Compile firmware",
+"        working-directory: openwrt",
+"        env:",
+"          CCACHE_DIR: ${{ github.workspace }}/.ccache-xwrt",
+"        run: |",
+"          set -o pipefail",
+"          mkdir -p $GITHUB_WORKSPACE/build-logs \"$CCACHE_DIR\"",
+"          ccache --max-size=2G 2>/dev/null || true",
+"          echo \"=== parallel build: make -j$(nproc) ===\" | tee $GITHUB_WORKSPACE/build-logs/compile.log",
+"          if make -j$(nproc) >> $GITHUB_WORKSPACE/build-logs/compile.log 2>&1; then",
+"            echo \"=== parallel build succeeded ===\" | tee -a $GITHUB_WORKSPACE/build-logs/compile.log",
+"          else",
+"            elapsed=$(( $(date +%s) - ${JOB_START_EPOCH:-$(date +%s)} ))",
+"            remaining=$(( 21600 - elapsed ))",
+"            echo \"parallel build failed after ${elapsed}s, ${remaining}s left before the 6h job timeout\" | tee -a $GITHUB_WORKSPACE/build-logs/compile.log",
+"            if [ \"$remaining\" -lt 3600 ]; then",
+"              echo \"::error::Compile failed and less than 60min left before the 6h timeout; skipping the single-threaded retry so diagnostics still upload. Download the xwrt-diagnostics artifact.\"",
+"              exit 1",
+"            fi",
+"            echo \"::warning::Parallel build failed; re-running single-threaded with V=s so the log shows exactly which package fails\"",
+"            echo \"=== retry single-threaded: make -j1 V=s ===\" | tee -a $GITHUB_WORKSPACE/build-logs/compile.log",
+"            if timeout $((remaining-1200)) make -j1 V=s >> $GITHUB_WORKSPACE/build-logs/compile.log 2>&1; then",
+"              echo \"=== single-threaded retry succeeded ===\" | tee -a $GITHUB_WORKSPACE/build-logs/compile.log",
+"            else",
+"              echo \"::error::Compile failed (parallel and single-threaded). Download the xwrt-diagnostics artifact: compile-errors.log and compile-tail-1000.log show the failing package.\"",
+"              exit 1",
+"            fi",
+"          fi",
+"          ccache --show-stats 2>/dev/null | head -n 20 || true",
+"",
+"      - name: Save ccache",
+"        if: always() && steps.cache-ccache.outputs.cache-hit != 'true'",
+"        uses: actions/cache/save@v6",
+"        continue-on-error: true",
+"        with:",
+"          path: .ccache-xwrt",
+"          key: xwrt-ccache-${{ inputs.source_repo }}-${{ inputs.source_branch }}-${{ inputs.source_commit }}-${{ inputs.device }}-${{ hashFiles('build/config.fragment') }}",
+"",
+"      # 无论编译成功失败都上传诊断包：编译日志最后 1000 行 + 实际 .config + 包来源审计。",
 "      # 失败时把这个 artifact 下载下来发给 Muse，就能定位是哪个包报错，",
 "      # 不用在 GitHub 网页里翻几万行日志。if: always() 保证前面的步骤",
 "      # 失败（甚至没跑到 Compile）时这两步照样执行。",
@@ -1562,22 +2481,25 @@ function genWorkflow(s){
 "        run: |",
 "          mkdir -p diagnostics",
 "          if [ -f build-logs/compile.log ]; then",
-"            tail -n 500 build-logs/compile.log > diagnostics/compile-tail-500.log",
-"            grep -n -i -E 'error:|error [0-9]|failed|undefined reference|no such file|not found|permission denied' build-logs/compile.log | tail -n 200 > diagnostics/compile-errors.log || true",
+"            tail -n 1000 build-logs/compile.log > diagnostics/compile-tail-1000.log",
+"            grep -n -i -E 'error:|error [0-9]|failed|undefined reference|no such file|not found|permission denied|no space left' build-logs/compile.log | tail -n 300 > diagnostics/compile-errors.log || true",
 "          else",
-"            echo \"Compile step did not run (an earlier step failed); check that step's log on GitHub.\" > diagnostics/compile-tail-500.log",
+"            echo \"Compile step did not run (an earlier step failed); check that step's log on GitHub.\" > diagnostics/compile-tail-1000.log",
 "          fi",
 "          if [ -f openwrt/.config ]; then",
 "            cp openwrt/.config diagnostics/openwrt.config",
 "          else",
 "            echo \"openwrt/.config not found (source clone or defconfig did not finish).\" > diagnostics/openwrt.config.missing.txt",
 "          fi",
-"          for f in build-logs/feeds.log build-logs/diy-part2.log build-logs/download.log; do [ -f \"$f\" ] && tail -n 300 \"$f\" > diagnostics/$(basename $f); done",
+"          for f in build-logs/feeds.log build-logs/diy-part2.log build-logs/download.log build-logs/apply-config.log; do if [ -f \"$f\" ]; then tail -n 1000 \"$f\" > diagnostics/$(basename $f); fi; done",
+"          [ -f build-logs/package-sources.txt ] && cp build-logs/package-sources.txt diagnostics/package-sources.txt || true",
+"          [ -f build-logs/source-head.txt ] && cp build-logs/source-head.txt diagnostics/source-head.txt || true",
+"          { df -h .; echo; find openwrt/bin -maxdepth 4 -type f 2>/dev/null | head -n 100 || true; } > diagnostics/disk-and-bin-files.txt",
 "          ls -lh diagnostics",
 "",
 "      - name: Upload build diagnostics",
 "        if: always()",
-"        uses: actions/upload-artifact@v4",
+"        uses: actions/upload-artifact@v7",
 "        with:",
 "          name: xwrt-diagnostics-${{ inputs.device }}-${{ github.run_number }}-${{ github.run_attempt }}",
 "          path: diagnostics/",
@@ -1587,18 +2509,57 @@ function genWorkflow(s){
 "      - name: Collect firmware",
 "        run: |",
 "          mkdir -p artifact",
-"          find openwrt/bin/targets -type f \\( -name '*.bin' -o -name '*.img' -o -name '*.img.gz' -o -name '*.itb' -o -name '*.tar' -o -name '*.manifest' \\) -exec cp -v {} artifact/ \\;",
-"          ls -lh artifact",
+"          if [ ! -d openwrt/bin/targets ]; then echo '::error::openwrt/bin/targets does not exist - compile produced no output directory. Failing instead of showing Success without firmware.'; exit 1; fi",
+"          # 保留相对路径, 同名文件不互相覆盖",
+"          find openwrt/bin/targets -type f \\( -name '*.bin' -o -name '*.img' -o -name '*.img.gz' -o -name '*.itb' -o -name '*.tar' -o -name '*.tar.gz' -o -name '*.manifest' -o -name '*.vmdk' -o -name '*.vdi' -o -name '*.qcow2' -o -name 'sha256sums' \\) ! -name '*imagebuilder*' ! -name '*sdk*' ! -name '*toolchain*' -print0 | while IFS= read -r -d '' f; do rel=\"${f#openwrt/bin/targets/}\"; mkdir -p \"artifact/$(dirname \"$rel\")\"; cp -v \"$f\" \"artifact/$rel\"; done",
+"          find artifact -type f | sort",
+"          # 必须有真正的镜像文件才算成功; 只有 manifest/sha256sums 不算",
+"          images=$(find artifact -type f \\( -name '*.bin' -o -name '*.img' -o -name '*.img.gz' -o -name '*.itb' -o -name '*.tar' -o -name '*.tar.gz' -o -name '*.vmdk' -o -name '*.vdi' -o -name '*.qcow2' \\) ! -name '*imagebuilder*' ! -name '*sdk*' ! -name '*rootfs*' | wc -l)",
+"          if [ \"$images\" -eq 0 ]; then",
+"            echo \"::error::No firmware image collected from openwrt/bin/targets (manifest/sha256sums alone do not count) - the build produced no image. Failing instead of showing Success without firmware.\"",
+"            find openwrt/bin -maxdepth 4 -type f 2>/dev/null | head -n 100 || true",
+"            exit 1",
+"          fi",
+"          echo \"collected $images firmware image file(s)\"",
 "",
 "      - name: Upload firmware artifact",
-"        uses: actions/upload-artifact@v4",
+"        uses: actions/upload-artifact@v7",
 "        with:",
-"          name: xwrt-${{ inputs.device }}-${{ github.run_number }}",
+"          name: xwrt-${{ inputs.device }}-${{ github.run_number }}-${{ github.run_attempt }}",
 "          path: artifact/",
 "          retention-days: 14",
+"          if-no-files-found: error",
+"",
+"      # ImageBuilder + 全部插件包单独 artifact: 以后改插件组合用",
+"      # ImageBuilder 几分钟拼装, 不用全量编译 (Kwrt/ASU 同款思路)",
+"      - name: Collect ImageBuilder and packages",
+"        run: |",
+"          mkdir -p ib-artifact pkg-artifact",
+"          if [ -d openwrt/bin/targets ]; then find openwrt/bin/targets -type f -name '*imagebuilder*' -exec cp -v {} ib-artifact/ \\;; fi",
+"          if [ -d openwrt/bin/packages ]; then mv openwrt/bin/packages/* pkg-artifact/ 2>/dev/null || cp -a openwrt/bin/packages/. pkg-artifact/; fi",
+"          echo '=== imagebuilder ==='; ls -lh ib-artifact || true",
+"          echo '=== packages ==='; du -sh pkg-artifact; find pkg-artifact -type f \\( -name '*.apk' -o -name '*.ipk' \\) | wc -l",
+"          if [ -z \"$(ls -A ib-artifact)\" ]; then echo '::warning::No ImageBuilder tarball found (CONFIG_IB may have been dropped); firmware artifact is unaffected.'; fi",
+"",
+"      - name: Upload ImageBuilder artifact",
+"        uses: actions/upload-artifact@v7",
+"        with:",
+"          name: xwrt-imagebuilder-${{ inputs.device }}-${{ github.run_number }}-${{ github.run_attempt }}",
+"          path: ib-artifact/",
+"          retention-days: 14",
+"          if-no-files-found: warn",
+"",
+"      - name: Upload packages artifact",
+"        uses: actions/upload-artifact@v7",
+"        with:",
+"          name: xwrt-packages-${{ inputs.device }}-${{ github.run_number }}-${{ github.run_attempt }}",
+"          path: pkg-artifact/",
+"          retention-days: 14",
+"          if-no-files-found: warn",
 "",
 "      - name: Email notification (success or failure)",
 "        if: always()",
+"        continue-on-error: true",
 "        env:",
 "          MAIL_SERVER: ${{ secrets.MAIL_SERVER }}",
 "          MAIL_PORT: ${{ secrets.MAIL_PORT }}",
@@ -1632,16 +2593,16 @@ function genWorkflow(s){
 "          srv.send_message(msg); srv.quit()",
 "          print('Email sent')",
 "          PY",
-""];
+""]);
   return L.join("\n");
 }
 function genReadme(s){
   var d=device(),sel=selectedPlugins(),src=s.source.split("|");
   return [
 "# XWRT 定制编译仓库（"+d.name+"）","",
-"由 XWRT 在线定制编译站生成（已整合 DIY.SH 定制工具全部选项），个人自用。**本仓库必须设为 Private**，因为首次启动脚本里可能含有 Wi-Fi / root 密码。","",
+"由 XWRT 在线定制编译站生成（已整合 DIY.SH 定制工具全部选项），个人自用。**含密码/订阅时本仓库必须设为 Private**；公开仓只能放脱敏 workflow 与不含密码的种子配置，编干净固件，敏感设置下载后本地补。","",
 "## 内容","",
-"- `.github/workflows/build-openwrt.yml` — GitHub Actions 编译流水线（workflow v6，workflow_dispatch 触发，inputs 为 device / source_repo / source_branch / payload_b64；旧版 workflow 缺这几个 inputs 时页面触发会报 422 Unexpected inputs，旧版 checkout 按 commit SHA 拉代码会报 couldn't find remote ref，v3 起改按分支名 ref: ${{ github.ref_name }} 拉取；v5 编译失败时自动用 make -j1 V=s 单线程重跑暴露报错包，并无论成败上传诊断 artifact（编译日志最后 500 行 compile-tail-500.log + 实际 .config），必须用本文件覆盖旧版）",
+"- `.github/workflows/build-openwrt.yml` — GitHub Actions 编译流水线（workflow v34，workflow_dispatch 触发，inputs 为 device / source_repo / source_branch / source_commit / payload_b64；旧版 workflow 缺这几个 inputs 时页面触发会报 422 Unexpected inputs，旧版 checkout 按 commit SHA 拉代码会报 couldn't find remote ref，v3 起改按分支名 ref: ${{ github.ref_name }} 拉取；v5 编译失败时自动用 make -j1 V=s 单线程重跑暴露报错包，并无论成败上传诊断 artifact（编译日志最后 1000 行 compile-tail-1000.log + 实际 .config），必须用本文件覆盖旧版）",
 "- `config.fragment` — .config 片段（设备 "+d.target+"/"+d.subtarget+"/"+d.profile+"，"+sel.length+" 个插件）",
 "- `configs/x86_64.config` — x86_64 软路由默认预设种子配置，含 rootfs/overlay 分区大小（CONFIG_TARGET_ROOTFS_PARTSIZE，跟随编译站页面选择，默认 512MB；装 iStore/易有云等大插件建议 1024MB 以上）",
 "- `configs/n1.config` — 斐讯 N1 旁路由默认预设种子配置，同样含 CONFIG_TARGET_ROOTFS_PARTSIZE",
@@ -1656,16 +2617,16 @@ function genReadme(s){
 "- `files/www/luci-static/brand/logo.svg`、`files/www/favicon.svg` — XWRT 矢量 Logo（预埋进固件）",
 "- `xwrt-logo.svg` — XWRT Logo 矢量源文件","",
 "## 编译方法","",
-"1. 把本目录全部文件上传到你的 Private 仓库根目录（注意隐藏的 `.github` 文件夹）。",
+"1. 把本目录全部文件上传到你的仓库根目录（注意隐藏的 `.github` 文件夹）；含密码/订阅时仓库必须是 Private，公开仓请先清空密码/订阅再生成仓库包。",
 "2. 仓库 Actions 页 → Build XWRT Custom → Run workflow。",
 "3. 源码默认 "+src[0]+" 分支 "+src[1]+"，可在 Run workflow 时改 source_repo / source_branch。",
-"4. 编译完成后在运行页面底部 Artifacts 下载固件（保留 14 天）。编译失败也别慌：Artifacts 里还有 xwrt-diagnostics-* 诊断包，下载后把里面的 compile-tail-500.log 和 openwrt.config 发给 Muse 分析，就能定位是哪个包报错。","",
+"4. 编译完成后在运行页面底部 Artifacts 下载固件（保留 14 天）。编译失败也别慌：Artifacts 里还有 xwrt-diagnostics-* 诊断包，下载后把里面的 compile-tail-1000.log 和 openwrt.config 发给 Muse 分析，就能定位是哪个包报错。","",
 "也可以回到编译站页面填入仓库与 Token，一键触发并跟踪进度；页面发送的配置会覆盖仓库里的文件。","",
 "## 已选插件","",
 sel.length?sel.map(function(p){return "- "+p.name+"（"+p.pkg+(p.required?"，必选":"")+"）";}).join("\n"):"（无）","",
 "## 提醒","",
 "- 刷机前确认固件 profile 与设备完全对应，保留救砖方法。",
-"- 标第三方源的插件若源码未自带，编译会静默跳过，需在 diy.sh 中加源。",
+"- 标第三方源的插件若源码未自带或依赖不满足，defconfig 后存活校验会提前报错并列出缺失包名，不会静默跳过；按报错在 diy.sh 中加源或取消该插件。",
 "- N1 盒子的 armvirt 包刷入 eMMC 需配合打包工具。",
 "- 迅雷下载宝只有一个网口、没有无线，接主路由 LAN 用静态 IP 或 DHCP 客户端当下载机/NAS；16MB 闪存的 SMB 用 ksmbd，别换 Samba4。",
 "- Newifi Mini Y1 性能弱（MT7620A 单核 + 百兆口），只适合精简插件，OpenClash 等重插件不建议；刷机前确认机身标签是 Y1 而非 Y1S/D1/D2。",""
@@ -1700,13 +2661,21 @@ function makeZip(files){
   var enc=new TextEncoder(),chunks=[],central=[],offset=0;
   files.forEach(function(f){
     var name=enc.encode(f.path),data=enc.encode(f.text),crc=crc32(data);
+    /* Unix 权限位: 脚本类 755, 其余 644 (解压后可直接执行) */
+    var base=f.path.split("/").pop();
+    var exec=/\.sh$/.test(base)||base==="99-custom-init"||base==="ipv6-auto"
+      ||base==="99-ipv6-auto"||base==="xwrt-menu"
+      ||f.path.indexOf("/init.d/")>=0||f.path.indexOf("/hotplug.d/")>=0
+      ||f.path.indexOf("/uci-defaults/")>=0||f.path.indexOf("/usr/bin/")>=0;
+    var mode=exec?0o100755:0o100644;
     var head=new DataView(new ArrayBuffer(30));
     head.setUint32(0,0x04034b50,true);head.setUint16(4,20,true);head.setUint16(6,0x0800,true);
     head.setUint32(14,crc,true);head.setUint32(18,data.length,true);head.setUint32(22,data.length,true);
     head.setUint16(26,name.length,true);
     chunks.push(new Uint8Array(head.buffer),name,data);
     var cen=new DataView(new ArrayBuffer(46));
-    cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);
+    cen.setUint32(0,0x02014b50,true);cen.setUint16(4,(3<<8)|20,true);cen.setUint16(6,20,true);
+    cen.setUint32(38,(mode<<16)>>>0,true); /* external attrs: Unix mode */
     cen.setUint16(8,0x0800,true);cen.setUint32(16,crc,true);
     cen.setUint32(20,data.length,true);cen.setUint32(24,data.length,true);
     cen.setUint16(28,name.length,true);cen.setUint32(42,offset,true);
@@ -1724,33 +2693,38 @@ function makeZip(files){
    build-local.sh 在 WSL/Ubuntu 里运行: 自动装依赖(可选)、拉源码、
    跑 diy-part1/2、变体排雷、ccache、编译, 固件输出到 output/ */
 function localBuildScript(s){
-  var srcParts=(s.source||"immortalwrt/immortalwrt|openwrt-23.05").split("|");
+  var srcParts=(s.source||"coolsnowwolf/lede|master").split("|");
   var src="https://github.com/"+srcParts[0]+".git",branch=srcParts[1]||"master";
   var L=[];
   L.push("#!/bin/bash");
   L.push("# XWRT 本地一键编译脚本 (WSL2 Ubuntu / Ubuntu / Debian)");
   L.push("# 用法: 把本包解压到 ~/xwrt-local, cd ~/xwrt-local && bash build-local.sh");
   L.push("set -e");
+  L.push("set -o pipefail");
   L.push("cd \"$(dirname \"$0\")\"");
   L.push("SRC_REPO=\""+src+"\"");
+  L.push("SOURCE_COMMIT=\""+String(s.sourcecommit||"").replace(/[^0-9a-fA-F]/g,"")+"\"  # 留空=分支最新, 填了锁定 commit 可回退");
   L.push("if [ ! -d openwrt/.git ]; then");
   L.push("  echo '=== 拉取源码 ==='");
-  L.push("  git clone --depth 1 -b \""+branch+"\" \"$SRC_REPO\" openwrt");
+  L.push("  if [ -n \"$SOURCE_COMMIT\" ]; then git init -q openwrt && git -C openwrt remote add origin \"$SRC_REPO\" && git -C openwrt fetch --depth 1 origin \"$SOURCE_COMMIT\" && git -C openwrt checkout -q FETCH_HEAD; else git clone --depth 1 -b \""+branch+"\" \"$SRC_REPO\" openwrt; fi");
   L.push("fi");
+  L.push("echo \"源码 HEAD: $(git -C openwrt rev-parse HEAD)\"");
   L.push("cd openwrt");
-  L.push("export CCACHE_DIR=\"$HOME/.ccache-xwrt\"; export USE_CCACHE=1");
+  L.push("export CCACHE_DIR=\"$HOME/.ccache-xwrt\"; export USE_CCACHE=0  # ccache 禁用 (libcryptopp configure 不接受 ccache CXX)");
+  L.push("ccache --max-size=3G 2>/dev/null || true");
   L.push("echo '=== diy-part1 + feeds ==='");
   L.push("bash ../diy-part1.sh");
   L.push("./scripts/feeds update -a");
+  feedDedupLines("../config.fragment").forEach(function(l){L.push(l.replace("::error::","错误: "));});
   L.push("./scripts/feeds install -a");
   L.push("echo '=== diy-part2 ==='");
   L.push("bash ../diy-part2.sh");
   L.push("sed -i 's/px5g-mbedtls/px5g-standalone/g' feeds/luci/collections/luci/Makefile 2>/dev/null || true");
   L.push("cp ../config.fragment .config");
-  L.push("mkdir -p files; cp -a ../files/. files/ 2>/dev/null || true");
+  L.push("rm -rf files; mkdir -p files; cp -a ../files/. files/ 2>/dev/null || true  # 整体替换, 删掉的预埋文件不残留");
   L.push("make defconfig");
   L.push("echo '=== 变体排雷 ==='");
-  L.push("for p in luci-ssl px5g-mbedtls ipv6helper dnsmasq dnsmasq-dhcpv6 odhcpd-ipv6only libustream-mbedtls libustream-wolfssl wpad-basic wpad-basic-mbedtls wpad-basic-openssl wpad-basic-wolfssl wpad-mini wpad-mbedtls wpad-openssl wpad-wolfssl wpad-mesh-openssl wpad-mesh-wolfssl hostapd hostapd-basic hostapd-mini hostapd-mbedtls hostapd-openssl hostapd-wolfssl wpa-supplicant wpa-supplicant-basic wpa-supplicant-mini wpa-supplicant-mbedtls wpa-supplicant-openssl wpa-supplicant-wolfssl wpa-supplicant-mesh-openssl wpa-supplicant-mesh-wolfssl firewall; do");
+  L.push("for p in "+workflowVariantExcludes(s).join(" ")+"; do");
   L.push("  sed -i \"s/^CONFIG_PACKAGE_${p}=y/# CONFIG_PACKAGE_${p} is not set/\" .config");
   L.push("  sed -i \"s/^CONFIG_DEFAULT_${p}=y/# CONFIG_DEFAULT_${p} is not set/\" .config");
   L.push("done");
@@ -1759,16 +2733,33 @@ function localBuildScript(s){
   L.push("done");
   L.push("make defconfig");
   L.push("grep -E '^CONFIG_PACKAGE_(libustream-[a-z]+|odhcpd[a-z-]*|wpad[a-z-]*|dnsmasq[a-z-]*)=y' .config || true");
+  L.push("fail=0");
+  L.push("for p in "+workflowVariantExcludes(s).join(" ")+"; do grep -q \"^CONFIG_PACKAGE_${p}=y\" .config && { echo \"错误: 变体 $p 被依赖重新拉入, 与必选完整版冲突 (多半是已选/默认包依赖它, 如 ipv6helper 拉 odhcpd-ipv6only)\"; grep -nE \"ipv6helper|$p\" ../config.fragment || true; fail=1; }; done");
+  L.push("[ \"$fail\" = 0 ] || exit 1");
+  L.push("echo '=== 已选包存活校验 ==='");
+  L.push("missing=\"\"");
+  L.push("for p in $(grep -oE '^CONFIG_PACKAGE_[A-Za-z0-9_+.-]+=y' ../config.fragment | sed 's/^CONFIG_PACKAGE_//;s/=y$//' | sort -u); do");
+  L.push("  case \" "+workflowVariantExcludes(s).join(" ")+" \" in *\" $p \"*) continue;; esac");
+  L.push("  grep -q \"^CONFIG_PACKAGE_${p}=y\" .config || missing=\"$missing $p\"");
+  L.push("done");
+  L.push("if [ -n \"$missing\" ]; then echo \"错误: 以下已选包在 defconfig 后消失 (源里没有或依赖不满足):$missing\"; for p in $missing; do echo \"--- $p 的 Makefile 依赖 ---\"; find package feeds -maxdepth 5 -path \"*/$p/Makefile\" 2>/dev/null | head -n 3 | while read f; do echo \"$f:\"; grep -E 'DEPENDS' \"$f\" || true; done; done; exit 1; fi");
+  L.push("echo '已选包存活校验通过'");
   L.push("echo '=== 下载源码包 ==='");
-  L.push("make download -j8");
-  L.push("echo \"=== 编译 make -j$(nproc) (ccache 已启用) ===\"");
+  L.push("for i in 1 2 3; do make download -j8 && break; [ \"$i\" = 3 ] && { echo '错误: make download 重试 3 次仍失败'; exit 1; }; echo \"下载失败, 15 秒后重试 ($i/3)...\"; sleep 15; done");
+  L.push("echo \"=== 编译 make -j$(nproc) ===\"");
   L.push("if ! make -j$(nproc) 2>&1 | tee ../compile.log; then");
   L.push("  echo '并行编译失败, 单线程重跑定位报错包...'");
   L.push("  make -j1 V=s 2>&1 | tee -a ../compile.log");
   L.push("fi");
-  L.push("mkdir -p ../output");
-  L.push("find bin/targets -type f \\( -name '*.img*' -o -name '*.bin' -o -name '*.tar*' -o -name 'sha256sums' \\) -exec cp -v {} ../output/ \\;");
-  L.push("echo '=== 完成! 固件在 ../output/ ==='; ls -lh ../output/");
+  L.push("rm -rf ../output; mkdir -p ../output  # 清旧固件, 防旧镜像误判成功");
+  L.push("find bin/targets -type f \\( -name '*.img' -o -name '*.img.gz' -o -name '*.bin' -o -name '*.itb' -o -name '*.tar' -o -name '*.tar.gz' -o -name '*.manifest' -o -name 'sha256sums' \\) -print0 | while IFS= read -r -d '' f; do rel=\"${f#bin/targets/}\"; mkdir -p \"../output/$(dirname \"$rel\")\"; cp -v \"$f\" \"../output/$rel\"; done");
+  L.push("images=$(find ../output -type f \\( -name '*.img' -o -name '*.img.gz' -o -name '*.bin' -o -name '*.itb' -o -name '*.tar' -o -name '*.tar.gz' \\) | wc -l)");
+  L.push("if [ \"$images\" -eq 0 ]; then echo '错误: output/ 里没有固件镜像 (manifest/sha256sums 不算), 编译其实失败了, 看 ../compile.log 最后的报错'; exit 1; fi");
+  L.push("mkdir -p ../output-imagebuilder ../output-packages");
+  L.push("find bin/targets -type f -name '*imagebuilder*' -exec cp -v {} ../output-imagebuilder/ \\; || true");
+  L.push("[ -d bin/packages ] && cp -a bin/packages/. ../output-packages/ || true");
+  L.push("ccache --show-stats 2>/dev/null | head -n 20 || true");
+  L.push("echo '=== 完成! 固件在 ../output/, ImageBuilder 在 ../output-imagebuilder/, 插件包在 ../output-packages/ ==='; ls -lh ../output/");
   return L.join("\n")+"\n";
 }
 function localBuildFiles(s){
@@ -1777,7 +2768,7 @@ function localBuildFiles(s){
     return f.path.indexOf(".github/")!==0 && f.path.indexOf("configs/")!==0;
   });
   files.push({path:"build-local.sh",text:localBuildScript(s)});
-  files.push({path:"xwrt-local-setup.ps1",text:"# XWRT one-click local build setup (Win10 LTSC 2021 / Win11)\n# Double-click the .bat next to this file. Run it again after any reboot.\n$ErrorActionPreference = \"Continue\"\n$here = Split-Path -Parent $MyInvocation.MyCommand.Path\nWrite-Host \"=== XWRT local build one-click ===\" -ForegroundColor Cyan\n\n# 0. If only the exported zip is here (not extracted), unzip it first\nif (-not (Test-Path (Join-Path $here \"config.fragment\"))) {\n    $zip = Get-ChildItem $here -Filter \"xwrt-*-local-build.zip\" | Select-Object -First 1\n    if ($zip) {\n        Write-Host \"Found $($zip.Name), extracting...\" -ForegroundColor Cyan\n        Expand-Archive $zip.FullName -DestinationPath $here -Force\n    }\n}\n\n# 1. Check WSL\n$wslOk = $false\ntry { wsl --status *> $null; if ($LASTEXITCODE -eq 0) { $wslOk = $true } } catch {}\n$distros = \"\"\ntry { $distros = (wsl -l -q) -join \" \" } catch {}\nif (-not $wslOk -or $distros -notmatch \"Ubuntu\") {\n    Write-Host \"WSL2/Ubuntu not found, installing Ubuntu-24.04 (needs admin + reboot)...\" -ForegroundColor Yellow\n    Start-Process powershell -Verb RunAs -Wait -ArgumentList \"-NoProfile -Command wsl --install -d Ubuntu-24.04\"\n    Write-Host \"Install started. REBOOT the PC, open Ubuntu once to set username/password, then double-click the .bat again.\" -ForegroundColor Yellow\n    pause; exit\n}\n$distro = \"Ubuntu-24.04\"\nif ($distros -notmatch \"Ubuntu-24.04\") { $distro = \"Ubuntu\" }\nWrite-Host \"Using distro: $distro\"\n\n# 2. Convert this folder to a WSL path\n$drive = $here.Substring(0,1).ToLower()\n$rest = $here.Substring(2).Replace(\"\\\",\"/\")\n$wslHere = \"/mnt/$drive$rest\"\nWrite-Host \"Package folder in WSL: $wslHere\"\n\n# 3. Install build dependencies (first time only, apt skips installed ones)\nWrite-Host \"=== Installing build dependencies (sudo password may be asked) ===\" -ForegroundColor Cyan\nwsl -d $distro -- bash -lc \"sudo apt update && sudo apt install -y build-essential clang flex bison g++ gawk gcc-multilib gettext git libncurses-dev libssl-dev python3 rsync unzip zlib1g-dev file wget curl ccache\"\n\n# 4. Copy package into WSL home (keep existing openwrt/ source + ccache)\nWrite-Host \"=== Copying package to ~/xwrt-local ===\" -ForegroundColor Cyan\nwsl -d $distro -- bash -lc \"mkdir -p ~/xwrt-local && cp -r '$wslHere/config.fragment' '$wslHere/diy-part1.sh' '$wslHere/diy-part2.sh' '$wslHere/diy.sh' '$wslHere/build-local.sh' ~/xwrt-local/ 2>/dev/null; cp -r '$wslHere/files' ~/xwrt-local/ 2>/dev/null; ls ~/xwrt-local\"\n\n# 5. Build\nWrite-Host \"=== Starting build (first all-select build: 40-80 min) ===\" -ForegroundColor Cyan\nwsl -d $distro -- bash -lc \"cd ~/xwrt-local && bash build-local.sh\"\nWrite-Host \"=== Done. Firmware: \\\\wsl`$\\\\$distro\\\\home\\\\<your-user>\\\\xwrt-local\\\\output ===\" -ForegroundColor Green\npause\n"});
+  files.push({path:"xwrt-local-setup.ps1",text:"# XWRT one-click local build setup (Win10 LTSC 2021 / Win11)\n# Double-click the .bat next to this file. Run it again after any reboot.\n$ErrorActionPreference = \"Continue\"\n$here = Split-Path -Parent $MyInvocation.MyCommand.Path\nWrite-Host \"=== XWRT local build one-click ===\" -ForegroundColor Cyan\n\n# 0. If only the exported zip is here (not extracted), unzip it first\nif (-not (Test-Path (Join-Path $here \"config.fragment\"))) {\n    $zip = Get-ChildItem $here -Filter \"xwrt-*-local-build.zip\" | Select-Object -First 1\n    if ($zip) {\n        Write-Host \"Found $($zip.Name), extracting...\" -ForegroundColor Cyan\n        Expand-Archive $zip.FullName -DestinationPath $here -Force\n    }\n}\n\n# 1. Check WSL\n$wslOk = $false\ntry { wsl --status *> $null; if ($LASTEXITCODE -eq 0) { $wslOk = $true } } catch {}\n$distros = \"\"\ntry { $distros = (wsl -l -q) -join \" \" } catch {}\nif (-not $wslOk -or $distros -notmatch \"Ubuntu\") {\n    Write-Host \"WSL2/Ubuntu not found, installing Ubuntu-24.04 (needs admin + reboot)...\" -ForegroundColor Yellow\n    Start-Process powershell -Verb RunAs -Wait -ArgumentList \"-NoProfile -Command wsl --install -d Ubuntu-24.04\"\n    Write-Host \"Install started. REBOOT the PC, open Ubuntu once to set username/password, then double-click the .bat again.\" -ForegroundColor Yellow\n    pause; exit\n}\n$distro = \"Ubuntu-24.04\"\nif ($distros -notmatch \"Ubuntu-24.04\") { $distro = \"Ubuntu\" }\nWrite-Host \"Using distro: $distro\"\n\n# 2. Convert this folder to a WSL path\n$drive = $here.Substring(0,1).ToLower()\n$rest = $here.Substring(2).Replace(\"\\\",\"/\")\n$wslHere = \"/mnt/$drive$rest\"\nWrite-Host \"Package folder in WSL: $wslHere\"\n\n# 3. Install build dependencies (first time only, apt skips installed ones)\nWrite-Host \"=== Installing build dependencies (sudo password may be asked) ===\" -ForegroundColor Cyan\nwsl -d $distro -- bash -lc \"sudo apt update && sudo apt install -y "+BUILD_DEPS+"\"\n\n# 4. Copy package into WSL home (keep existing openwrt/ source + ccache)\nWrite-Host \"=== Copying package to ~/xwrt-local ===\" -ForegroundColor Cyan\nwsl -d $distro -- bash -lc \"mkdir -p ~/xwrt-local && cp -r '$wslHere/config.fragment' '$wslHere/diy-part1.sh' '$wslHere/diy-part2.sh' '$wslHere/diy.sh' '$wslHere/build-local.sh' ~/xwrt-local/ 2>/dev/null; cp -r '$wslHere/files' ~/xwrt-local/ 2>/dev/null; ls ~/xwrt-local\"\n\n# 5. Build\nWrite-Host \"=== Starting build (first all-select build: 40-80 min) ===\" -ForegroundColor Cyan\nwsl -d $distro -- bash -lc \"cd ~/xwrt-local && bash build-local.sh\"\nWrite-Host \"=== Done. Firmware: \\\\wsl`$\\\\$distro\\\\home\\\\<your-user>\\\\xwrt-local\\\\output ===\" -ForegroundColor Green\npause\n"});
   files.push({path:"一键本地编译.bat",text:"@echo off\r\npowershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0xwrt-local-setup.ps1\"\r\npause\r\n"});
   files.push({path:"本地编译说明.txt",text:[
     "XWRT 本地编译包使用说明 (Win10 LTSC + WSL2)",
@@ -1786,7 +2777,7 @@ function localBuildFiles(s){
     "1. 管理员身份打开 PowerShell, 运行: wsl --install -d Ubuntu-24.04",
     "2. 重启电脑, 打开 Ubuntu, 设置用户名和密码",
     "3. 在 Ubuntu 里装编译依赖 (整行复制):",
-    "   sudo apt update && sudo apt install -y build-essential clang flex bison g++ gawk gcc-multilib gettext git libncurses-dev libssl-dev python3 rsync unzip zlib1g-dev file wget curl ccache",
+    "   sudo apt update && sudo apt install -y "+BUILD_DEPS+"",
     "",
     "二、放入编译包",
     "1. 把本 zip 解压到 D:\\xwrt-local (或任意盘)",
@@ -1842,7 +2833,7 @@ function repoFiles(s){
     {path:"README.md",text:g.readme.text},
     {path:"build-inputs.json",text:JSON.stringify({device:state.device,
       plugins:selectedPlugins().map(function(p){return p.id;}),
-      source:s.source},null,2)+"\n"}
+      source:s.source,source_commit:s.sourcecommit||""},null,2)+"\n"}
   ];
   /* 各设备的默认预设种子配置（x86/N1 带 rootfs 分区大小），始终随仓库包同步 */
   files=files.concat(seedConfigFiles(s));
@@ -1894,10 +2885,8 @@ function validate(s){
   if(proxies.length>1)warnings.push("同时选了 "+proxies.length+" 个代理插件（"+proxies.map(function(p){return p.name;}).join(" + ")+"，合计约 "+proxies.reduce(function(a,p){return a+p.size;},0).toFixed(0)+"MB），功能重叠且占空间、易互相抢 DNS/端口，一般只留一个（如 OpenClash 或 Nikki/Momo 其一）");
   if(state.plugins.qos&&state.plugins.sqm)warnings.push("传统 QoS 与 SQM 重叠，一般二选一，优先 SQM");
   if(state.plugins.adblock&&state.plugins.adguardhome)warnings.push("Adblock 与 AdGuard Home 都是广告过滤，二选一即可");
-  if(state.plugins["usb-printer"]&&state.plugins.p910nd)warnings.push("usb-printer 与 p910nd 都是打印共享，二选一即可");
   if(state.plugins.ksmbd&&state.plugins.samba4)warnings.push("ksmbd 与 Samba4 都是 SMB 共享，二选一即可");
   if(state.plugins.turboacc&&state.plugins.sqm)warnings.push("Turbo ACC 与 SQM 原理冲突，一般二选一");
-  if(state.plugins.pushbot&&state.plugins.wechatpush)warnings.push("PushBot 与微信推送同源互斥，生成配置时将自动保留 PushBot、排除微信推送");
   if(state.plugins.dockerman&&state.plugins["dockerman-js"])warnings.push("Dockerman 普通版与 JS 版同源互斥，生成配置时将自动保留普通版、排除 JS 版");
   if(s.ipv6mode==="native"&&(s.mode==="side"||s.mode==="ap"))warnings.push("原生 IPv6 模式需要上游委派前缀；旁路由/AP 场景上游常只给一个 /64，若 LAN 设备拿不到公网 IPv6，改用智能自动检测或中继 Relay 模式");
   if(s.ipv6mode==="relay"&&s.mode==="router"&&s.wanproto==="pppoe")warnings.push("中继 Relay 多用于二级路由；本机直接 PPPoE 拨号做主路由时，智能自动检测或原生模式通常更合适（运营商一般会委派前缀）");
@@ -1907,6 +2896,16 @@ function validate(s){
   if(state.plugins.daed)warnings.push("daed 需要内核 eBPF 支持，ImmortalWrt/LEDE 需确认已开启，编译或运行失败时先取消它排查");
   if(state.plugins.turboacc&&state.plugins.sqm)warnings.push("Turbo ACC 流量卸载与 SQM QoS 原理冲突，一般二选一：要低延迟留 SQM，要跑满带宽留 Turbo ACC");
   if(state.plugins["kucat-config"]&&!state.plugins["theme-kucat"])warnings.push("已勾 KuCat 主题配置但没勾 KuCat 主题，配置插件不会生效");
+  PLUGINS.forEach(function(pp){if(state.plugins[pp.id]&&noSource(pp,s)){
+    warnings.push("「"+pp.name+"」在当前源码无可用源，生成配置时已跳过、不会编入固件（不是静默丢失）；不需要就取消勾选");}});
+  if(s.sourcecommit&&!/^[0-9a-fA-F]{7,40}$/.test(s.sourcecommit))
+    errors.push("源码 commit 应留空或填 7-40 位十六进制");
+  if(s.extrapkgs)s.extrapkgs.split(/\n/).map(function(x){return x.trim();}).filter(Boolean)
+    .forEach(function(x){if(!/^[A-Za-z0-9][A-Za-z0-9_+.-]*$/.test(x))
+      errors.push("额外包名格式不对："+x);});
+  if(rootfsAdjustable(d))warnings.push("改 rootfs 分区大小后 sysupgrade 会重分同盘分区、overlay 配置可能丢失，刷机/升级前先备份配置");
+  if(PLUGIN_OF_THEME[s.theme]&&!state.plugins[PLUGIN_OF_THEME[s.theme]])
+    warnings.push("默认主题选了 "+s.theme+" 但没勾对应主题插件，首次启动会自动回落 bootstrap 主题；想用该主题请勾上主题插件");
   if(state.plugins.samba4&&state.plugins.ksmbd)warnings.push("Samba4 与 ksmbd 都是 SMB 文件共享，二选一即可：16MB 设备留 ksmbd，大存储设备可留 Samba4");
   if(d.id==="xunlei-timecloud"){
     if(s.mode==="router"||s.wanproto==="pppoe"||s.wanproto==="static")warnings.push("迅雷下载宝只有一个网口、没有无线，不能单独分 WAN/LAN 做主路由；建议用「迅雷下载宝 下载机/NAS」预设（旁路由模式、静态 IP 接主路由 LAN，或改 DHCP 客户端自动获取地址）");
@@ -1992,6 +2991,7 @@ function renderPlugins(){
           +(p.required?'<span class="tag must">⚠ 必选 · 已锁定</span>':"")
           +((conflictPartner(p.id)&&state.plugins[conflictPartner(p.id)])?'<span class="tag must">与已选插件互斥 · 优先选已勾选的那个</span>':"")
           +(p.third?'<span class="tag third">第三方源</span>':"")
+          +(PROXY_CORES.indexOf(p.id)>=0?'<span class="tag">代理单选</span>':"")
           +'<span class="tag fit">'+esc(p.fit)+'</span>' 
           +(p.size>=9?'<span class="tag heavy">体积大</span>':"")
           +"</div></span></label>";
@@ -2034,7 +3034,7 @@ function refresh(){
   var adj=rootfsAdjustable(d);
   $("f_rootfs").disabled=!adj;
   $("rootfsNote").textContent=adj
-    ?"overlay 可用空间约等于 rootfs 分区减去固件本体；装 iStore / 易有云等大插件建议 1024MB 以上。"+d.name+" 可调，生成 .config 时写入 CONFIG_TARGET_ROOTFS_PARTSIZE="+s.rootfs+"。"
+    ?"overlay 可用空间约等于 rootfs 分区减去固件本体；装 iStore / 易有云等大插件建议 1024MB 以上。⚠ 改大小后 sysupgrade 会重分同盘分区、overlay 配置可能丢失，先备份。"+d.name+" 可调，写入 CONFIG_TARGET_ROOTFS_PARTSIZE="+s.rootfs+"。"
     :d.name+" 闪存固定（"+d.flash+"MB），overlay 大小由固件体积决定，此选项已禁用、不写入 .config；想多留 overlay 空间只能精简插件。";
   return{settings:s,validation:v};
 }
@@ -2043,8 +3043,7 @@ function refresh(){
    分类全选/导入时按此表保留前者。仅限真冲突，功能重叠但能同装的
    （代理多开、QoS/SQM、Samba4/ksmbd 等）不在此列，仍只给警告。 */
 var PLUGIN_CONFLICTS=[
- ["dockerman","dockerman-js","Dockerman 普通版与 JS 版同源，文件冲突"],
- ["pushbot","wechatpush","PushBot 与微信推送同源，文件冲突"]
+ ["dockerman","dockerman-js","Dockerman 普通版与 JS 版同源，文件冲突"]
 ];
 function conflictPartner(id){
   for(var i=0;i<PLUGIN_CONFLICTS.length;i++){
@@ -2053,10 +3052,17 @@ function conflictPartner(id){
   }
   return null;
 }
+/* 代理核心单选组 (借鉴 openwrt.ai): 手动勾一个自动取消其余, 防多代理
+   抢 DNS/端口。预设/导入是显式清单不归一化 (对照版多代理保持原样),
+   只在手动勾选时生效; 默认预设只有 OpenClash 不受影响。 */
+var PROXY_CORES=["openclash","passwall","passwall2","ssrplus","vssr","clash","homeproxy","momo","nikki","daed"];
+var PLUGIN_LINKS={"usb-printer":"p910nd","p910nd":"usb-printer","theme-argon":"argon-config","argon-config":"theme-argon","theme-kucat":"kucat-config","kucat-config":"theme-kucat"}; /* 必须同装同取消 */
 function setPlugin(id,on){
   var p=PLUGINS.filter(function(x){return x.id===id;})[0];
   if(p&&p.required)on=true; /* 必选插件锁定，不可取消 */
   state.plugins[id]=on;
+  if(on&&PROXY_CORES.indexOf(id)>=0)PROXY_CORES.forEach(function(x){if(x!==id)state.plugins[x]=false;});
+  if(PLUGIN_LINKS[id])state.plugins[PLUGIN_LINKS[id]]=on;
   if(on){var cp=conflictPartner(id);if(cp)state.plugins[cp]=false;}
   if(on&&THEME_OF[id]){
     $("f_theme").value=THEME_OF[id];
@@ -2076,6 +3082,9 @@ function syncKucatConfig(){
 
 /* ---------- 预设 ---------- */
 var PRESETS=[
+ {name:"我的自选方案（84 插件）",device:"x86_64",plugins:["luci", "luci-ssl", "luci-i18n-zh-cn", "dnsmasq-full", "firewall4", "odhcpd", "odhcp6c", "wpad", "ca-bundle", "curl", "uhttpd", "istore", "alist", "firewall-app", "oui", "package-manager", "poweroff", "softethervpn", "uhttpd-app", "ttyd", "autoreboot", "filetransfer", "diskman", "bandwidthd", "netspeedtest", "syncdial", "watchcat", "ramfree", "htop", "sftp", "netdata", "partexp", "advanced", "attendedsysupgrade", "vlmcsd", "ddns-go", "lucky", "cups", "theme-kucat", "kucat-config", "theme-argon", "argon-config", "theme-design", "theme-bootstrap", "theme-material", "openclash", "adguardhome", "smartdns", "mosdns", "ddns", "upnp", "frpc", "zerotier", "tailscale", "dockerman", "samba4", "aria2", "qbittorrent", "hdidle", "openlist", "nfs", "wireguard", "wireguard-app", "openvpn", "ipsec", "openvpn-server", "easytier", "sqm", "mwan3", "nlbwmon", "banip", "wol", "udpxy", "igmpproxy", "arpbind", "onliner", "iptvhelper", "eqos", "timecontrol", "aliyundrive-fuse", "aliyundrive-webdav", "linkease", "transmission", "amule", "cifs-mount", "mentohust", "oaf", "gecoosac", "ddnsto", "nps", "frps", "omcproxy", "diag-core", "n2n", "softether"],
+  settings:{mode:"router",hostname:"XWRT",lanip:"192.168.2.1",gateway:"",dns:"",dhcp:true,
+    wanproto:"static",wanip:"192.168.5.4",wanmask:"255.255.255.0",wangateway:"192.168.5.1",wandns:"192.168.5.1",theme:"kucat",rootfs:"2048",ssid24:"K2P",ssid5:"K2P_5G",wifienabled:true,ipv6mode:"auto"}},
  {name:"K2P AP（默认）",device:"k2p",plugins:["theme-kucat","ttyd","autoreboot"],
   settings:{mode:"ap",hostname:"XWRT",lanip:"192.168.2.2",gateway:"192.168.2.1",dns:"192.168.2.1",
     dhcp:false,wanproto:"none",ssid24:"K2P",ssid5:"K2P_5G",theme:"kucat",wifienabled:true,ipv6mode:"auto"}},
@@ -2112,10 +3121,16 @@ function renderPresets(){
     return '<button type="button" class="btn" data-preset="'+i+'">'+esc(p.name)+"</button>";
   }).join("");
 }
+var DEFAULT_SETTINGS=null; /* 页面初始默认值, 切预设/导入前先重置防残留 */
+function resetSettingsToDefault(){
+  if(!DEFAULT_SETTINGS)DEFAULT_SETTINGS=readSettings();
+  applySettings(DEFAULT_SETTINGS);
+}
 function applyPreset(i){
   var p=PRESETS[i];
   state.device=p.device;
   PLUGINS.forEach(function(pl){state.plugins[pl.id]=!!pl.required||p.plugins.indexOf(pl.id)>=0;});
+  resetSettingsToDefault(); /* 清旧密码/SSID/OpenClash 设置等预设外字段 */
   applySettings(p.settings);
   syncKucatConfig();
   refresh();
@@ -2149,7 +3164,7 @@ function ghFetch(url,opts){
         if(r.status===401)msg="Token 无效或已过期";
         if(r.status===403)msg="权限不足或触发限流："+msg;
         if(r.status===404)msg="找不到仓库或文件，请确认仓库名、分支和 workflow 文件名，且仓库包已上传（Token 没授权这个仓库时 GitHub 也会报 404）";
-        if(r.status===422&&/Unexpected inputs/i.test(msg))msg="触发参数被拒绝（422）："+msg+"。这是仓库里的 workflow 还是旧版、没声明页面发送的 inputs（device / source_repo / source_branch / payload_b64）。点「检查仓库」可一键把 workflow 更新为本页版本，不用重新上传整个仓库包";
+        if(r.status===422&&/Unexpected inputs/i.test(msg))msg="触发参数被拒绝（422）："+msg+"。这是仓库里的 workflow 还是旧版、没声明页面发送的 inputs（device / source_repo / source_branch / source_commit / payload_b64）。点「检查仓库」可一键把 workflow 更新为本页版本，不用重新上传整个仓库包";
         var err=new Error(msg);err.status=r.status;throw err;
       }
       return{status:r.status,data:data};
@@ -2185,14 +3200,14 @@ function missingWorkflowInputs(text){
    报 couldn't find remote ref <sha>，运行几十秒就失败），或缺 v4 的编译
    诊断（失败自动 make -j1 V=s 单线程重跑、无论成败上传日志尾部+.config；
    v3 及更早版本编译失败时 Artifacts 是空的，看不到哪个包报错）。
-   任一存在都应把仓库 workflow 更新为本页版本（v6）。 */
+   任一存在都应把仓库 workflow 更新为本页版本（workflow v34）。 */
 function workflowProblems(text){
   var t=String(text||""),problems=[],missing=missingWorkflowInputs(t);
   if(missing.length)problems.push("缺少 inputs："+missing.join("、")+"（触发会报 422 Unexpected inputs）");
   if(t.indexOf("ref: ${{ github.ref_name }}")<0)
     problems.push("checkout 还是旧写法（按 commit SHA 拉取，会报 couldn't find remote ref）");
-  if(t.indexOf("XWRT workflow v10")<0||t.indexOf("px5g-standalone")<0||t.indexOf("compile-tail-500.log")<0||t.indexOf("make -j1 V=s")<0||t.indexOf("变体排雷")<0)
-    problems.push("缺 v5 变体排雷/编译诊断（旧版会在打包阶段才因变体冲突失败、且失败时没有日志可看）");
+  if(t.indexOf("XWRT workflow v34")<0||t.indexOf("tailscale file-clash fix")<0||t.indexOf("python installer fix")<0||t.indexOf("distutils-precedence.pth")<0||t.indexOf("apk build-dir pin")<0||t.indexOf("cups apk version fix")<0||t.indexOf("full apk/autogen audit")<0||t.indexOf("cachewrtbuild")<0||t.indexOf("/mnt/workdir")<0||t.indexOf("swapoff")<0||t.indexOf("$GITHUB_WORKSPACE/build")<0||t.indexOf("../"+"build/")>=0||t.indexOf("file:*)")<0||t.indexOf("gunzip")<0||t.indexOf("No firmware image collected")<0||t.indexOf("inputs.source_commit")<0||t.indexOf("xwrt-imagebuilder")<0||t.indexOf("package/mosdns")<0||t.indexOf("actions/cache/restore@v6")<0||t.indexOf("已选包存活校验")<0||t.indexOf("px5g-standalone")<0||t.indexOf("compile-tail-1000.log")<0||t.indexOf("make -j1 V=s")<0||t.indexOf("变体排雷")<0||t.indexOf("apply-config.log")<0||t.indexOf("bin/targets does not exist")<0)
+    problems.push("缺 workflow v34 的 tailscale 文件冲突修复（luci-app-tailscale 与 tailscale 本体同装 etc/config+etc/init.d，package/install 覆盖报错）与 python installer 修复（setuptools distutils-precedence.pth 已存在导致 -m installer 失败）与 apk build-dir 钉住（cups 解压目录 cups-2.3.3op2）与全量 apk/autogen 审计、cups apk 版本修复、/mnt 大盘克隆/swapoff/toolchain 缓存/payload 压缩/存活校验/真镜像收集/mosdns 去重/变体排雷/编译诊断（旧版全选容易磁盘满、每轮冷编 toolchain、缺包静默、失败也可能显示 Success 却没有固件）");
   return{missing:missing,problems:problems};
 }
 /* 读取仓库里的 workflow 文件；不存在返回 null，其他错误照常抛出 */
@@ -2238,7 +3253,7 @@ function workflowUpdateHint(e){
 function pushWorkflowFile(existing,retried){
   var text=genWorkflow(readSettings());
   if(retried&&existing&&existing.text===text)return Promise.resolve({alreadyUpdated:true});
-  var body={message:"Update XWRT workflow to v5 (inputs: "+WORKFLOW_INPUTS.join(", ")+"; checkout by branch; compile diagnostics)",
+  var body={message:"Update XWRT workflow to v33 (inputs: "+WORKFLOW_INPUTS.join(", ")+"; checkout by branch; compile diagnostics)",
     content:b64utf8(text),
     branch:$("g_branch").value.trim()||"main"};
   if(existing&&existing.sha)body.sha=existing.sha;
@@ -2339,7 +3354,7 @@ function bindWorkflowButtons(afterFix){
     ghStatus("正在把新版 workflow 写入仓库…");
     fetchWorkflowFile().then(function(existing){return pushWorkflowFile(existing);})
       .then(function(){
-        ghStatus('<b style="color:var(--ok)">仓库 workflow 已更新为本页版本（v6）</b>（inputs：'+WORKFLOW_INPUTS.join(" / ")+"，checkout 按分支拉取，失败自动单线程重跑并上传诊断日志）。现在点「开始编译」即可。");
+        ghStatus('<b style="color:var(--ok)">仓库 workflow 已更新为本页版本（workflow v34）</b>（inputs：'+WORKFLOW_INPUTS.join(" / ")+"，checkout 按分支拉取，失败自动单线程重跑并上传诊断日志）。现在点「开始编译」即可。");
         if(afterFix)afterFix();
       }).catch(function(e){
         ghStatus("一键更新失败："+esc(e.message)
@@ -2358,7 +3373,7 @@ function ensureWorkflow(){
       :{missing:WORKFLOW_INPUTS.slice(),problems:["仓库里还没有 workflow 文件"]};
     if(!chk.problems.length)return{updated:false};
     ghStatus("检测到仓库里的 workflow 是旧版：<b>"+esc(chk.problems.join("；"))
-      +"</b>。正在自动更新为本页版本（v6）…");
+      +"</b>。正在自动更新为本页版本（workflow v34）…");
     return pushWorkflowFile(existing).then(function(){return{updated:true,missing:chk.missing,problems:chk.problems};},
       function(e){e.fixable=true;e.missing=chk.missing;e.problems=chk.problems;throw e;});
   }).catch(function(e){
@@ -2373,7 +3388,7 @@ function testRepo(){
     var d=r.data;
     var head="仓库 <b>"+esc(d.full_name)+"</b> 可访问，默认分支 "+esc(d.default_branch)+"，"
       +(d.private?'<b style="color:var(--ok)">Private 私有仓库，可以放心编译</b>'
-                 :'<b style="color:var(--bad)">警告：这是公开仓库！含密码的配置不要上传，请先改为 Private</b>');
+                 :'<b style="color:var(--ok)">公开仓库：可以编干净固件</b><b style="color:var(--bad)">，但密码/订阅必须留空、不要勾选发送密码、不要点「仅同步设置到仓库」</b>');
     return fetchWorkflowFile().then(function(existing){
       if(!existing){
         return head+"<br><b style=\"color:var(--bad)\">仓库里还没有 "+esc(workflowPath())+"</b>，点下面按钮直接写入本页版本，或上传完整仓库包。"+workflowFixButtons();
@@ -2381,9 +3396,9 @@ function testRepo(){
       var chk=workflowProblems(existing.text);
       if(chk.problems.length){
         return head+"<br><b style=\"color:var(--bad)\">仓库里的 workflow 是旧版</b>：<b>"
-          +esc(chk.problems.join("；"))+"</b>。点「开始编译」时页面会自动更新为本页版本（v6），也可以现在一键更新。"+workflowFixButtons();
+          +esc(chk.problems.join("；"))+"</b>。点「开始编译」时页面会自动更新为本页版本（workflow v34），也可以现在一键更新。"+workflowFixButtons();
       }
-      return head+"<br><b style=\"color:var(--ok)\">workflow 版本正确（v6）</b>，已声明全部 inputs（"
+      return head+"<br><b style=\"color:var(--ok)\">workflow 版本正确（workflow v34）</b>，已声明全部 inputs（"
         +WORKFLOW_INPUTS.join(" / ")+"），checkout 按分支拉取，编译失败会自动单线程重跑并上传诊断日志，可以直接点「开始编译」。";
     }).catch(function(e){
       return head+"<br>workflow 文件读取失败："+esc(e.message)+"（确认分支和 workflow 文件名无误、Token 有 Contents 读取权限）";
@@ -2396,14 +3411,42 @@ function testRepo(){
     });
   }).catch(function(e){ghStatus("检查失败："+esc(e.message));});
 }
+function setBuildBusy(busy){
+  var b=$("btnBuild");if(!b)return;
+  b.disabled=!!busy;b.textContent=busy?"编译跟踪中…":"开始编译";
+}
+/* 页面里已填的敏感字段清单 (只列名称, 不显示内容) */
+function sensitiveFieldNames(s){
+  var out=[];
+  if(s.wifikey)out.push("Wi-Fi 密码");
+  if(s.rootpass)out.push("root 密码");
+  if(s.pppoepass)out.push("宽带密码");
+  if(s.openclashyaml)out.push("OpenClash 设置/订阅");
+  if(s.sshkey)out.push("SSH 公钥");
+  if(s.embedscript)out.push("预埋脚本");
+  if(s.custom||s.fwcustom)out.push("自定义命令");
+  return out;
+}
 function startBuild(){
+  if($("btnBuild").disabled)return; /* 防连点重复触发 */
   if(!ghCheckInputs(true))return;
+  setBuildBusy(true);
   var r=refresh(),s=r.settings,v=r.validation;
-  if(v.errors.length){ghStatus("配置还有问题，先修正左侧红色提示再编译。");$("sec-summary").scrollIntoView({behavior:"smooth"});return;}
-  if(v.over&&!$("f_override").checked){ghStatus("预估体积超过设备容量。精简插件，或在摘要区勾选「体积可能超限，我仍要继续」。");return;}
+  if(v.errors.length){setBuildBusy(false);ghStatus("配置还有问题，先修正左侧红色提示再编译。");$("sec-summary").scrollIntoView({behavior:"smooth"});return;}
+  if(v.over&&!$("f_override").checked){setBuildBusy(false);ghStatus("预估体积超过设备容量。精简插件，或在摘要区勾选「体积可能超限，我仍要继续」。");return;}
   var sendSecrets=$("g_sendsecrets").checked;
+  var sensNames=sensitiveFieldNames(s);
+  if(sendSecrets&&sensNames.length){
+    var okSend=window.confirm("你勾选了发送敏感设置（"+sensNames.join("、")+"）。\n\n"
+      +"如果目标仓库是公开仓，Actions 日志和固件产物登录 GitHub 的人都能看、能下载，等于把密码/订阅发出去——页面会在触发前查仓库可见性，公开仓直接拦截。\n\n"
+      +"公开仓正确做法：取消勾选「发送密码」、清空密码/订阅字段，编干净固件后本地再设置。\n\n"
+      +"确认目标是私有仓库并继续发送？点「取消」回去清空。");
+    if(!okSend){setBuildBusy(false);ghStatus("已取消触发。请清空密码/订阅字段并取消勾选「发送密码」后，再编公开仓干净固件。");return;}
+  }
   var eff=Object.assign({},s);
-  if(!sendSecrets){eff.wifikey="";eff.rootpass="";eff.pppoepass="";}
+  if(!sendSecrets){eff.wifikey="";eff.rootpass="";eff.pppoepass="";
+    eff.openclashyaml="";eff.sshkey="";eff.embedscript="";
+    eff.custom="";eff.fwcustom="";}
   var g=genAll(eff),src=s.source.split("|");
   var extra={"www/luci-static/brand/logo.svg":XWRT_LOGO_SVG,"www/favicon.svg":XWRT_LOGO_SVG};
   if(eff.ipv6mode==="auto"){
@@ -2414,41 +3457,72 @@ function startBuild(){
   if(eff.xwrtmenu)extra["usr/bin/xwrt-menu"]=XWRT_MENU;
   if(eff.openclashyaml)extra["etc/config/openclash"]=eff.openclashyaml;
   if(eff.embedscript)extra["root/"+embedName(eff)]=eff.embedscript;
-  var payload={device:state.device,source_repo:src[0],source_branch:src[1],
+  var payload={device:state.device,source_repo:src[0],source_branch:src[1],source_commit:s.sourcecommit||"",
     secrets:sendSecrets?[s.wifikey,s.rootpass,s.pppoepass].filter(Boolean):[],
     files:{config:g.config.text,diy:g.diy.text,diy_part1:g.diy1.text,diy_part2:g.diy2.text,init:g.init.text,
       extra:extra}};
-  var payloadB64=b64utf8(JSON.stringify(payload));
-  if(payloadB64.length>60000){ghStatus("配置内容过大，无法通过触发参数发送。请改用手动方式：下载仓库包上传后在 Actions 页 Run workflow。");return;}
-  ghStatus("正在同步 configs 种子配置并检查仓库 workflow 版本…");
+  var payloadB64="",payloadInfo="",payloadViaFile=false;
+  ghStatus("正在压缩配置 payload…");
   var dispatch=function(){
     var triggerAt=Date.now();
     return ghFetch(ghBase()+"/actions/workflows/"+encodeURIComponent(workflowFileName())+"/dispatches",{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({ref:$("g_branch").value.trim()||"main",inputs:{
-        device:state.device,source_repo:src[0],source_branch:src[1],payload_b64:payloadB64}})
+        device:state.device,source_repo:src[0],source_branch:src[1],source_commit:s.sourcecommit||"",payload_b64:payloadB64}})
     }).then(function(){
       ghStatus("已触发，正在等待 GitHub 创建运行记录…");
       trackRun(triggerAt,0);
     });
   };
   var syncSummary=null;
-  /* 先同步 configs 种子配置（失败只提示、不阻断），再预检 workflow */
-  syncSeedConfigs().then(function(summary){
+  /* 先 gzip 压缩 payload；压缩后仍超 inputs 上限时改走仓库文件兜底。
+     再同步 configs 种子配置（失败只提示、不阻断），预检 workflow，
+     最后（workflow 更新完之后，避免同分支并发写冲突）上传 payload 文件。 */
+  encodePayload(JSON.stringify(payload)).then(function(enc){
+    payloadB64=enc.text;
+    payloadViaFile=enc.sentChars>PAYLOAD_INPUT_LIMIT;
+    payloadInfo="payload 原始 "+enc.rawBytes+" 字节，"
+      +(enc.compressed?"gzip 压缩后 ":"未压缩（浏览器不支持 CompressionStream）")
+      +enc.sentChars+" 字符"
+      +(payloadViaFile?"，仍超过触发参数上限 "+PAYLOAD_INPUT_LIMIT
+        +"，改把 payload 写入仓库文件 "+PAYLOAD_FILE_PATH+" 再触发"
+        +(sendSecrets?"（含密码/订阅，仓库务必 Private）":""):"");
+    ghStatus(payloadInfo+"。正在同步 configs 种子配置并检查仓库 workflow 版本…");
+    return syncSeedConfigs();
+  }).then(function(summary){
     syncSummary=summary;
     return ensureWorkflow();
+  }).then(function(pre){
+    if(!sendSecrets)return pre;
+    /* 发送敏感设置前查仓库可见性: 公开仓直接拦截, 不上传 payload、不触发 */
+    return ghFetch(ghBase()).then(function(r){
+      if(r.data&&r.data.private===false)
+        throw new Error("目标仓库是公开仓，已拦截：本次勾选了发送密码/订阅（"+sensNames.join("、")+"），公开仓的 Actions 日志和固件产物所有人可下载。请取消勾选「发送密码」、清空密码/订阅字段后重编干净固件，或改用私有仓库。");
+      return pre;
+    });
+  }).then(function(pre){
+    if(!payloadViaFile)return pre;
+    ghStatus(payloadInfo+"。正在上传 payload 文件到仓库…");
+    return uploadPayloadFile(payloadB64,false).then(function(){
+      payloadB64="file:"+PAYLOAD_FILE_PATH;
+      return pre;
+    },function(e){
+      throw new Error("payload 过大且上传仓库文件失败："+(e.message||e)
+        +"（"+payloadInfo+"）。确认 Token 有 Contents 读写权限；含密码时仓库必须为 Private 后重试。");
+    });
   }).then(function(pre){
     /* 刚通过 API 更新完 workflow（或刚同步了 configs）时，先等几秒让新提交
        在 GitHub 内部同步完再触发；立刻触发正是之前 checkout 拉不到那个新
        commit SHA 的诱因之一（checkout 已改按分支拉取，这里再加一层保险）。 */
-    var wait=(pre.updated||(syncSummary&&syncSummary.changed))
-      ?(ghStatus((pre.updated?"workflow 已自动更新为本页版本（v6），":"configs 已同步，")
+    var wait=(pre.updated||payloadViaFile||(syncSummary&&syncSummary.changed))
+      ?(ghStatus((pre.updated?"workflow 已自动更新为本页版本（workflow v34），":payloadViaFile?"payload 文件已上传，":"configs 已同步，")
           +"等 5 秒让仓库同步完再触发…"),
         new Promise(function(resolve){setTimeout(resolve,5000);}))
       :Promise.resolve();
     return wait.then(function(){
-      ghStatus((pre.updated?"workflow 已自动更新为本页版本（v6）。":"")
-        +"正在触发编译…"+(sendSecrets?"":"（本次不发送密码，固件里密码为空）"));
+      ghStatus((pre.updated?"workflow 已自动更新为本页版本（workflow v34）。":"")
+        +"正在触发编译…（"+payloadInfo+"）"
+        +(sendSecrets?"":"（本次不发送密码/OpenClash 设置/SSH 公钥/自定义脚本，固件里这些为空）"));
       return dispatch();
     }).catch(function(e){
       /* 刚更新完 workflow 时 GitHub 可能还没刷新 inputs 定义，稍等重试一次 */
@@ -2459,6 +3533,7 @@ function startBuild(){
       throw e;
     });
   }).catch(function(e){
+    setBuildBusy(false);
     if(e.fixable){
       ghStatus("仓库里的 workflow 是旧版：<b>"+esc((e.problems||[]).join("；"))
         +"</b>，自动更新失败："+esc(e.message)
@@ -2478,8 +3553,8 @@ function trackRun(since,attempt){
       if(run)pollRun(run.id);
       else if(attempt<10){ghStatus("已触发，等待运行记录出现…（"+(attempt+1)+"）");
         pollTimer=setTimeout(function(){trackRun(since,attempt+1);},6000);}
-      else ghStatus("已触发但暂时没找到运行记录，请到 GitHub 仓库 Actions 页查看。");
-    }).catch(function(e){ghStatus("查询运行记录失败："+esc(e.message));});
+      else{setBuildBusy(false);ghStatus("已触发但暂时没找到运行记录，请到 GitHub 仓库 Actions 页查看。");}
+    }).catch(function(e){setBuildBusy(false);ghStatus("查询运行记录失败："+esc(e.message));});
   };
   pollTimer=setTimeout(find,4000);
 }
@@ -2504,7 +3579,7 @@ function pollRun(runId){
         +(run.conclusion?" · 结果 <b>"+esc(run.conclusion)+"</b>":"")
         +' · <a href="'+esc(run.html_url)+'" target="_blank" rel="noopener">在 GitHub 打开</a>';
       if(run.status==="completed"){
-        stopPoll(false);
+        stopPoll(false);setBuildBusy(false);
         if(run.conclusion==="success")showArtifacts(runId,head);
         else showFailureArtifacts(runId,head,steps,failedSteps,checkoutFailed);
       }else{
@@ -2514,17 +3589,19 @@ function pollRun(runId){
       }
     }).catch(function(e){
       ghStatus("跟踪失败："+esc(e.message)+"（可稍后点「编译历史」）");
-      stopPoll(false);
+      stopPoll(false);setBuildBusy(false);
     });
   };
   tick();
 }
 function artifactListHtml(arts){
   return "<ul>"+arts.map(function(a){
-    var diag=/diagnostics/i.test(a.name||"");
+    var kind=/diagnostics/i.test(a.name||"")?"diagnostics"
+      :/imagebuilder/i.test(a.name||"")?"imagebuilder"
+      :/packages/i.test(a.name||"")?"packages":"firmware";
     return "<li>"+esc(a.name)+"（"+(a.size_in_bytes/1048576).toFixed(1)+' MB） '
       +'<button type="button" class="btn small" data-artifact="'+a.id+'" data-name="'+esc(a.name)
-      +'" data-kind="'+(diag?"diagnostics":"firmware")+'">下载</button></li>';
+      +'" data-kind="'+kind+'">下载</button></li>';
   }).join("")+"</ul>";
 }
 function bindArtifactButtons(){
@@ -2537,17 +3614,23 @@ function bindArtifactButtons(){
 function showArtifacts(runId,head){
   ghFetch(ghBase()+"/actions/runs/"+runId+"/artifacts").then(function(r){
     var arts=(r.data&&r.data.artifacts)||[];
-    var fw=arts.filter(function(a){return !/diagnostics/i.test(a.name||"");});
+    var fw=arts.filter(function(a){return !/diagnostics|imagebuilder|packages/i.test(a.name||"");});
+    var ib=arts.filter(function(a){return /imagebuilder|packages/i.test(a.name||"");});
     var diag=arts.filter(function(a){return /diagnostics/i.test(a.name||"");});
-    if(!fw.length){ghStatus(head+"<br>编译成功，但没有找到固件包，请到 GitHub 运行页面确认。");return;}
+    if(!fw.length){ghStatus(head+"<br><b style=\"color:var(--bad)\">这次运行显示 Success，但没有固件包——这是旧版 workflow 的假成功</b>"
+      +"（并行编译失败、单线程重跑也失败，失败却被吞掉了）。固件并没有编译出来，先别重编，把诊断包发给 Muse 看是哪个包报错："
+      +(diag.length?artifactListHtml(diag):"<br>（这次运行也没有诊断包，去 GitHub 运行页面下载完整日志）")
+      +"解压后发 <span class=\"mono\">compile-errors.log</span>、<span class=\"mono\">compile-tail-1000.log</span> 和 <span class=\"mono\">openwrt.config</span>。"
+      +"<br>新版页面 v2026.12.28.59（workflow v34）已修复 luci-app-tailscale 与 tailscale 本体同装 etc/config/tailscale + etc/init.d/tailscale 导致 package/install 覆盖报错（保留 LuCI 增强版 config/init/helper，只删本体 Makefile 的两行安装，并审计克隆插件同类 config/init 冲突）；此前 python installer、cups 改版 build dir 钉住等修复一并保留。");bindArtifactButtons();return;}
     ghStatus(head+"<br><b>编译成功，固件包：</b>"+artifactListHtml(fw)
+      +(ib.length?"<b>ImageBuilder + 插件包</b>（以后改插件组合几分钟拼装用，保留 14 天）"+artifactListHtml(ib):"")
       +"下载需要 Token 授权；若浏览器拦截，可到 GitHub 运行页面底部 Artifacts 手动下载。"
       +(diag.length?"<br>诊断包（日志尾部+.config，一般不用下）："+artifactListHtml(diag):""));
     bindArtifactButtons();
   }).catch(function(e){ghStatus(head+"<br>读取固件包失败："+esc(e.message));});
 }
 /* 编译失败提示区：指出失败步骤，并把 v5 workflow 上传的诊断包
-   （compile-tail-500.log 日志尾部 + openwrt.config）下载入口摆出来，
+   （compile-tail-1000.log 日志尾部 + openwrt.config）下载入口摆出来，
    指引用户下载后发给 Muse 分析。旧版 workflow 的运行没有诊断包，
    则提示先更新 workflow 再编，或去 GitHub 下载完整日志。 */
 function showFailureArtifacts(runId,head,steps,failedSteps,checkoutFailed){
@@ -2563,17 +3646,17 @@ function showFailureArtifacts(runId,head,steps,failedSteps,checkoutFailed){
       ghStatus(intro+"<br><b>把日志发给 Muse 分析，就能定位是哪个包报错：</b>"
         +artifactListHtml(diag)
         +"1）点上面「下载」拿到诊断包 zip（浏览器拦截时，去 GitHub 这次运行页面底部的 Artifacts 里下 <span class=\"mono\">xwrt-diagnostics-*</span>）；"
-        +"<br>2）解压后把里面的 <span class=\"mono\">compile-tail-500.log</span>（编译日志最后 500 行，单线程重跑的报错就在里面）和 <span class=\"mono\">openwrt.config</span>（实际生效的配置）两个文件发给 Muse；"
+        +"<br>2）解压后把里面的 <span class=\"mono\">compile-tail-1000.log</span>（编译日志最后 1000 行，单线程重跑的报错就在里面）和 <span class=\"mono\">openwrt.config</span>（实际生效的配置）两个文件发给 Muse；"
         +"<br>3）Muse 看完会告诉你改哪个插件/配置，改好后回本页再点「开始编译」即可，不用自己翻几万行日志。");
     }else{
       ghStatus(intro+"<br>这次运行<b>没有诊断包</b>——多半是仓库里的 workflow 还是 v5 之前的旧版，失败时不留日志（Artifacts 为空）。"
-        +"<br><b>下一步：</b>直接再点「开始编译」，页面预检会把 workflow 自动更新为 v6 再触发；新版失败时会自动用 <span class=\"mono\">make -j1 V=s</span> 单线程重跑暴露报错包，并上传诊断包（日志最后 500 行 + .config），到时下载发给 Muse 分析。"
+        +"<br><b>下一步：</b>直接再点「开始编译」，页面预检会把 workflow 自动更新为 workflow v34 再触发；新版失败时会自动用 <span class=\"mono\">make -j1 V=s</span> 单线程重跑暴露报错包，并上传诊断包（日志最后 1000 行 + .config），到时下载发给 Muse 分析。"
         +"<br>想先看这次的报错：点上方「在 GitHub 打开」→ 点失败的步骤展开日志，或在运行页面右上角「…」→ Download log archive 下载完整日志，把最后几百行发给 Muse 也可以。");
     }
     bindArtifactButtons();
   }).catch(function(e){
     ghStatus(intro+"<br>读取诊断包失败："+esc(e.message)
-      +"。可到 GitHub 这次运行页面底部 Artifacts 下载 <span class=\"mono\">xwrt-diagnostics-*</span> 诊断包，解压后把 <span class=\"mono\">compile-tail-500.log</span> 和 <span class=\"mono\">openwrt.config</span> 发给 Muse 分析。");
+      +"。可到 GitHub 这次运行页面底部 Artifacts 下载 <span class=\"mono\">xwrt-diagnostics-*</span> 诊断包，解压后把 <span class=\"mono\">compile-tail-1000.log</span> 和 <span class=\"mono\">openwrt.config</span> 发给 Muse 分析。");
   });
 }
 function downloadArtifact(id,name,kind){
@@ -2584,11 +3667,11 @@ function downloadArtifact(id,name,kind){
     .then(function(blob){
       download(name+".zip",blob);
       ghStatus(diag
-        ?"诊断包已开始下载："+esc(name)+".zip。解压后把里面的 compile-tail-500.log 和 openwrt.config 两个文件发给 Muse 分析，就能定位是哪个包报错。"
+        ?"诊断包已开始下载："+esc(name)+".zip。解压后把里面的 compile-tail-1000.log 和 openwrt.config 两个文件发给 Muse 分析，就能定位是哪个包报错。"
         :"固件包已开始下载："+esc(name)+".zip，解压后选 sysupgrade / combined 镜像刷机。");
     })
     .catch(function(){ghStatus("浏览器内下载失败（GitHub 跳转限制）。请打开 GitHub 仓库 Actions → 对应运行 → 底部 Artifacts 手动下载"
-      +(diag?" xwrt-diagnostics-* 诊断包，解压后把 compile-tail-500.log 和 openwrt.config 发给 Muse 分析。":"。"));});
+      +(diag?" xwrt-diagnostics-* 诊断包，解压后把 compile-tail-1000.log 和 openwrt.config 发给 Muse 分析。":"。"));});
 }
 function latestRun(){
   if(!ghCheckInputs(true))return;
@@ -2670,7 +3753,7 @@ $("btnDownloadZip").addEventListener("click",function(){
   if(r.validation.errors.length){$("copyMsg").textContent="配置还有红色错误，修正后再下载仓库包。";
     $("sec-summary").scrollIntoView({behavior:"smooth"});return;}
   download("xwrt-"+state.device+"-build-repo.zip",makeZip(repoFiles(r.settings)));
-  $("copyMsg").textContent="仓库包已下载：解压后把全部文件（含隐藏的 .github）上传到你的 Private 仓库根目录。";
+  $("copyMsg").textContent="仓库包已下载：解压后把全部文件（含隐藏的 .github）上传到仓库根目录。含密码/订阅时只能放 Private 仓库；公开仓请先清空密码/订阅再重新下载。";
 });
 $("btnLocalZip").addEventListener("click",function(){
   var r=refresh();
@@ -2680,22 +3763,70 @@ $("btnLocalZip").addEventListener("click",function(){
   $("copyMsg").textContent="本地编译包已下载：解压后看「本地编译说明.txt」，WSL2 里 bash build-local.sh 一键编译。包内可能含密码，不要分享。";
 });
 $("btnExport").addEventListener("click",function(){
-  var s=readSettings();s.wifikey="";s.rootpass="";s.pppoepass="";
-  download("xwrt-scheme-"+state.device+".json",JSON.stringify({
+  var s=readSettings(); /* 自用私库, 导出含密码 */
+  var name=prompt("方案文件名（可修改）","xwrt-scheme-"+state.device+".json");
+  if(name===null)return;
+  name=name.trim()||("xwrt-scheme-"+state.device+".json");
+  if(!/\.json$/i.test(name))name+=".json";
+  download(name,JSON.stringify({
     device:state.device,plugins:selectedPlugins().map(function(p){return p.id;}),settings:s},null,2),
     "application/json");
+  $("copyMsg").textContent="方案已导出：含全部密码与 OpenClash 设置，不要外发。";
 });
+/* 导入方案校验: 只接受已知字段; 文本字段须为字符串/数字, 下拉字段
+   须在选项内, 勾选字段须为布尔, 非法项忽略并计数提示 */
+function sanitizeImported(data){
+  var ignored=0,out={plugins:[],settings:{}};
+  if(!data||typeof data!=="object"||Array.isArray(data))return null;
+  if(data.device!=null){
+    if(DEVICES.some(function(d){return d.id===data.device;}))out.device=data.device;
+    else ignored++;
+  }
+  if(data.plugins!=null){
+    if(Array.isArray(data.plugins))data.plugins.forEach(function(id){
+      if(typeof id==="string"&&PLUGINS.some(function(p){return p.id===id;}))out.plugins.push(id);
+      else ignored++;
+    });else ignored++;
+  }
+  var st=data.settings;
+  if(st!=null){
+    if(typeof st!=="object"||Array.isArray(st))ignored++;
+    else Object.keys(st).forEach(function(k){
+      var v=st[k];
+      if(FIELDS.indexOf(k)>=0){
+        if(typeof v!=="string"&&typeof v!=="number"){ignored++;return;}
+        v=String(v);
+        var el=$("f_"+k);
+        if(el&&el.tagName==="SELECT"){
+          var opts=Array.prototype.map.call(el.options,function(o){return o.value;});
+          if(opts.indexOf(v)<0){ignored++;return;}
+        }
+        if(v.length>200000){ignored++;return;}
+        out.settings[k]=v;
+      }else if(CHECKS.indexOf(k)>=0){
+        if(typeof v==="boolean")out.settings[k]=v;else ignored++;
+      }else if(k==="ipv6"&&typeof v==="boolean")out.settings[k]=v;
+      else ignored++;
+    });
+  }
+  out.ignored=ignored;
+  return out;
+}
 $("btnImport").addEventListener("click",function(){$("fileImport").click();});
 $("fileImport").addEventListener("change",function(){
   var f=this.files[0];if(!f)return;
   f.text().then(function(t){
     try{
-      var data=JSON.parse(t);
-      if(data.device&&DEVICES.some(function(d){return d.id===data.device;}))state.device=data.device;
-      PLUGINS.forEach(function(p){state.plugins[p.id]=!!p.required||(data.plugins||[]).indexOf(p.id)>=0;});
-      if(data.settings)applySettings(data.settings);
+      var data=sanitizeImported(JSON.parse(t));
+      if(!data)throw new Error("bad scheme");
+      if(data.device)state.device=data.device;
+      PLUGINS.forEach(function(p){state.plugins[p.id]=!!p.required||data.plugins.indexOf(p.id)>=0;});
+      resetSettingsToDefault();
+      applySettings(data.settings);
       syncKucatConfig();
       refresh();
+      $("copyMsg").textContent="方案已导入（含密码已恢复）"
+        +(data.ignored?"；忽略了 "+data.ignored+" 项非法/未知字段":"")+"。";
     }catch(e){$("copyMsg").textContent="导入失败：文件不是有效的方案 JSON。";}
   });
   this.value="";
@@ -2733,23 +3864,27 @@ $("fileLog").addEventListener("change",function(){
 $("btnTestRepo").addEventListener("click",testRepo);
 $("btnSyncOnly").addEventListener("click",function(){
   if(!ghCheckInputs(true))return;
-  var s=readSettings();s.wifikey="";s.rootpass="";s.pppoepass="";
+  var s=readSettings(); /* 自用私库, 导出含密码 */
   var file={path:"configs/my-scheme-"+state.device+".json",
     text:JSON.stringify({device:state.device,plugins:selectedPlugins().map(function(p){return p.id;}),settings:s},null,2)};
   var summary={created:[],updated:[],skipped:[],failed:[]};
   syncStatusBox("正在同步当前设置到仓库（不触发编译）…");
-  syncSeedConfigs().then(function(){return syncOneSeedConfig(file,summary,false);}).then(function(){
+  syncSeedConfigs().then(function(){return ghFetch(ghBase());}).then(function(r){
+    if(r.data&&r.data.private===false)
+      throw new Error("目标仓库是公开仓，已拦截「仅同步设置到仓库」：它会把含全部密码/订阅的方案写进仓库，所有人可见。完整方案只同步到私有仓库，公开仓只放脱敏 workflow 和种子配置。");
+    return syncOneSeedConfig(file,summary,false);
+  }).then(function(){
     if(summary.failed.length)syncStatusBox('<b style="color:var(--warn)">设置同步失败</b>：'+esc(summary.failed[0].message));
-    else syncStatusBox("<b>设置已同步到仓库</b>："+esc(file.path)+"（未触发编译）");
-  });
+    else syncStatusBox("<b>设置已同步到仓库</b>："+esc(file.path)+"（含全部密码，只应放在 Private 仓库；未触发编译）");
+  }).catch(function(e){syncStatusBox('<b style="color:var(--bad)">'+esc(e.message||String(e))+"</b>");});
 });
 $("btnBuild").addEventListener("click",startBuild);
 $("btnLatest").addEventListener("click",latestRun);
-$("btnStopPoll").addEventListener("click",function(){stopPoll(true);ghStatus("已停止跟踪，编译仍在 GitHub 上继续，可稍后点「编译历史」。");});
+$("btnStopPoll").addEventListener("click",function(){stopPoll(true);setBuildBusy(false);ghStatus("已停止跟踪，编译仍在 GitHub 上继续，可稍后点「编译历史」。");});
 
-/* ---------- 初始化：默认 x86 极简预设，先验证编译链路 ---------- */
+/* ---------- 初始化：默认预设为 PRESETS[0]（正式版=我的自选方案 84 插件） ---------- */
 renderPresets();
-applyPreset(7);
+applyPreset(0);
 </script>
 </body>
 </html>
