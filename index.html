@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%3Cdefs%3E%0A%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230f172a%22%2F%3E%0A%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231e293b%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3C%2Fdefs%3E%0A%3Crect%20x%3D%2224%22%20y%3D%2224%22%20width%3D%22464%22%20height%3D%22464%22%20rx%3D%22104%22%20fill%3D%22url%28%23bg%29%22%2F%3E%0A%3Cline%20x1%3D%22362%22%20y1%3D%22150%22%20x2%3D%22150%22%20y2%3D%22362%22%20stroke%3D%22%23f8fafc%22%20stroke-width%3D%2234%22%20stroke-linecap%3D%22square%22%2F%3E%0A%3Cline%20x1%3D%22150%22%20y1%3D%22150%22%20x2%3D%22362%22%20y2%3D%22362%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%2234%22%20stroke-linecap%3D%22square%22%2F%3E%0A%3C%2Fsvg%3E">
-<title>XWRT 在线定制编译站 v2026.12.28.59</title>
+<title>XWRT 在线定制编译站 v2026.12.28.60</title>
 <style>
 :root{
   --bg:#eef2f5; --panel:#ffffff; --panel2:#f4f7f9; --ink:#16222b; --muted:#5b6b76;
@@ -157,7 +157,7 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
     <div class="hero-brand">
       <svg class="hero-logo" role="img" aria-label="XWRT Logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e293b"/></linearGradient></defs><rect x="24" y="24" width="464" height="464" rx="104" fill="url(#bg)"/><line x1="362" y1="150" x2="150" y2="362" stroke="#f8fafc" stroke-width="34" stroke-linecap="square"/><line x1="150" y1="150" x2="362" y2="362" stroke="#38bdf8" stroke-width="34" stroke-linecap="square"/></svg>
       <div>
-        <h1><span class="ow">XWRT</span><span class="sub">在线定制编译站</span> <span class="tag mono">v2026.12.28.59</span></h1>
+        <h1><span class="ow">XWRT</span><span class="sub">在线定制编译站</span> <span class="tag mono">v2026.12.28.60</span></h1>
         <p>选设备、勾插件、填默认设置，页面实时生成 <span class="mono">.config</span>、<span class="mono">diy-part1.sh</span> / <span class="mono">diy-part2.sh</span> 和首次启动脚本 <span class="mono">99-custom-init</span>；填好你自己的 GitHub 仓库后（公开仓只编不含密码/订阅的干净固件），点一下就能触发 GitHub Actions 在线编译，编完直接下载固件。x86 软路由和 N1、K2P 等 ARM 设备都能编，XWRT Logo 会一并预埋进固件。</p>
       </div>
     </div>
@@ -488,7 +488,7 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
 
   <section class="card" id="sec-github">
     <h2><span class="no">5</span>GitHub 在线编译</h2>
-    <p class="hint">先把仓库包放进你自己的仓库，再在这里填仓库信息点「开始编译」。<b>公开仓只编干净固件</b>：密码/订阅字段留空、不要勾选下方「发送密码」、不要点「仅同步设置到仓库」——公开仓的 Actions 日志和固件产物登录 GitHub 的人都能看能下载，敏感设置下载固件后在本地补。含密码编译只用私有仓库。Token 只保存在当前页面内存里，刷新后需重填；它不会上传到任何服务器，只由你的浏览器直接发往 GitHub API。Token 需要 <span class="mono">repo</span> + <span class="mono">workflow</span> 权限（细粒度 Token 需 Actions、Contents 与 Workflows 读写；Workflows 读写让页面能在仓库 workflow 是旧版时自动更新它，避免 422 Unexpected inputs 和 checkout 报 couldn't find remote ref）。点「检查仓库」会同时核对 workflow 是否声明了页面发送的全部 inputs（device / source_repo / source_branch / source_commit / payload_b64）、checkout 是否按分支拉取、以及是否带 workflow v34 修复（源码克隆到 /mnt 大盘、swapoff 腾盘、toolchain 缓存、payload gzip 压缩/仓库文件兜底、已选包存活校验、真镜像收集、mosdns 去重、变体排雷、全量 apk 版本/autogen 审计修复（改版包默认 build dir 钉回上游版本）、python installer 修复（setuptools distutils-precedence.pth）、tailscale 文件冲突修复（luci-app-tailscale 与 tailscale 本体同装 etc/config+etc/init.d 导致 package/install 覆盖报错，build #7）与克隆插件 config/init 冲突审计、编译诊断）；是旧版时点「开始编译」会自动更新为 workflow v34 再触发。点「检查仓库」或「开始编译」时，页面还会把仓库包里的全部 <span class="mono">configs/*.config</span> 种子配置（如 x86 <span class="mono">x86_64.config</span>、N1 <span class="mono">n1.config</span>——这两份带页面选的 rootfs/overlay 分区大小 <span class="mono">CONFIG_TARGET_ROOTFS_PARTSIZE</span>——以及迅雷下载宝 <span class="mono">xunlei-timecloud.config</span>、Newifi Mini Y1 <span class="mono">newifi-y1.config</span>）自动同步到仓库 <span class="mono">configs/</span> 目录：缺失的创建、内容不同的更新、相同的跳过，不用再手动上传这些文件。同步的只是不含密码的默认预设种子配置，页面当前含密码的生成配置不会写入 <span class="mono">configs/*.config</span>（但点「仅同步设置到仓库」会把含全部密码的当前方案写入 <span class="mono">configs/my-scheme-*.json</span>，公开仓绝对不要点、页面会拦截，只允许私有仓库）；同步失败（比如 Token 缺 Contents 读写权限）只会给出提示，不会阻断编译。没有 Token 也能用上面的文件手动上传触发。</p>
+    <p class="hint">先把仓库包放进你自己的仓库，再在这里填仓库信息点「开始编译」。<b>公开仓只编干净固件</b>：密码/订阅字段留空、不要勾选下方「发送密码」、不要点「仅同步设置到仓库」——公开仓的 Actions 日志和固件产物登录 GitHub 的人都能看能下载，敏感设置下载固件后在本地补。含密码编译只用私有仓库。Token 只保存在当前页面内存里，刷新后需重填；它不会上传到任何服务器，只由你的浏览器直接发往 GitHub API。Token 需要 <span class="mono">repo</span> + <span class="mono">workflow</span> 权限（细粒度 Token 需 Actions、Contents 与 Workflows 读写；Workflows 读写让页面能在仓库 workflow 是旧版时自动更新它，避免 422 Unexpected inputs 和 checkout 报 couldn't find remote ref）。点「检查仓库」会同时核对 workflow 是否声明了页面发送的全部 inputs（device / source_repo / source_branch / source_commit / payload_b64）、checkout 是否按分支拉取、以及是否带 workflow v35 修复（源码克隆到 /mnt 大盘、swapoff 腾盘、toolchain 缓存、payload gzip 压缩/仓库文件兜底、已选包存活校验、真镜像收集、mosdns 去重、变体排雷、全量 apk 版本/autogen 审计修复（改版包默认 build dir 钉回上游版本）、python installer 修复（setuptools distutils-precedence.pth）、tailscale 文件冲突修复（luci-app-tailscale 与 tailscale 本体同装 etc/config+etc/init.d 导致 package/install 覆盖报错，build #7）与克隆插件 config/init 冲突审计、编译诊断）；是旧版时点「开始编译」会自动更新为 workflow v35 再触发。点「检查仓库」或「开始编译」时，页面还会把仓库包里的全部 <span class="mono">configs/*.config</span> 种子配置（如 x86 <span class="mono">x86_64.config</span>、N1 <span class="mono">n1.config</span>——这两份带页面选的 rootfs/overlay 分区大小 <span class="mono">CONFIG_TARGET_ROOTFS_PARTSIZE</span>——以及迅雷下载宝 <span class="mono">xunlei-timecloud.config</span>、Newifi Mini Y1 <span class="mono">newifi-y1.config</span>）自动同步到仓库 <span class="mono">configs/</span> 目录：缺失的创建、内容不同的更新、相同的跳过，不用再手动上传这些文件。同步的只是不含密码的默认预设种子配置，页面当前含密码的生成配置不会写入 <span class="mono">configs/*.config</span>（但点「仅同步设置到仓库」会把含全部密码的当前方案写入 <span class="mono">configs/my-scheme-*.json</span>，公开仓绝对不要点、页面会拦截，只允许私有仓库）；同步失败（比如 Token 缺 Contents 读写权限）只会给出提示，不会阻断编译。没有 Token 也能用上面的文件手动上传触发。</p>
     <div class="form-grid">
       <div class="field"><label for="g_owner">GitHub 用户名</label><input type="text" id="g_owner" autocomplete="off" value="synoman" placeholder="your-name"></div>
       <div class="field"><label for="g_repo">仓库名</label><input type="text" id="g_repo" autocomplete="off" value="XWRT" placeholder="openwrt-build"></div>
@@ -499,6 +499,9 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
       <div class="field wide"><label class="switch"><input type="checkbox" id="g_sendsecrets">
         把 Wi-Fi / root / 宽带密码一并发送编译（仅私有仓库，公开仓会被拦截）</label>
         <div class="sub">不勾选则 Wi-Fi / root / 宽带密码、OpenClash 设置（含订阅地址）、SSH 公钥、自定义脚本都不发送，刷完需手动设置；勾选时这些会出现在仓库的 Actions 运行记录和固件产物中；公开仓时所有登录 GitHub 的人都能看能下载，所以页面检测到公开仓会直接拦截发送。公开仓请不勾选、密码/订阅留空，编干净固件后本地再设置</div></div>
+      <div class="field wide"><label class="switch"><input type="checkbox" id="g_publishrelease">
+        编译成功后自动发布到 Release</label>
+        <div class="sub">勾选后，编译成功会自动在本仓库建 Release（tag 为 xwrt-设备-build运行号），上传 combined-efi 镜像、sha256sums、manifest 与 openwrt.config，长期保留不随 artifact 过期删除。公开仓的 Release 所有人都能下载，含密码/订阅的固件不要勾选（公开仓发送密码本就会被页面拦截）；不勾选则只出 Artifacts（保留 14 天）</div></div>
     </div>
     <div class="btn-row">
       <button class="btn" id="btnTestRepo" type="button">检查仓库</button>
@@ -872,12 +875,14 @@ function readSettings(){
   if(!s.ipv6mode)s.ipv6mode="auto";
   s.rootfs=String(rootfsSize(s)); /* 旧方案的空值/非法值回落到默认 512 */
   s.ipv6=s.ipv6mode!=="off";
+  s.publishrelease=$("g_publishrelease").checked; /* 方案导出/导入保存此选项 */
   return s;
 }
 function applySettings(s){
   if(s.ipv6mode==null&&s.ipv6!=null)s.ipv6mode=s.ipv6?"auto":"off";
   FIELDS.forEach(function(f){if(s[f]!=null&&!(f==="sourcecommit"&&!String(s[f]).trim()))$("f_"+f).value=s[f];}); /* 旧方案 sourcecommit 为空时保留预填的已预检 commit */
   CHECKS.forEach(function(f){if(s[f]!=null)$("f_"+f).checked=!!s[f];});
+  if(s.publishrelease!=null)$("g_publishrelease").checked=!!s.publishrelease;
 }
 
 /* ---------- 生成文件 ---------- */
@@ -2113,8 +2118,8 @@ var WORKFLOW_INPUTS=["device","source_repo","source_branch","source_commit","pay
 function genWorkflow(s){
   var src=((s&&s.source)||"coolsnowwolf/lede|master").split("|");
   var L=[
-"# XWRT workflow v34 - inputs: device, source_repo, source_branch, source_commit, payload_b64",
-"# v33: tailscale file-clash fix in diy-part2 (stock tailscale Makefile no longer installs etc/config/tailscale + etc/init.d/tailscale, luci-app-tailscale enhanced config/init/helper kept, build #7 package/install overwrite; cloned luci-app config/init clash audit); v32: python installer fix in diy-part2 (empty PKG_INSTALL_DIR before -m installer, --overwrite-existing when installer>=1.0; setuptools 84 distutils-precedence.pth FileExistsError, build #6; audit of .pth/namespace + custom-Compile python packages); v31: apk build-dir pin in diy-part2 (implicit PKG_BUILD_DIR/HOST_BUILD_DIR + git PKG_SOURCE_SUBDIR pinned to upstream version; cups tarball top cups-2.3.3op2 vs empty cups-2.3.3, build #5); v30: full apk/autogen audit in diy-part2 (scan all package/+feeds/ Makefiles, apk-version.sh transform aware, letter-suffix fixes beyond clones; generic autogen.sh intl fallback); v29: cups apk version fix in diy-part2 (PKG_VERSION 2.3.3op2 -> 2.3.3, source pinned, build #4) + cloned-pkg PKG_VERSION letter-suffix scan; v28: amule intl fix in diy-part2 (modern gettext autopoint creates no intl/, build #3); v27: CONFIG_CCACHE disabled - libcryptopp configure rejects space in ccache CXX (build #2); v26: full audit - mkdir build-logs in diy-part2/download, diagnostics/collect guards for missing bin dir (set -e/pipefail); v25: fix symlink relative build paths to $GITHUB_WORKSPACE (build #1 diy-part2 fail); v24: P3TERX audit P0 - source cloned to /mnt/workdir (big disk) with",
+"# XWRT workflow v35 - inputs: device, source_repo, source_branch, source_commit, payload_b64",
+"# v35: optional auto-publish to GitHub Release - payload publish_release=true (page checkbox, default off) makes the success step gh release create/upload combined-efi img.gz + sha256sums + manifest + openwrt.config, tag xwrt-<device>-build<run_number>, permissions contents:write; v34: actions upgraded to Node 24 majors (checkout v7/cache v6/upload-artifact v7); v33: tailscale file-clash fix in diy-part2 (stock tailscale Makefile no longer installs etc/config/tailscale + etc/init.d/tailscale, luci-app-tailscale enhanced config/init/helper kept, build #7 package/install overwrite; cloned luci-app config/init clash audit); v32: python installer fix in diy-part2 (empty PKG_INSTALL_DIR before -m installer, --overwrite-existing when installer>=1.0; setuptools 84 distutils-precedence.pth FileExistsError, build #6; audit of .pth/namespace + custom-Compile python packages); v31: apk build-dir pin in diy-part2 (implicit PKG_BUILD_DIR/HOST_BUILD_DIR + git PKG_SOURCE_SUBDIR pinned to upstream version; cups tarball top cups-2.3.3op2 vs empty cups-2.3.3, build #5); v30: full apk/autogen audit in diy-part2 (scan all package/+feeds/ Makefiles, apk-version.sh transform aware, letter-suffix fixes beyond clones; generic autogen.sh intl fallback); v29: cups apk version fix in diy-part2 (PKG_VERSION 2.3.3op2 -> 2.3.3, source pinned, build #4) + cloned-pkg PKG_VERSION letter-suffix scan; v28: amule intl fix in diy-part2 (modern gettext autopoint creates no intl/, build #3); v27: CONFIG_CCACHE disabled - libcryptopp configure rejects space in ccache CXX (build #2); v26: full audit - mkdir build-logs in diy-part2/download, diagnostics/collect guards for missing bin dir (set -e/pipefail); v25: fix symlink relative build paths to $GITHUB_WORKSPACE (build #1 diy-part2 fail); v24: P3TERX audit P0 - source cloned to /mnt/workdir (big disk) with",
 "#     workspace symlink openwrt -> /mnt/workdir/openwrt so all later",
 "#     relative paths keep working; swapoff before deleting /swapfile;",
 "#     stupidloud/cachewrtbuild toolchain cache (mixkey incl. source_commit,",
@@ -2189,7 +2194,7 @@ function genWorkflow(s){
 "        default: ''",
 "",
 "permissions:",
-"  contents: read",
+"  contents: write",
 "",
 "jobs:",
 "  build:",
@@ -2256,7 +2261,9 @@ function genWorkflow(s){
 "              if not dest.startswith(os.path.normpath('build/files') + os.sep): continue",
 "              os.makedirs(os.path.dirname(dest), exist_ok=True)",
 "              open(dest,'w').write(content)",
-"          print('device:', p.get('device'))",
+"          with open(os.environ['GITHUB_ENV'], 'a') as fh:",
+"              fh.write('PUBLISH_RELEASE=' + ('true' if p.get('publish_release') else 'false') + chr(10))",
+"          print('device:', p.get('device'), 'publish_release:', bool(p.get('publish_release')))",
 "          PY",
 "          else",
 "            cp config.fragment build/config.fragment",
@@ -2557,6 +2564,33 @@ function genWorkflow(s){
 "          retention-days: 14",
 "          if-no-files-found: warn",
 "",
+"      - name: Publish firmware to Release (only when page checkbox was ticked)",
+"        if: success() && env.PUBLISH_RELEASE == 'true'",
+"        env:",
+"          GH_TOKEN: ${{ github.token }}",
+"          DEVICE: ${{ inputs.device }}",
+"        run: |",
+"          set -euo pipefail",
+"          tag=\"xwrt-${DEVICE}-build${{ github.run_number }}\"",
+"          mkdir -p release-assets",
+"          find artifact -type f -name '*combined-efi.img.gz' -exec cp -v {} release-assets/ \\;",
+"          if [ -z \"$(ls -A release-assets)\" ]; then",
+"            echo '::warning::No combined-efi.img.gz found, publishing all firmware images instead.'",
+"            find artifact -type f \\( -name '*.img.gz' -o -name '*.img' -o -name '*.bin' -o -name '*.itb' \\) ! -name '*rootfs*' -exec cp -v {} release-assets/ \\;",
+"          fi",
+"          find artifact -type f -name 'sha256sums' -exec cp -v {} release-assets/ \\;",
+"          find artifact -type f -name '*.manifest' -exec cp -v {} release-assets/ \\;",
+"          if [ -f diagnostics/openwrt.config ]; then cp -v diagnostics/openwrt.config release-assets/; elif [ -f openwrt/.config ]; then cp -v openwrt/.config release-assets/openwrt.config; fi",
+"          ls -lh release-assets",
+"          if [ -z \"$(ls -A release-assets)\" ]; then echo '::error::No release assets collected.'; exit 1; fi",
+"          notes=\"XWRT ${DEVICE} firmware from build #${{ github.run_number }} (run attempt ${{ github.run_attempt }}). Source: ${{ inputs.source_repo }}@${{ inputs.source_branch }} ${{ inputs.source_commit }}. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"",
+"          if gh release view \"$tag\" >/dev/null 2>&1; then",
+"            gh release upload \"$tag\" release-assets/* --clobber",
+"          else",
+"            gh release create \"$tag\" release-assets/* --title \"XWRT ${DEVICE} build ${{ github.run_number }}\" --notes \"$notes\"",
+"          fi",
+"          gh release view \"$tag\" --json url -q .url",
+"",
 "      - name: Email notification (success or failure)",
 "        if: always()",
 "        continue-on-error: true",
@@ -2602,7 +2636,7 @@ function genReadme(s){
 "# XWRT 定制编译仓库（"+d.name+"）","",
 "由 XWRT 在线定制编译站生成（已整合 DIY.SH 定制工具全部选项），个人自用。**含密码/订阅时本仓库必须设为 Private**；公开仓只能放脱敏 workflow 与不含密码的种子配置，编干净固件，敏感设置下载后本地补。","",
 "## 内容","",
-"- `.github/workflows/build-openwrt.yml` — GitHub Actions 编译流水线（workflow v34，workflow_dispatch 触发，inputs 为 device / source_repo / source_branch / source_commit / payload_b64；旧版 workflow 缺这几个 inputs 时页面触发会报 422 Unexpected inputs，旧版 checkout 按 commit SHA 拉代码会报 couldn't find remote ref，v3 起改按分支名 ref: ${{ github.ref_name }} 拉取；v5 编译失败时自动用 make -j1 V=s 单线程重跑暴露报错包，并无论成败上传诊断 artifact（编译日志最后 1000 行 compile-tail-1000.log + 实际 .config），必须用本文件覆盖旧版）",
+"- `.github/workflows/build-openwrt.yml` — GitHub Actions 编译流水线（workflow v35，workflow_dispatch 触发，inputs 为 device / source_repo / source_branch / source_commit / payload_b64；旧版 workflow 缺这几个 inputs 时页面触发会报 422 Unexpected inputs，旧版 checkout 按 commit SHA 拉代码会报 couldn't find remote ref，v3 起改按分支名 ref: ${{ github.ref_name }} 拉取；v5 编译失败时自动用 make -j1 V=s 单线程重跑暴露报错包，并无论成败上传诊断 artifact（编译日志最后 1000 行 compile-tail-1000.log + 实际 .config），必须用本文件覆盖旧版）",
 "- `config.fragment` — .config 片段（设备 "+d.target+"/"+d.subtarget+"/"+d.profile+"，"+sel.length+" 个插件）",
 "- `configs/x86_64.config` — x86_64 软路由默认预设种子配置，含 rootfs/overlay 分区大小（CONFIG_TARGET_ROOTFS_PARTSIZE，跟随编译站页面选择，默认 512MB；装 iStore/易有云等大插件建议 1024MB 以上）",
 "- `configs/n1.config` — 斐讯 N1 旁路由默认预设种子配置，同样含 CONFIG_TARGET_ROOTFS_PARTSIZE",
@@ -2620,7 +2654,7 @@ function genReadme(s){
 "1. 把本目录全部文件上传到你的仓库根目录（注意隐藏的 `.github` 文件夹）；含密码/订阅时仓库必须是 Private，公开仓请先清空密码/订阅再生成仓库包。",
 "2. 仓库 Actions 页 → Build XWRT Custom → Run workflow。",
 "3. 源码默认 "+src[0]+" 分支 "+src[1]+"，可在 Run workflow 时改 source_repo / source_branch。",
-"4. 编译完成后在运行页面底部 Artifacts 下载固件（保留 14 天）。编译失败也别慌：Artifacts 里还有 xwrt-diagnostics-* 诊断包，下载后把里面的 compile-tail-1000.log 和 openwrt.config 发给 Muse 分析，就能定位是哪个包报错。","",
+"4. 编译完成后在运行页面底部 Artifacts 下载固件（保留 14 天）；从编译站页面触发并勾选「编译成功后自动发布到 Release」时，固件还会自动发到本仓库 Releases 长期保留。编译失败也别慌：Artifacts 里还有 xwrt-diagnostics-* 诊断包，下载后把里面的 compile-tail-1000.log 和 openwrt.config 发给 Muse 分析，就能定位是哪个包报错。","",
 "也可以回到编译站页面填入仓库与 Token，一键触发并跟踪进度；页面发送的配置会覆盖仓库里的文件。","",
 "## 已选插件","",
 sel.length?sel.map(function(p){return "- "+p.name+"（"+p.pkg+(p.required?"，必选":"")+"）";}).join("\n"):"（无）","",
@@ -3200,14 +3234,14 @@ function missingWorkflowInputs(text){
    报 couldn't find remote ref <sha>，运行几十秒就失败），或缺 v4 的编译
    诊断（失败自动 make -j1 V=s 单线程重跑、无论成败上传日志尾部+.config；
    v3 及更早版本编译失败时 Artifacts 是空的，看不到哪个包报错）。
-   任一存在都应把仓库 workflow 更新为本页版本（workflow v34）。 */
+   任一存在都应把仓库 workflow 更新为本页版本（workflow v35）。 */
 function workflowProblems(text){
   var t=String(text||""),problems=[],missing=missingWorkflowInputs(t);
   if(missing.length)problems.push("缺少 inputs："+missing.join("、")+"（触发会报 422 Unexpected inputs）");
   if(t.indexOf("ref: ${{ github.ref_name }}")<0)
     problems.push("checkout 还是旧写法（按 commit SHA 拉取，会报 couldn't find remote ref）");
-  if(t.indexOf("XWRT workflow v34")<0||t.indexOf("tailscale file-clash fix")<0||t.indexOf("python installer fix")<0||t.indexOf("distutils-precedence.pth")<0||t.indexOf("apk build-dir pin")<0||t.indexOf("cups apk version fix")<0||t.indexOf("full apk/autogen audit")<0||t.indexOf("cachewrtbuild")<0||t.indexOf("/mnt/workdir")<0||t.indexOf("swapoff")<0||t.indexOf("$GITHUB_WORKSPACE/build")<0||t.indexOf("../"+"build/")>=0||t.indexOf("file:*)")<0||t.indexOf("gunzip")<0||t.indexOf("No firmware image collected")<0||t.indexOf("inputs.source_commit")<0||t.indexOf("xwrt-imagebuilder")<0||t.indexOf("package/mosdns")<0||t.indexOf("actions/cache/restore@v6")<0||t.indexOf("已选包存活校验")<0||t.indexOf("px5g-standalone")<0||t.indexOf("compile-tail-1000.log")<0||t.indexOf("make -j1 V=s")<0||t.indexOf("变体排雷")<0||t.indexOf("apply-config.log")<0||t.indexOf("bin/targets does not exist")<0)
-    problems.push("缺 workflow v34 的 tailscale 文件冲突修复（luci-app-tailscale 与 tailscale 本体同装 etc/config+etc/init.d，package/install 覆盖报错）与 python installer 修复（setuptools distutils-precedence.pth 已存在导致 -m installer 失败）与 apk build-dir 钉住（cups 解压目录 cups-2.3.3op2）与全量 apk/autogen 审计、cups apk 版本修复、/mnt 大盘克隆/swapoff/toolchain 缓存/payload 压缩/存活校验/真镜像收集/mosdns 去重/变体排雷/编译诊断（旧版全选容易磁盘满、每轮冷编 toolchain、缺包静默、失败也可能显示 Success 却没有固件）");
+  if(t.indexOf("XWRT workflow v35")<0||t.indexOf("publish_release")<0||t.indexOf("gh release create")<0||t.indexOf("PUBLISH_RELEASE")<0||t.indexOf("tailscale file-clash fix")<0||t.indexOf("python installer fix")<0||t.indexOf("distutils-precedence.pth")<0||t.indexOf("apk build-dir pin")<0||t.indexOf("cups apk version fix")<0||t.indexOf("full apk/autogen audit")<0||t.indexOf("cachewrtbuild")<0||t.indexOf("/mnt/workdir")<0||t.indexOf("swapoff")<0||t.indexOf("$GITHUB_WORKSPACE/build")<0||t.indexOf("../"+"build/")>=0||t.indexOf("file:*)")<0||t.indexOf("gunzip")<0||t.indexOf("No firmware image collected")<0||t.indexOf("inputs.source_commit")<0||t.indexOf("xwrt-imagebuilder")<0||t.indexOf("package/mosdns")<0||t.indexOf("actions/cache/restore@v6")<0||t.indexOf("已选包存活校验")<0||t.indexOf("px5g-standalone")<0||t.indexOf("compile-tail-1000.log")<0||t.indexOf("make -j1 V=s")<0||t.indexOf("变体排雷")<0||t.indexOf("apply-config.log")<0||t.indexOf("bin/targets does not exist")<0)
+    problems.push("缺 workflow v35 的自动发布 Release 选项（页面勾选后编译成功自动 gh release 上传固件）与 tailscale 文件冲突修复（luci-app-tailscale 与 tailscale 本体同装 etc/config+etc/init.d，package/install 覆盖报错）与 python installer 修复（setuptools distutils-precedence.pth 已存在导致 -m installer 失败）与 apk build-dir 钉住（cups 解压目录 cups-2.3.3op2）与全量 apk/autogen 审计、cups apk 版本修复、/mnt 大盘克隆/swapoff/toolchain 缓存/payload 压缩/存活校验/真镜像收集/mosdns 去重/变体排雷/编译诊断（旧版全选容易磁盘满、每轮冷编 toolchain、缺包静默、失败也可能显示 Success 却没有固件）");
   return{missing:missing,problems:problems};
 }
 /* 读取仓库里的 workflow 文件；不存在返回 null，其他错误照常抛出 */
@@ -3253,7 +3287,7 @@ function workflowUpdateHint(e){
 function pushWorkflowFile(existing,retried){
   var text=genWorkflow(readSettings());
   if(retried&&existing&&existing.text===text)return Promise.resolve({alreadyUpdated:true});
-  var body={message:"Update XWRT workflow to v33 (inputs: "+WORKFLOW_INPUTS.join(", ")+"; checkout by branch; compile diagnostics)",
+  var body={message:"Update XWRT workflow to v35 (inputs: "+WORKFLOW_INPUTS.join(", ")+"; checkout by branch; compile diagnostics)",
     content:b64utf8(text),
     branch:$("g_branch").value.trim()||"main"};
   if(existing&&existing.sha)body.sha=existing.sha;
@@ -3354,7 +3388,7 @@ function bindWorkflowButtons(afterFix){
     ghStatus("正在把新版 workflow 写入仓库…");
     fetchWorkflowFile().then(function(existing){return pushWorkflowFile(existing);})
       .then(function(){
-        ghStatus('<b style="color:var(--ok)">仓库 workflow 已更新为本页版本（workflow v34）</b>（inputs：'+WORKFLOW_INPUTS.join(" / ")+"，checkout 按分支拉取，失败自动单线程重跑并上传诊断日志）。现在点「开始编译」即可。");
+        ghStatus('<b style="color:var(--ok)">仓库 workflow 已更新为本页版本（workflow v35）</b>（inputs：'+WORKFLOW_INPUTS.join(" / ")+"，checkout 按分支拉取，失败自动单线程重跑并上传诊断日志）。现在点「开始编译」即可。");
         if(afterFix)afterFix();
       }).catch(function(e){
         ghStatus("一键更新失败："+esc(e.message)
@@ -3373,7 +3407,7 @@ function ensureWorkflow(){
       :{missing:WORKFLOW_INPUTS.slice(),problems:["仓库里还没有 workflow 文件"]};
     if(!chk.problems.length)return{updated:false};
     ghStatus("检测到仓库里的 workflow 是旧版：<b>"+esc(chk.problems.join("；"))
-      +"</b>。正在自动更新为本页版本（workflow v34）…");
+      +"</b>。正在自动更新为本页版本（workflow v35）…");
     return pushWorkflowFile(existing).then(function(){return{updated:true,missing:chk.missing,problems:chk.problems};},
       function(e){e.fixable=true;e.missing=chk.missing;e.problems=chk.problems;throw e;});
   }).catch(function(e){
@@ -3396,9 +3430,9 @@ function testRepo(){
       var chk=workflowProblems(existing.text);
       if(chk.problems.length){
         return head+"<br><b style=\"color:var(--bad)\">仓库里的 workflow 是旧版</b>：<b>"
-          +esc(chk.problems.join("；"))+"</b>。点「开始编译」时页面会自动更新为本页版本（workflow v34），也可以现在一键更新。"+workflowFixButtons();
+          +esc(chk.problems.join("；"))+"</b>。点「开始编译」时页面会自动更新为本页版本（workflow v35），也可以现在一键更新。"+workflowFixButtons();
       }
-      return head+"<br><b style=\"color:var(--ok)\">workflow 版本正确（workflow v34）</b>，已声明全部 inputs（"
+      return head+"<br><b style=\"color:var(--ok)\">workflow 版本正确（workflow v35）</b>，已声明全部 inputs（"
         +WORKFLOW_INPUTS.join(" / ")+"），checkout 按分支拉取，编译失败会自动单线程重跑并上传诊断日志，可以直接点「开始编译」。";
     }).catch(function(e){
       return head+"<br>workflow 文件读取失败："+esc(e.message)+"（确认分支和 workflow 文件名无误、Token 有 Contents 读取权限）";
@@ -3458,6 +3492,7 @@ function startBuild(){
   if(eff.openclashyaml)extra["etc/config/openclash"]=eff.openclashyaml;
   if(eff.embedscript)extra["root/"+embedName(eff)]=eff.embedscript;
   var payload={device:state.device,source_repo:src[0],source_branch:src[1],source_commit:s.sourcecommit||"",
+    publish_release:$("g_publishrelease").checked,
     secrets:sendSecrets?[s.wifikey,s.rootpass,s.pppoepass].filter(Boolean):[],
     files:{config:g.config.text,diy:g.diy.text,diy_part1:g.diy1.text,diy_part2:g.diy2.text,init:g.init.text,
       extra:extra}};
@@ -3515,12 +3550,12 @@ function startBuild(){
        在 GitHub 内部同步完再触发；立刻触发正是之前 checkout 拉不到那个新
        commit SHA 的诱因之一（checkout 已改按分支拉取，这里再加一层保险）。 */
     var wait=(pre.updated||payloadViaFile||(syncSummary&&syncSummary.changed))
-      ?(ghStatus((pre.updated?"workflow 已自动更新为本页版本（workflow v34），":payloadViaFile?"payload 文件已上传，":"configs 已同步，")
+      ?(ghStatus((pre.updated?"workflow 已自动更新为本页版本（workflow v35），":payloadViaFile?"payload 文件已上传，":"configs 已同步，")
           +"等 5 秒让仓库同步完再触发…"),
         new Promise(function(resolve){setTimeout(resolve,5000);}))
       :Promise.resolve();
     return wait.then(function(){
-      ghStatus((pre.updated?"workflow 已自动更新为本页版本（workflow v34）。":"")
+      ghStatus((pre.updated?"workflow 已自动更新为本页版本（workflow v35）。":"")
         +"正在触发编译…（"+payloadInfo+"）"
         +(sendSecrets?"":"（本次不发送密码/OpenClash 设置/SSH 公钥/自定义脚本，固件里这些为空）"));
       return dispatch();
@@ -3621,7 +3656,7 @@ function showArtifacts(runId,head){
       +"（并行编译失败、单线程重跑也失败，失败却被吞掉了）。固件并没有编译出来，先别重编，把诊断包发给 Muse 看是哪个包报错："
       +(diag.length?artifactListHtml(diag):"<br>（这次运行也没有诊断包，去 GitHub 运行页面下载完整日志）")
       +"解压后发 <span class=\"mono\">compile-errors.log</span>、<span class=\"mono\">compile-tail-1000.log</span> 和 <span class=\"mono\">openwrt.config</span>。"
-      +"<br>新版页面 v2026.12.28.59（workflow v34）已修复 luci-app-tailscale 与 tailscale 本体同装 etc/config/tailscale + etc/init.d/tailscale 导致 package/install 覆盖报错（保留 LuCI 增强版 config/init/helper，只删本体 Makefile 的两行安装，并审计克隆插件同类 config/init 冲突）；此前 python installer、cups 改版 build dir 钉住等修复一并保留。");bindArtifactButtons();return;}
+      +"<br>新版页面 v2026.12.28.60（workflow v35）新增「编译成功后自动发布到 Release」选项（GitHub 在线编译区勾选，默认不勾）；此前已修复 luci-app-tailscale 与 tailscale 本体同装 etc/config/tailscale + etc/init.d/tailscale 导致 package/install 覆盖报错（保留 LuCI 增强版 config/init/helper，只删本体 Makefile 的两行安装，并审计克隆插件同类 config/init 冲突）；此前 python installer、cups 改版 build dir 钉住等修复一并保留。");bindArtifactButtons();return;}
     ghStatus(head+"<br><b>编译成功，固件包：</b>"+artifactListHtml(fw)
       +(ib.length?"<b>ImageBuilder + 插件包</b>（以后改插件组合几分钟拼装用，保留 14 天）"+artifactListHtml(ib):"")
       +"下载需要 Token 授权；若浏览器拦截，可到 GitHub 运行页面底部 Artifacts 手动下载。"
@@ -3650,7 +3685,7 @@ function showFailureArtifacts(runId,head,steps,failedSteps,checkoutFailed){
         +"<br>3）Muse 看完会告诉你改哪个插件/配置，改好后回本页再点「开始编译」即可，不用自己翻几万行日志。");
     }else{
       ghStatus(intro+"<br>这次运行<b>没有诊断包</b>——多半是仓库里的 workflow 还是 v5 之前的旧版，失败时不留日志（Artifacts 为空）。"
-        +"<br><b>下一步：</b>直接再点「开始编译」，页面预检会把 workflow 自动更新为 workflow v34 再触发；新版失败时会自动用 <span class=\"mono\">make -j1 V=s</span> 单线程重跑暴露报错包，并上传诊断包（日志最后 1000 行 + .config），到时下载发给 Muse 分析。"
+        +"<br><b>下一步：</b>直接再点「开始编译」，页面预检会把 workflow 自动更新为 workflow v35 再触发；新版失败时会自动用 <span class=\"mono\">make -j1 V=s</span> 单线程重跑暴露报错包，并上传诊断包（日志最后 1000 行 + .config），到时下载发给 Muse 分析。"
         +"<br>想先看这次的报错：点上方「在 GitHub 打开」→ 点失败的步骤展开日志，或在运行页面右上角「…」→ Download log archive 下载完整日志，把最后几百行发给 Muse 也可以。");
     }
     bindArtifactButtons();
@@ -3806,6 +3841,7 @@ function sanitizeImported(data){
       }else if(CHECKS.indexOf(k)>=0){
         if(typeof v==="boolean")out.settings[k]=v;else ignored++;
       }else if(k==="ipv6"&&typeof v==="boolean")out.settings[k]=v;
+      else if(k==="publishrelease"&&typeof v==="boolean")out.settings[k]=v;
       else ignored++;
     });
   }
