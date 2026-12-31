@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%3Cdefs%3E%0A%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230f172a%22%2F%3E%0A%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231e293b%22%2F%3E%0A%3C%2FlinearGradient%3E%0A%3C%2Fdefs%3E%0A%3Crect%20x%3D%2224%22%20y%3D%2224%22%20width%3D%22464%22%20height%3D%22464%22%20rx%3D%22104%22%20fill%3D%22url%28%23bg%29%22%2F%3E%0A%3Cline%20x1%3D%22362%22%20y1%3D%22150%22%20x2%3D%22150%22%20y2%3D%22362%22%20stroke%3D%22%23f8fafc%22%20stroke-width%3D%2234%22%20stroke-linecap%3D%22square%22%2F%3E%0A%3Cline%20x1%3D%22150%22%20y1%3D%22150%22%20x2%3D%22362%22%20y2%3D%22362%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%2234%22%20stroke-linecap%3D%22square%22%2F%3E%0A%3C%2Fsvg%3E">
-<title>XWRT 在线定制编译站 v2026.12.30.70</title>
+<title>XWRT / Padavan 在线定制编译站 v2026.12.31.71</title>
 <style>
 :root{
   --bg:#eef2f5; --panel:#ffffff; --panel2:#f4f7f9; --ink:#16222b; --muted:#5b6b76;
@@ -149,6 +149,12 @@ a{color:var(--accent)}
 .bottombar .grow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
 .hidden{display:none!important}
+
+.mode-switch{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.mode-btn{border:1.5px solid rgba(125,211,252,.5);background:rgba(255,255,255,.08);color:#e0f2fe;border-radius:999px;padding:9px 20px;font-size:15px;font-weight:600}
+.mode-btn.sel{background:#38bdf8;color:#06202e;border-color:#38bdf8}
+.pd-grid{display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:18px;align-items:start;padding:18px 0 8px}
+@media(max-width:1020px){.pd-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -157,9 +163,14 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
     <div class="hero-brand">
       <svg class="hero-logo" role="img" aria-label="XWRT Logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e293b"/></linearGradient></defs><rect x="24" y="24" width="464" height="464" rx="104" fill="url(#bg)"/><line x1="362" y1="150" x2="150" y2="362" stroke="#f8fafc" stroke-width="34" stroke-linecap="square"/><line x1="150" y1="150" x2="362" y2="362" stroke="#38bdf8" stroke-width="34" stroke-linecap="square"/></svg>
       <div>
-        <h1><span class="ow">XWRT</span><span class="sub">在线定制编译站</span> <span class="tag mono">v2026.12.30.70</span></h1>
+        <h1><span class="ow">XWRT</span><span class="sub">/ Padavan 在线定制编译站</span> <span class="tag mono">v2026.12.31.71</span></h1>
         <p>选设备、勾插件、填默认设置，页面实时生成 <span class="mono">.config</span>、<span class="mono">diy-part1.sh</span> / <span class="mono">diy-part2.sh</span> 和首次启动脚本 <span class="mono">99-custom-init</span>；填好你自己的 GitHub 仓库后（公开仓只编不含密码/订阅的干净固件），点一下就能触发 GitHub Actions 在线编译，编完直接下载固件。x86 软路由和 N1、K2P 等 ARM 设备都能编，XWRT Logo 会一并预埋进固件。</p>
       </div>
+    </div>
+    <div class="mode-switch" role="tablist" aria-label="编译模式">
+      <button class="mode-btn sel" id="modeXwrt" type="button">XWRT（OpenWrt）</button>
+      <button class="mode-btn" id="modePadavan" type="button">Padavan（K2P / KVR 闭源驱动）</button>
+      <span class="chip">Padavan 已上线：精简组合 + KVR + 透明主题</span>
     </div>
     <div class="chips">
       <span class="chip">10 类设备</span><span class="chip" id="chipPlugins">插件可选</span>
@@ -176,7 +187,7 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
 </header>
 
 <div class="wrap">
-<main class="grid">
+<main class="grid" id="xwrtMain">
 <div>
   <section class="card">
     <h2>快速预设</h2>
@@ -524,6 +535,76 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
   </section>
 </div>
 </main>
+<main class="pd-grid hidden" id="padavanMain">
+<div>
+  <section class="card">
+    <h2><span class="no">1</span>选择机型模板</h2>
+    <p class="hint">源码 <span class="mono">lmq8267/padavan-KVR</span>（3.4 内核 + 5.0.4.0 闭源驱动，KVR 完整）。注意：K2P-512 模板名字像 512M 版，但它指向的内核 config 里 KVR 三键全关、且缺 32M 重启修复，本页生成 workflow 时会用 sed 补上（勾选下方 KVR 时），workflow 会用 sed 补上并校验。透明主题已内置在源码里（yuos-bit），无开关，刷完把背景图放 /etc/storage/bg/wood.jpg 即可换图。刷机前确认是 MTK 版（A1/A2），B 版博通刷不了；先备份 EEPROM。</p>
+    <div class="device-grid" id="pdDevices"></div>
+    <div class="detail" id="pdDeviceDetail"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="no">2</span>KVR 漫游</h2>
+    <p class="hint">已核对 lmq8267 源码（2026-12-28）：KVR 不是模板里的开关，而是内核 config 三个键 <span class="mono">CONFIG_DOT11K_RRM_SUPPORT</span>（K）/ <span class="mono">CONFIG_WNM_SUPPORT</span>（V）/ <span class="mono">CONFIG_DOT11R_FT_SUPPORT</span>（R）。K2P 原版与 K2P-USB 的 <span class="mono">kernel-3.4.x-5.0.config</span> 三键全开；K2P-512 只有非 5.0 内核 config、三键全关，本页 workflow 会用 sed 强制打开并校验注入生效。运行时默认值（defaults.c）：KV 默认开、R 默认关，后台无线高级设置里可改。KVR 要两端 AP 都支持、同 SSID/密码/WPA2、有线回程才生效；只刷一台和中兴主路由形不成漫游。802.11R 对 iPhone 等支持的终端收益明显，不支持 R 的设备开 R 反而可能变差，建议实测 A/B。2.4G 漫游证据不足，漫游只做 5G，2.4G 给智能家居。只能 WPA2，无 WPA3。</p>
+    <div class="form-grid">
+      <label class="switch"><input type="checkbox" id="pdKVR" checked>KVR 内核支持（K+V+R 三键全开，推荐）</label>
+      <label class="switch"><input type="checkbox" id="pdR" checked>802.11R 默认打开（改 defaults.c；本版默认开，后台仍可关，建议 A/B 实测）</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="no">3</span>勾选插件</h2>
+    <p class="hint">默认是纯 AP 精简推荐（键名已逐项核对 lmq8267 模板/workflow，2026-12-28）：中文 UI + dropbear SSH + ttyd + curl + htop + iperf3 + nano + lrzsz + mtr + IPv6 + SFE，目标固件 ≤9MB 给 storage 留余量。标「脚本型」的固件只占几十 KB，运行时从 GitHub 下载到 /tmp，重启重下、占内存，纯 AP 建议全关。体积为估算（锚点：上游 K2P 全插件 Release 固件实测 9.63MB），实跑后按产物校准。已淘汰不列：adbyby/koolproxy 去广告、SS/V2Ray/Xray/Trojan、网易云解锁、ddnsto、校园网认证、KMS 等，理由见插件单报告。</p>
+    <div class="preset-row">
+      <button class="btn small" id="pdPresetSlim" type="button">精简推荐（默认）</button>
+      <button class="btn small" id="pdPresetNone" type="button">取消全部可选</button>
+      <button class="btn small" id="pdPresetAll" type="button">全选（看体积警告）</button>
+    </div>
+    <div id="pdPluginCats"></div>
+  </section>
+</div>
+
+<div class="side">
+  <section class="card">
+    <h2>Padavan 编译摘要</h2>
+    <div class="kv"><span>机型模板</span><b id="pdSumDevice">—</b></div>
+    <div class="kv"><span>已选插件</span><b id="pdSumPlugins">0 个</b></div>
+    <div class="kv"><span>KVR</span><b id="pdSumKvr">—</b></div>
+    <div class="kv"><span>预估固件体积</span><b id="pdSumSize">—</b></div>
+    <div class="meter"><i id="pdSizeBar" style="width:0%"></i></div>
+    <div class="kv"><span>固件上限（storage 扣减后）</span><b id="pdSumCap">—</b></div>
+    <div id="pdAlerts"></div>
+    <label class="switch"><input type="checkbox" id="pdPublishRelease">编译成功后自动发布到 Release</label>
+    <p class="hint" style="margin:4px 0 0">公开仓 Release 所有人可下载；Padavan 固件不含你的密码时可勾。</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="no">4</span>生成文件预览</h2>
+    <p class="hint">config 为插件开关清单；workflow 为仓库里的通用 build-padavan.yml（inputs: template/config_lines/kvr/r_default/publish_release，按 lmq8267 官方 K2P.yml 构建方式：ubuntu-22.04、依赖+UPX、dl_toolchain、storage 三处 sed、删旧键后 echo 注入、模板默认的 vlmcsd/校园网等清单外键强制关、KVR 内核三键校验、clear_tree、build_firmware_modify 模板名 0、固件大小校验）。下方填仓库+Token 可直接触发。</p>
+    <div class="tabs">
+      <button class="tab sel" id="pdTabConfig" type="button">padavan.config</button>
+      <button class="tab" id="pdTabWorkflow" type="button">build-padavan.yml</button>
+    </div>
+    <pre class="code" id="pdCode"></pre>
+    <div class="btn-row">
+      <button class="btn" id="pdCopy" type="button">复制当前文件</button>
+      <button class="btn" id="pdDownload" type="button">下载当前文件</button>
+    </div>
+    <p class="hint" id="pdCopyMsg" style="margin:8px 0 0"></p>
+  </section>
+  <section class="card">
+    <h2><span class="no">5</span>在线编译（GitHub Actions）</h2>
+    <p class="hint">触发仓库里的 <span class="mono">.github/workflows/build-padavan.yml</span>，把当前机型/插件/KVR/R默认/Release 选项作为 inputs 发送。Token 只保存在当前页面内存里，只由浏览器直接发往 GitHub API，需 repo + workflow 权限。</p>
+    <div class="form-grid">
+      <div class="field"><label for="pdRepo">GitHub 仓库</label><input type="text" id="pdRepo" value="synoman/XWRT"></div>
+      <div class="field"><label for="pdToken">GitHub Token</label><input type="password" id="pdToken" placeholder="ghp_... / github_pat_..." autocomplete="off"></div>
+    </div>
+    <div class="btn-row"><button class="btn primary" id="pdBuild" type="button">开始编译 Padavan</button></div>
+    <p class="hint" id="pdBuildMsg" style="margin:8px 0 0"></p>
+  </section>
+</div>
+</main>
 <section class="card upgrade" id="sec-upgrade">
     <h2><span class="no">6</span>升级说明：不用删虚拟机重建</h2>
     <p class="hint">x86 虚拟机（ESXi / PVE / VMware）里的 OpenWrt 完全可以在后台直接升级、保留全部配置，不必每次删虚拟机、用新镜像重建。K2P、N1 等实体设备同理。</p>
@@ -552,7 +633,7 @@ footer{color:var(--muted);font-size:13px;padding:10px 0 30px}
 <footer>XWRT · 固件体积为粗略估算，实际以编译结果为准；刷机前请确认设备型号与固件 profile 完全对应，并保留原厂固件与救砖方法。含密码的脚本只放 Private 仓库；公开仓只编密码/订阅留空的干净固件。</footer>
 </div>
 
-<div class="bottombar">
+<div class="bottombar" id="xwrtBottombar">
   <div class="grow"><b id="barDevice">—</b><span id="barInfo"></span></div>
   <a class="btn" href="#sec-output" style="text-decoration:none;display:inline-flex;align-items:center">生成文件</a>
   <a class="btn primary" href="#sec-github" style="text-decoration:none;display:inline-flex;align-items:center">去编译</a>
@@ -4005,6 +4086,217 @@ $("btnStopPoll").addEventListener("click",function(){stopPoll(true);setBuildBusy
 /* ---------- 初始化：默认预设为 PRESETS[0]（正式版=我的自选方案 84 插件） ---------- */
 renderPresets();
 applyPreset(0);
+</script>
+
+<script>
+"use strict";
+/* ===== Padavan 模式 (v71 上线, 基于离线版核对结果) ===== */
+var PD_DEVICES=[
+ {id:"K2P",name:"斐讯 K2P 原版",spec:"16MB 闪存 / 128MB 内存",cap:10.7,base:6.5,kernel:"kernel-3.4.x-5.0.config",storage:"5M",note:"模板 K2P.config，5.0.4.0 闭源驱动，内核 KVR 三键全开；官方 workflow 把 storage 改为 5M，固件上限约 10.7MB"},
+ {id:"K2P-USB",name:"K2P 魔改 32M+512M+USB",spec:"32MB 闪存 / 512MB 内存 / USB",cap:14.7,base:6.7,kernel:"kernel-3.4.x-5.0.config",storage:"17M",note:"模板 K2P-USB.config，KVR 全开，带 CONFIG_32M_REBOOT_FIXUP；官方 workflow storage 17M，上限约 14.7MB（注：其内核 MTD_STORE 仍为 2M，与 17M 不一致，上线实跑时核对）"},
+ {id:"K2P-512",name:"K2P-512（32M+512M 无 USB）",spec:"32MB 闪存 / 512MB 内存",cap:14.7,base:6.5,kernel:"kernel-3.4.x.config",storage:"17M",note:"⚠ 模板 K2P-512.config 指向非 5.0 内核 config，KVR 三键全关且缺 32M 重启修复、无官方 workflow；本页 workflow 用 sed 补三键+fixup，上线前必须实测"},
+ {id:"JCG-Q20-breed",name:"JCG Q20（breed 版）",spec:"16MB 闪存 / 128MB 内存",cap:11.7,base:6.5,kernel:"kernel-3.4.x_breed.config",storage:"4M",note:"模板 JCG-Q20-breed.config（另有 -pb/-uboot 版按引导选），驱动 7.3.0.1，内核 KVR 三键全开，storage 4M，上限约 11.7MB"}
+];
+var PD_CATS=[
+ {name:"基础（纯 AP 精简推荐默认）",items:[
+  {id:"zh",name:"中文 UI",cfg:"CONFIG_FIRMWARE_INCLUDE_LANG_CN",size:0.1,def:1,ds:"后台中文界面（CN.dict 约 100KB）"},
+  {id:"dropbear",name:"SSH（dropbear）",cfg:"CONFIG_FIRMWARE_INCLUDE_DROPBEAR",size:0.3,def:1,ds:"轻量 SSH 约 0.3MB，与 OpenSSH 二选一；纯 AP 维护入口",mutex:"openssh"},
+  {id:"ttyd",name:"ttyd 网页终端",cfg:"CONFIG_FIRMWARE_INCLUDE_TTYD",size:0.2,def:1,ds:"浏览器里开终端，免 SSH 客户端排查"},
+  {id:"curl",name:"curl",cfg:"CONFIG_FIRMWARE_INCLUDE_CURL",size:0.25,def:1,ds:"命令行下载/调试，脚本型插件运行时下载也靠它"},
+  {id:"htop",name:"htop",cfg:"CONFIG_FIRMWARE_INCLUDE_HTOP",size:0.1,def:1,ds:"进程/负载查看"},
+  {id:"iperf3",name:"iperf3",cfg:"CONFIG_FIRMWARE_INCLUDE_IPERF3",size:0.15,def:1,ds:"漫游/信号测速验证，组网调试刚需"},
+  {id:"nano",name:"nano 编辑器",cfg:"CONFIG_FIRMWARE_INCLUDE_NANO",size:0.05,def:1,ds:"SSH 里改配置比 vi 顺手"},
+  {id:"lrzsz",name:"lrzsz（rz/sz）",cfg:"CONFIG_FIRMWARE_INCLUDE_LRZSZ",size:0.03,def:1,ds:"SSH 会话直接传文件"},
+  {id:"mtr",name:"mtr",cfg:"CONFIG_FIRMWARE_INCLUDE_MTR",size:0.08,def:1,ds:"ping+traceroute 合一，查回程链路"},
+  {id:"ipv6",name:"IPv6",cfg:"CONFIG_FIRMWARE_ENABLE_IPV6",size:0.05,def:1,ds:"IPv6 支持（家里已通原生 IPv6，AP 透传需要）"},
+  {id:"sfe",name:"SFE 加速",cfg:"CONFIG_FIRMWARE_INCLUDE_SFE",size:0.02,def:1,ds:"Shortcut Forwarding 转发加速（内核 CONFIG_SHORTCUT_FE 配套）"}
+ ]},
+ {name:"可选内置（占固件体积，纯 AP 默认关）",items:[
+  {id:"openssh",name:"OpenSSH",cfg:"CONFIG_FIRMWARE_INCLUDE_OPENSSH",size:1.0,ds:"完整 SSH 约 1.0MB（另需 openssl 约 1.2MB 共享），与 dropbear 二选一",mutex:"dropbear"},
+  {id:"wireguard",name:"WireGuard（用户态工具）",cfg:"CONFIG_FIRMWARE_INCLUDE_WIREGUARD",size:0.9,ds:"约 0.9MB；注意内核 CONFIG_WIREGUARD 模块另占约 900K，要彻底去掉需改内核 config。纯 AP 用不上"},
+  {id:"tcpdump",name:"tcpdump",cfg:"CONFIG_FIRMWARE_INCLUDE_TCPDUMP",size:0.6,ds:"抓包调试约 0.6MB，排查漫游帧时有用，平时关"},
+  {id:"smartdns",name:"SmartDNS",cfg:"CONFIG_FIRMWARE_INCLUDE_SMARTDNS",size:0.25,ds:"DNS 分流加速；纯 AP 不做 DNS，关"},
+  {id:"samba",name:"Samba 文件共享（3.6）",cfg:"CONFIG_FIRMWARE_INCLUDE_SMBD;CONFIG_FIRMWARE_INCLUDE_SMBD36",size:1.5,ds:"USB 硬盘共享约 1.5MB，纯 AP 不需要（生成时两键同开）"},
+  {id:"ftp",name:"FTP 服务器",cfg:"CONFIG_FIRMWARE_INCLUDE_FTPD",size:0.2,ds:"vsftpd 约 0.2MB"},
+  {id:"minidlna",name:"MiniDLNA",cfg:"CONFIG_FIRMWARE_INCLUDE_MINIDLNA",size:1.6,ds:"局域网媒体服务约 1.6MB"},
+  {id:"aria",name:"aria2 下载",cfg:"CONFIG_FIRMWARE_INCLUDE_ARIA",size:3.5,ds:"离线下载约 3.5MB，大件（键名是 ARIA 不是 ARIA2）"},
+  {id:"transmission",name:"Transmission",cfg:"CONFIG_FIRMWARE_INCLUDE_TRANSMISSION",size:1.5,ds:"BT 下载约 1.5MB"},
+  {id:"openvpn",name:"OpenVPN",cfg:"CONFIG_FIRMWARE_INCLUDE_OPENVPN",size:0.4,ds:"VPN 服务端/客户端约 0.4MB（需 IPv6+openssl）"},
+  {id:"xupnpd",name:"xUPNPd IPTV 媒体服务",cfg:"CONFIG_FIRMWARE_INCLUDE_XUPNPD",size:0.3,ds:"IPTV 组播转单播老牌方案约 0.3MB"},
+  {id:"msdlite",name:"msd_lite IPTV 转发",cfg:"CONFIG_FIRMWARE_INCLUDE_MSD_LITE",size:0.1,ds:"组播转 HTTP，流行 IPTV 方案"},
+  {id:"rtp2httpd",name:"rtp2httpd IPTV 转发",cfg:"CONFIG_FIRMWARE_INCLUDE_RTP2HTTPD",size:1.0,ds:"含状态页/播放器/M3U 约 1MB，按需开"},
+  {id:"socat",name:"socat",cfg:"CONFIG_FIRMWARE_INCLUDE_SOCAT",size:0.1,ds:"IPv6 端口转发工具"},
+  {id:"napt66",name:"NAPT66 IPv6 中继",cfg:"CONFIG_FIRMWARE_INCLUDE_NAPT66",size:0.05,ds:"IPv6 NAT66 中继，主路由场景才需要"},
+  {id:"ipset",name:"IPSet",cfg:"CONFIG_FIRMWARE_INCLUDE_IPSET",size:0.4,ds:"IP 集合工具+内核模块约 0.4MB，分流脚本依赖"},
+  {id:"qos",name:"QoS 调度模块",cfg:"CONFIG_FIRMWARE_INCLUDE_QOS",size:0.2,ds:"流量整形内核模块约 0.2MB，纯 AP 关"},
+  {id:"https",name:"后台 HTTPS",cfg:"CONFIG_FIRMWARE_INCLUDE_HTTPS",size:0.1,ds:"WebUI HTTPS（需 openssl 约 1.2MB 共享）"},
+  {id:"sftp",name:"sftp-server",cfg:"CONFIG_FIRMWARE_INCLUDE_SFTP",size:0.06,ds:"配合 OpenSSH 的 SFTP 约 0.06MB"},
+  {id:"openssl_exe",name:"openssl 命令行",cfg:"CONFIG_FIRMWARE_INCLUDE_OPENSSL_EXE",size:0.4,ds:"生成证书用约 0.4MB"},
+  {id:"eap_peap",name:"EAP-PEAP/TTLS 认证",cfg:"CONFIG_FIRMWARE_INCLUDE_EAP_PEAP",size:0.04,ds:"企业 WiFi 客户端认证，家用关"}
+ ]},
+ {name:"脚本型（运行时下载，纯 AP 建议全关）",items:[
+  {id:"tailscale",name:"Tailscale†",cfg:"CONFIG_FIRMWARE_INCLUDE_TAILSCALE",size:0.02,ds:"约 20KB 脚本，运行时下载；异地组网流行方案，AP 上一般不用"},
+  {id:"easytier",name:"EasyTier†",cfg:"CONFIG_FIRMWARE_INCLUDE_EASYTIER",size:0.05,ds:"国产虚拟组网约 50KB，配置简单"},
+  {id:"zerotier",name:"ZeroTier†",cfg:"CONFIG_FIRMWARE_INCLUDE_ZEROTIER",size:0.02,ds:"约 20KB，运行时下载"},
+  {id:"vnt",name:"VNT 客户端+服务端†",cfg:"CONFIG_FIRMWARE_INCLUDE_VNTCLI;CONFIG_FIRMWARE_INCLUDE_VNTS",size:0.13,ds:"轻量组网，客户端约 80KB+服务端约 50KB"},
+  {id:"natpierce",name:"皎月连†",cfg:"CONFIG_FIRMWARE_INCLUDE_NATPIERCE",size:0.02,ds:"一键内网穿透约 20KB"},
+  {id:"frpc",name:"FRP 客户端†",cfg:"CONFIG_FIRMWARE_INCLUDE_FRPC",size:0.01,ds:"内网穿透约 8KB"},
+  {id:"frps",name:"FRP 服务端†",cfg:"CONFIG_FIRMWARE_INCLUDE_FRPS",size:0.01,ds:"约 8KB，需公网 IP 的机器才当服务端"},
+  {id:"cloudflared",name:"Cloudflared 隧道†",cfg:"CONFIG_FIRMWARE_INCLUDE_CLOUDFLARED",size:0.05,ds:"CF Tunnel 约 50KB"},
+  {id:"lucky",name:"Lucky 大吉†",cfg:"CONFIG_FIRMWARE_INCLUDE_LUCKY",size:0.05,ds:"端口转发/DDNS/反代一站式约 50KB"},
+  {id:"alist",name:"Alist 文件列表†",cfg:"CONFIG_FIRMWARE_INCLUDE_ALIST",size:0.08,ds:"网盘聚合约 80KB，运行时下载本体"},
+  {id:"caddy",name:"Caddy 文件管理†",cfg:"CONFIG_FIRMWARE_INCLUDE_CADDY",size:0.01,ds:"在线文件管理约 4KB，本体运行时下载（勿开 CADDYBIN，13MB）"},
+  {id:"adguardhome",name:"AdGuardHome†",cfg:"CONFIG_FIRMWARE_INCLUDE_ADGUARDHOME",size:0.01,ds:"DNS 去广告约 7KB 脚本，本体运行时下载、占内存；替代落伍的 adbyby/koolproxy"},
+  {id:"wxsend",name:"微信推送†",cfg:"CONFIG_FIRMWARE_INCLUDE_WXSEND",size:0.05,ds:"设备上线/状态微信通知约 50KB"},
+  {id:"bafa",name:"巴法云†",cfg:"CONFIG_FIRMWARE_INCLUDE_BAFA",size:0.09,ds:"巴法云物联网平台约 90KB"},
+  {id:"aliddns",name:"阿里云 DDNS†",cfg:"CONFIG_FIRMWARE_INCLUDE_ALIDDNS",size:0.02,ds:"阿里云解析 DDNS 约 20KB（Padavan 无通用 DDNS 开关，内置 inadyn 另算）"},
+  {id:"cloudflare",name:"Cloudflare DDNS†",cfg:"CONFIG_FIRMWARE_INCLUDE_CLOUDFLARE",size:0.05,ds:"CF DDNS 约 50KB"},
+  {id:"uuplugin",name:"网易 UU 加速器†",cfg:"CONFIG_FIRMWARE_INCLUDE_UUPLUGIN",size:0.05,ds:"游戏加速约 50KB，基本不玩游戏可关"},
+  {id:"aldriver",name:"阿里云盘†",cfg:"CONFIG_FIRMWARE_INCLUDE_ALDRIVER",size:0.05,ds:"阿里云盘挂载约 50KB"},
+  {id:"virtualhere",name:"VirtualHere USB 共享†",cfg:"CONFIG_FIRMWARE_INCLUDE_VIRTUALHERE",size:0.05,ds:"USB 设备网络共享，需 USB 机型"}
+ ]}
+];
+var pdState={device:"K2P",tab:"config",sel:{}};
+PD_CATS.forEach(function(c){c.items.forEach(function(it){pdState.sel[it.id]=!!it.def;});});
+function pdEl(id){return document.getElementById(id);}
+function pdDev(){return PD_DEVICES.filter(function(d){return d.id===pdState.device;})[0];}
+function pdAllItems(){var a=[];PD_CATS.forEach(function(c){c.items.forEach(function(it){a.push(it);});});return a;}
+function pdSize(){var t=pdDev().base;pdAllItems().forEach(function(it){if(pdState.sel[it.id])t+=it.size;});return t;}
+function pdRenderDevices(){
+  pdEl("pdDevices").innerHTML=PD_DEVICES.map(function(d){
+    return '<button type="button" class="device'+(d.id===pdState.device?" sel":"")+'" data-pd-dev="'+d.id+'"><b>'+d.name+'</b><div class="spec">'+d.spec+'</div><div class="note">'+d.note+'</div></button>';
+  }).join("");
+  Array.prototype.forEach.call(pdEl("pdDevices").querySelectorAll("[data-pd-dev]"),function(b){
+    b.onclick=function(){pdState.device=b.getAttribute("data-pd-dev");pdRender();};
+  });
+  var d=pdDev();
+  pdEl("pdDeviceDetail").innerHTML="模板 <code>"+d.id+".config</code> · 内核 config <code>"+d.kernel+"</code> · 基础固件估算 "+d.base.toFixed(1)+"MB · 上限约 "+d.cap.toFixed(1)+"MB。"+d.note;
+}
+function pdRenderPlugins(){
+  pdEl("pdPluginCats").innerHTML=PD_CATS.map(function(c){
+    return '<div class="cat"><h3>'+c.name+'</h3></div><div class="plugin-grid">'+c.items.map(function(it){
+      var on=pdState.sel[it.id];
+      return '<label class="plugin'+(on?" on":"")+'"><input type="checkbox" data-pd-plugin="'+it.id+'"'+(on?" checked":"")+'><span><span class="nm">'+it.name+'</span><div class="ds">'+it.ds+'</div><div class="tags"><span class="tag">约 '+it.size.toFixed(2)+'MB</span>'+(it.mutex?'<span class="tag third">与 '+it.mutex+' 二选一</span>':"")+'</div></span></label>';
+    }).join("")+"</div>";
+  }).join("");
+  Array.prototype.forEach.call(pdEl("pdPluginCats").querySelectorAll("[data-pd-plugin]"),function(cb){
+    cb.onchange=function(){
+      var id=cb.getAttribute("data-pd-plugin");
+      pdState.sel[id]=cb.checked;
+      var it=pdAllItems().filter(function(x){return x.id===id;})[0];
+      if(cb.checked&&it&&it.mutex)pdState.sel[it.mutex]=false;
+      pdRender();
+    };
+  });
+}
+function pdCfgLines(){
+  var lines=[];
+  PD_CATS.forEach(function(c){
+    c.items.forEach(function(it){
+      it.cfg.split(";").forEach(function(k){lines.push(k+"="+(pdState.sel[it.id]?"y":"n"));});
+    });
+  });
+  return lines;
+}
+function pdConfig(){
+  var d=pdDev(),lines=[];
+  lines.push("# Padavan 插件开关清单（键名已核对 lmq8267 模板/workflow，2026-12-28）");
+  lines.push("# 机型模板: "+d.id+".config  内核 config: "+d.kernel+"  源码: lmq8267/padavan-KVR (3.4 + 5.0.4.0 闭源驱动，透明主题内置)");
+  lines.push("# 用法: cp configs/templates/"+d.id+".config .config 后，先删掉下列键的旧行，再把本清单追加到 .config（同官方 workflow 做法）");
+  lines.push("");
+  lines.push("# KVR 内核三键（在 configs/boards/"+d.id.replace(/-breed$/,"")+"/"+d.kernel+" 里，不在 .config 里）");
+  if(pdEl("pdKVR").checked){
+    lines.push("CONFIG_DOT11K_RRM_SUPPORT=y   # 802.11K");
+    lines.push("CONFIG_WNM_SUPPORT=y          # 802.11V");
+    lines.push("CONFIG_DOT11R_FT_SUPPORT=y    # 802.11R");
+  }else{
+    lines.push("# CONFIG_DOT11K_RRM_SUPPORT is not set");
+    lines.push("# CONFIG_WNM_SUPPORT is not set");
+    lines.push("# CONFIG_DOT11R_FT_SUPPORT is not set");
+  }
+  lines.push("# 运行时默认: KV 开 / R "+(pdEl("pdR").checked?"开（workflow 会 sed defaults.c 的 wl_HT_80211R/rt_HT_80211R）":"关（defaults.c 默认，后台可改）"));
+  if(d.id==="K2P-512")lines.push("# K2P-512 另需: CONFIG_32M_REBOOT_FIXUP=y 追加到 .config（原模板缺失）");
+  PD_CATS.forEach(function(c){
+    lines.push("");lines.push("# "+c.name);
+    c.items.forEach(function(it){
+      it.cfg.split(";").forEach(function(k){lines.push(k+"="+(pdState.sel[it.id]?"y":"n"));});
+    });
+  });
+  lines.push("");
+  lines.push("# workflow 还会强制关模板默认的清单外键: VLMCSD/DOGCOM/MINIEAP/NJIT_CLIENT/SCUTCLIENT/GDUT_DRCOM/MENTOHUST/SRELAY/FFMPEG_NEW/OPENSSL_EC/DDNS_SSL 等");
+  lines.push("# 预估体积 "+pdSize().toFixed(2)+"MB / 上限约 "+d.cap.toFixed(1)+"MB（锚点: 上游 K2P 全插件 Release 实测 9.63MB）");
+  return lines.join("\n")+"\n";
+}
+var PD_WORKFLOW_TEXT="# Padavan workflow v1 - XWRT/Padavan 合并编译站 (page v71)\n# Source: lmq8267/padavan-KVR (3.4 kernel + 5.0.4.0 closed-source driver, KVR, transparent theme built in)\n# Method follows upstream K2P.yml: cp template .config, delete old keys then echo page keys,\n# clear_tree, build_firmware_modify <template> 0 (the 0 keeps the injected .config).\n# KVR is kernel-config keys CONFIG_DOT11K_RRM_SUPPORT/CONFIG_WNM_SUPPORT/CONFIG_DOT11R_FT_SUPPORT,\n# not template keys. Runtime defaults in user/shared/defaults.c: KV on, R off unless r_default.\nname: Build Padavan Custom\non:\n  workflow_dispatch:\n    inputs:\n      template:\n        description: 机型模板 (K2P / K2P-USB / K2P-512 / JCG-Q20-breed)\n        required: true\n        default: K2P\n      config_lines:\n        description: 插件开关清单 (每行 CONFIG_...=y/n, 页面生成; 默认纯AP精简组合)\n        required: true\n        default: |\n          CONFIG_FIRMWARE_INCLUDE_LANG_CN=y\n          CONFIG_FIRMWARE_INCLUDE_DROPBEAR=y\n          CONFIG_FIRMWARE_INCLUDE_TTYD=y\n          CONFIG_FIRMWARE_INCLUDE_CURL=y\n          CONFIG_FIRMWARE_INCLUDE_HTOP=y\n          CONFIG_FIRMWARE_INCLUDE_IPERF3=y\n          CONFIG_FIRMWARE_INCLUDE_NANO=y\n          CONFIG_FIRMWARE_INCLUDE_LRZSZ=y\n          CONFIG_FIRMWARE_INCLUDE_MTR=y\n          CONFIG_FIRMWARE_ENABLE_IPV6=y\n          CONFIG_FIRMWARE_INCLUDE_SFE=y\n          CONFIG_FIRMWARE_INCLUDE_OPENSSH=n\n          CONFIG_FIRMWARE_INCLUDE_WIREGUARD=n\n          CONFIG_FIRMWARE_INCLUDE_TCPDUMP=n\n          CONFIG_FIRMWARE_INCLUDE_SMARTDNS=n\n          CONFIG_FIRMWARE_INCLUDE_SMBD=n\n          CONFIG_FIRMWARE_INCLUDE_SMBD36=n\n          CONFIG_FIRMWARE_INCLUDE_FTPD=n\n          CONFIG_FIRMWARE_INCLUDE_MINIDLNA=n\n          CONFIG_FIRMWARE_INCLUDE_ARIA=n\n          CONFIG_FIRMWARE_INCLUDE_TRANSMISSION=n\n          CONFIG_FIRMWARE_INCLUDE_OPENVPN=n\n          CONFIG_FIRMWARE_INCLUDE_XUPNPD=n\n          CONFIG_FIRMWARE_INCLUDE_MSD_LITE=n\n          CONFIG_FIRMWARE_INCLUDE_RTP2HTTPD=n\n          CONFIG_FIRMWARE_INCLUDE_SOCAT=n\n          CONFIG_FIRMWARE_INCLUDE_NAPT66=n\n          CONFIG_FIRMWARE_INCLUDE_IPSET=n\n          CONFIG_FIRMWARE_INCLUDE_QOS=n\n          CONFIG_FIRMWARE_INCLUDE_HTTPS=n\n          CONFIG_FIRMWARE_INCLUDE_SFTP=n\n          CONFIG_FIRMWARE_INCLUDE_OPENSSL_EXE=n\n          CONFIG_FIRMWARE_INCLUDE_EAP_PEAP=n\n          CONFIG_FIRMWARE_INCLUDE_TAILSCALE=n\n          CONFIG_FIRMWARE_INCLUDE_EASYTIER=n\n          CONFIG_FIRMWARE_INCLUDE_ZEROTIER=n\n          CONFIG_FIRMWARE_INCLUDE_VNTCLI=n\n          CONFIG_FIRMWARE_INCLUDE_VNTS=n\n          CONFIG_FIRMWARE_INCLUDE_NATPIERCE=n\n          CONFIG_FIRMWARE_INCLUDE_FRPC=n\n          CONFIG_FIRMWARE_INCLUDE_FRPS=n\n          CONFIG_FIRMWARE_INCLUDE_CLOUDFLARED=n\n          CONFIG_FIRMWARE_INCLUDE_LUCKY=n\n          CONFIG_FIRMWARE_INCLUDE_ALIST=n\n          CONFIG_FIRMWARE_INCLUDE_CADDY=n\n          CONFIG_FIRMWARE_INCLUDE_ADGUARDHOME=n\n          CONFIG_FIRMWARE_INCLUDE_WXSEND=n\n          CONFIG_FIRMWARE_INCLUDE_BAFA=n\n          CONFIG_FIRMWARE_INCLUDE_ALIDDNS=n\n          CONFIG_FIRMWARE_INCLUDE_CLOUDFLARE=n\n          CONFIG_FIRMWARE_INCLUDE_UUPLUGIN=n\n          CONFIG_FIRMWARE_INCLUDE_ALDRIVER=n\n          CONFIG_FIRMWARE_INCLUDE_VIRTUALHERE=n\n      kvr:\n        description: KVR 内核三键全开\n        type: boolean\n        default: true\n      r_default:\n        description: 802.11R 运行时默认打开 (改 defaults.c)\n        type: boolean\n        default: true\n      publish_release:\n        description: 编译成功后发布到 Release\n        type: boolean\n        default: false\npermissions:\n  contents: write\nenv:\n  TZ: Asia/Shanghai\njobs:\n  build:\n    runs-on: ubuntu-22.04\n    timeout-minutes: 180\n    steps:\n      - uses: actions/checkout@v7\n      - name: 安装编译依赖 (同上游 K2P.yml, python-docutils 改 python3-docutils 适配 22.04)\n        env:\n          DEBIAN_FRONTEND: noninteractive\n        run: |\n          sudo apt-get update\n          sudo apt-get -y install unzip libtool-bin curl cmake gperf gawk flex bison nano xxd fakeroot cpio git python3-docutils gettext automake autopoint texinfo build-essential help2man pkg-config zlib1g-dev libgmp3-dev libmpc-dev libmpfr-dev libncurses5-dev libltdl-dev wget file\n          sudo timedatectl set-timezone Asia/Shanghai\n      - name: 安装 UPX\n        uses: crazy-max/ghaction-upx@v3\n        with:\n          version: v4.2.4\n          install-only: true\n      - name: 克隆 Padavan-KVR 源码并下载工具链\n        run: |\n          git clone --depth=1 https://github.com/lmq8267/padavan-KVR.git /opt/rt-n56u\n          cd /opt/rt-n56u/toolchain-mipsel && sh dl_toolchain.sh\n          find toolchain-3.4.x -maxdepth 2 | head -20\n          mkdir -p /opt/images/\n      - name: 注入插件/KVR/R默认开关\n        env:\n          TNAME: ${{ inputs.template }}\n          CONFIG_LINES: ${{ inputs.config_lines }}\n          KVR: ${{ inputs.kvr }}\n          R_DEFAULT: ${{ inputs.r_default }}\n        run: |\n          set -eu\n          case \"$TNAME\" in\n            K2P)           BOARD=K2P;     KCFG=kernel-3.4.x-5.0.config;    STORAGE_MB=5;  CAP_BYTES=11219763 ;;\n            K2P-USB)       BOARD=K2P-USB; KCFG=kernel-3.4.x-5.0.config;    STORAGE_MB=17; CAP_BYTES=15414067 ;;\n            K2P-512)       BOARD=K2P-512; KCFG=kernel-3.4.x.config;        STORAGE_MB=17; CAP_BYTES=15414067 ;;\n            JCG-Q20-breed) BOARD=JCG-Q20; KCFG=kernel-3.4.x_breed.config;  STORAGE_MB=4;  CAP_BYTES=12268339 ;;\n            *) echo \"未知模板: $TNAME\"; exit 1 ;;\n          esac\n          echo \"CAP_BYTES=$CAP_BYTES\" >> \"$GITHUB_ENV\"\n          echo \"template=$TNAME board=$BOARD kernel=$KCFG storage=${STORAGE_MB}M cap=$CAP_BYTES kvr=$KVR r_default=$R_DEFAULT\"\n          cd /opt/rt-n56u/trunk\n          test -f \"configs/templates/$TNAME.config\" || { echo \"configs/templates/$TNAME.config 没有找到\"; exit 1; }\n          # storage 三处一致: dev_init.sh / mtd_storage.sh / 内核 MTD_STORE_PART_SIZ\n          STORAGE_BYTES=$((STORAGE_MB*1048576))\n          STORAGE_HEX=$(printf '0x%x' \"$STORAGE_BYTES\")\n          sed -i \"s/size_etc=\\\"[0-9]*M\\\"/size_etc=\\\"${STORAGE_MB}M\\\"/g\" user/scripts/dev_init.sh\n          sed -i \"s/mtd_part_size=[0-9]*/mtd_part_size=$STORAGE_BYTES/g\" user/scripts/mtd_storage.sh\n          sed -i \"s/^CONFIG_MTD_STORE_PART_SIZ=.*/CONFIG_MTD_STORE_PART_SIZ=$STORAGE_HEX/\" \"configs/boards/$BOARD/$KCFG\"\n          grep -H 'size_etc=' user/scripts/dev_init.sh | head -1\n          grep -H 'mtd_part_size=' user/scripts/mtd_storage.sh | head -1\n          grep -H 'CONFIG_MTD_STORE_PART_SIZ' \"configs/boards/$BOARD/$KCFG\"\n          cp -f \"configs/templates/$TNAME.config\" .config\n          # 页面插件开关: 先删旧键再追加 (同上游 workflow)\n          printf '%s\\n' \"$CONFIG_LINES\" > /tmp/config_lines.txt\n          while IFS= read -r line; do\n            line=$(printf '%s' \"$line\" | tr -d '\\r' | sed 's/^ *//;s/ *$//')\n            [ -z \"$line\" ] && continue\n            case \"$line\" in \\#*) continue ;; esac\n            if ! printf '%s' \"$line\" | grep -Eq '^CONFIG_[A-Z0-9_]+=[yn]$'; then\n              echo \"非法 config 行: $line\"; exit 1\n            fi\n            key=${line%%=*}\n            sed -i \"/^$key=/d\" .config\n            echo \"$line\" >> .config\n          done < /tmp/config_lines.txt\n          # 模板默认 y 但页面清单外/已淘汰的键强制关 (页面清单里有的以页面为准)\n          for key in CONFIG_FIRMWARE_INCLUDE_VLMCSD CONFIG_FIRMWARE_INCLUDE_DOGCOM CONFIG_FIRMWARE_INCLUDE_MINIEAP CONFIG_FIRMWARE_INCLUDE_NJIT_CLIENT CONFIG_FIRMWARE_INCLUDE_SCUTCLIENT CONFIG_FIRMWARE_INCLUDE_GDUT_DRCOM CONFIG_FIRMWARE_INCLUDE_MENTOHUST CONFIG_FIRMWARE_INCLUDE_SRELAY CONFIG_FIRMWARE_INCLUDE_FFMPEG_NEW CONFIG_FIRMWARE_INCLUDE_OPENSSL_EC CONFIG_FIRMWARE_INCLUDE_DDNS_SSL CONFIG_FIRMWARE_INCLUDE_SSSERVER CONFIG_FIRMWARE_INCLUDE_DNSFORWARDER CONFIG_FIRMWARE_INCLUDE_DDNSTO CONFIG_FIRMWARE_INCLUDE_WYY CONFIG_FIRMWARE_INCLUDE_NETCAT CONFIG_FIRMWARE_INCLUDE_TUNSAFE CONFIG_FIRMWARE_INCLUDE_SHADOWSOCKS CONFIG_FIRMWARE_INCLUDE_V2RAY CONFIG_FIRMWARE_INCLUDE_XRAY CONFIG_FIRMWARE_INCLUDE_TROJAN; do\n            if ! grep -q \"^$key=\" /tmp/config_lines.txt; then\n              sed -i \"/^$key=/d\" .config\n              echo \"$key=n\" >> .config\n            fi\n          done\n          if [ \"$TNAME\" = \"K2P-512\" ]; then\n            sed -i '/^CONFIG_32M_REBOOT_FIXUP=/d' .config\n            echo \"CONFIG_32M_REBOOT_FIXUP=y\" >> .config\n          fi\n          # KVR 内核三键\n          KPATH=\"configs/boards/$BOARD/$KCFG\"\n          for key in CONFIG_DOT11K_RRM_SUPPORT CONFIG_WNM_SUPPORT CONFIG_DOT11R_FT_SUPPORT; do\n            if [ \"$KVR\" = \"true\" ]; then\n              sed -i \"s/^# $key is not set/$key=y/\" \"$KPATH\"\n              sed -i \"s/^$key=n/$key=y/\" \"$KPATH\"\n              grep -q \"^$key=y\" \"$KPATH\" || { echo \"KVR 键注入失败: $key ($KPATH)\"; exit 1; }\n            else\n              sed -i \"s/^$key=y/# $key is not set/\" \"$KPATH\"\n            fi\n          done\n          grep -E 'CONFIG_DOT11K_RRM_SUPPORT|CONFIG_WNM_SUPPORT|CONFIG_DOT11R_FT_SUPPORT' \"$KPATH\"\n          # 802.11R 运行时默认\n          if [ \"$R_DEFAULT\" = \"true\" ]; then\n            sed -i 's/{ \"wl_HT_80211R\", \"0\" }/{ \"wl_HT_80211R\", \"1\" }/' user/shared/defaults.c\n            sed -i 's/{ \"rt_HT_80211R\", \"0\" }/{ \"rt_HT_80211R\", \"1\" }/' user/shared/defaults.c\n            grep -q '{ \"wl_HT_80211R\", \"1\" }' user/shared/defaults.c || { echo \"wl_HT_80211R 默认值注入失败\"; exit 1; }\n            grep -q '{ \"rt_HT_80211R\", \"1\" }' user/shared/defaults.c || { echo \"rt_HT_80211R 默认值注入失败\"; exit 1; }\n          fi\n          grep -E '80211KV|80211R' user/shared/defaults.c\n          echo \"--- 最终 .config 中 =y 的键 ---\"\n          grep -E '=y$' .config || true\n      - name: 编译 (build_firmware_modify 模板名 0, 0 表示用已注入的 .config)\n        env:\n          TNAME: ${{ inputs.template }}\n        run: |\n          set -o pipefail\n          cd /opt/rt-n56u/trunk\n          sudo ./clear_tree\n          sudo ./build_firmware_modify \"$TNAME\" 0 2>&1 | tee /tmp/padavan-build.log\n          ls -lh images/\n          sudo mv -f images/*.trx /opt/images/\n          cp -f .config \"/opt/images/${TNAME}.config\"\n          cd /opt/images && sha256sum *.trx > sha256sums.txt && cat sha256sums.txt\n      - name: 固件大小校验 (超限直接失败)\n        run: |\n          ls -lh /opt/images/\n          for f in /opt/images/*.trx; do\n            sz=$(stat -c%s \"$f\")\n            echo \"$f $sz bytes (cap $CAP_BYTES)\"\n            test \"$sz\" -le \"$CAP_BYTES\" || { echo \"固件超限: $sz > $CAP_BYTES\"; exit 1; }\n          done\n      - name: 上传固件 artifact\n        uses: actions/upload-artifact@v7\n        if: always()\n        with:\n          name: padavan-${{ inputs.template }}-${{ github.run_number }}\n          path: /opt/images\n          if-no-files-found: warn\n      - name: 上传诊断 (失败时)\n        uses: actions/upload-artifact@v7\n        if: failure()\n        with:\n          name: padavan-diagnostics-${{ github.run_number }}\n          path: |\n            /tmp/padavan-build.log\n            /opt/rt-n56u/trunk/.config\n          if-no-files-found: warn\n      - name: 发布到 Release\n        if: success() && inputs.publish_release\n        env:\n          GH_TOKEN: ${{ github.token }}\n          TNAME: ${{ inputs.template }}\n        run: |\n          tag=\"padavan-${TNAME}-build${{ github.run_number }}\"\n          notes=\"Padavan $TNAME (lmq8267/padavan-KVR, KVR kernel keys, 802.11R default per workflow inputs). Firmware .trx + injected .config + sha256sums. Flash only on matching MTK hardware; back up EEPROM first.\"\n          gh release create \"$tag\" /opt/images/*.trx \"/opt/images/${TNAME}.config\" /opt/images/sha256sums.txt --title \"Padavan $TNAME build ${{ github.run_number }}\" --notes \"$notes\" || gh release upload \"$tag\" /opt/images/*.trx \"/opt/images/${TNAME}.config\" /opt/images/sha256sums.txt --clobber\n          gh release view \"$tag\" --json url,assets --jq '{url: .url, assets: [.assets[] | {name: .name, size: .size}]}'\n";
+function pdWorkflow(){return PD_WORKFLOW_TEXT;}
+function pdRender(){
+  pdRenderDevices();pdRenderPlugins();
+  var d=pdDev(),size=pdSize(),n=pdAllItems().filter(function(it){return pdState.sel[it.id];}).length;
+  pdEl("pdSumDevice").textContent=d.name;
+  pdEl("pdSumPlugins").textContent=n+" 个";
+  pdEl("pdSumKvr").textContent=(pdEl("pdKVR").checked?"K+V+R 内核开":"KVR 关")+" / R 默认"+(pdEl("pdR").checked?"开":"关");
+  pdEl("pdSumSize").textContent="约 "+size.toFixed(2)+" MB";
+  pdEl("pdSumCap").textContent="约 "+d.cap.toFixed(1)+" MB";
+  var bar=pdEl("pdSizeBar"),pct=Math.min(100,size/d.cap*100);
+  bar.style.width=pct+"%";
+  bar.className=size>d.cap?"over":(size>d.cap*0.9?"near":"");
+  var alerts="";
+  if(size>d.cap)alerts='<div class="alert bad">⚠ 预估 '+size.toFixed(2)+'MB 超过上限约 '+d.cap.toFixed(1)+'MB，刷不进去或 storage 无空间。先关大件：aria2 / minidlna / samba / Transmission / OpenSSH / WireGuard。</div>';
+  else if(size>d.cap*0.9)alerts='<div class="alert warn">接近上限（'+pct.toFixed(0)+'%），storage 余量小，脚本型插件运行时下载可能放不下。</div>';
+  else if(size<=9)alerts='<div class="alert ok">精简目标达成（≤9MB），storage 余量充足。</div>';
+  if(pdState.device==="K2P-512")alerts+='<div class="alert warn">K2P-512 原模板 KVR 全关、缺 32M 修复，本页 workflow 已用 sed 补上，上线编译时需实跑验证注入生效。</div>';
+  pdEl("pdAlerts").innerHTML=alerts;
+  pdEl("pdTabConfig").className="tab"+(pdState.tab==="config"?" sel":"");
+  pdEl("pdTabWorkflow").className="tab"+(pdState.tab==="workflow"?" sel":"");
+  pdEl("pdCode").textContent=pdState.tab==="config"?pdConfig():pdWorkflow();
+}
+function pdSetMode(mode){
+  var pd=mode==="padavan";
+  pdEl("padavanMain").classList.toggle("hidden",!pd);
+  pdEl("xwrtMain").classList.toggle("hidden",pd);
+  pdEl("sec-upgrade").classList.toggle("hidden",pd);
+  pdEl("xwrtBottombar").classList.toggle("hidden",pd);
+  pdEl("modeXwrt").classList.toggle("sel",!pd);
+  pdEl("modePadavan").classList.toggle("sel",pd);
+  if(pd)pdRender();
+}
+pdEl("modeXwrt").onclick=function(){pdSetMode("xwrt");};
+pdEl("modePadavan").onclick=function(){pdSetMode("padavan");};
+["pdKVR","pdR","pdPublishRelease"].forEach(function(id){pdEl(id).onchange=pdRender;});
+pdEl("pdTabConfig").onclick=function(){pdState.tab="config";pdRender();};
+pdEl("pdTabWorkflow").onclick=function(){pdState.tab="workflow";pdRender();};
+pdEl("pdPresetSlim").onclick=function(){pdAllItems().forEach(function(it){pdState.sel[it.id]=!!it.def;});pdRender();};
+pdEl("pdPresetNone").onclick=function(){pdAllItems().forEach(function(it){pdState.sel[it.id]=false;});pdRender();};
+pdEl("pdPresetAll").onclick=function(){pdAllItems().forEach(function(it){pdState.sel[it.id]=true;});pdState.sel.openssh=false;pdRender();};
+pdEl("pdCopy").onclick=function(){
+  var t=pdEl("pdCode").textContent;
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){pdEl("pdCopyMsg").textContent="已复制。";});
+  else pdEl("pdCopyMsg").textContent="浏览器不支持自动复制，请手动选中复制。";
+};
+pdEl("pdDownload").onclick=function(){
+  var name=pdState.tab==="config"?"padavan.config":"build-padavan.yml";
+  var blob=new Blob([pdEl("pdCode").textContent],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+};
+
+pdEl("pdBuild").onclick=function(){
+  var repo=pdEl("pdRepo").value.trim(),token=pdEl("pdToken").value.trim(),msg=pdEl("pdBuildMsg");
+  if(!/^[^/\s]+\/[^/\s]+$/.test(repo)){msg.textContent="仓库格式应为 owner/repo。";return;}
+  if(!token){msg.textContent="请先填 GitHub Token（需 repo + workflow 权限）。";return;}
+  var d=pdDev();
+  if(pdSize()>d.cap){msg.textContent="预估体积超上限，先关大件再编译。";return;}
+  msg.textContent="正在触发 build-padavan.yml …";
+  fetch("https://api.github.com/repos/"+repo+"/actions/workflows/build-padavan.yml/dispatches",{
+    method:"POST",
+    headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"Content-Type":"application/json"},
+    body:JSON.stringify({ref:"main",inputs:{template:d.id,config_lines:pdCfgLines().join("\n"),kvr:pdEl("pdKVR").checked,r_default:pdEl("pdR").checked,publish_release:pdEl("pdPublishRelease").checked}})
+  }).then(function(r){
+    if(r.status===204){msg.innerHTML='已触发。去 <a href="https://github.com/'+repo+'/actions" target="_blank" rel="noopener">Actions</a> 看进度，编完在 Artifacts / Release 下载 .trx。';}
+    else r.text().then(function(t){msg.textContent="触发失败 HTTP "+r.status+"："+t.slice(0,300);});
+  }).catch(function(e){msg.textContent="触发失败："+e.message;});
+};
+pdRender();
 </script>
 </body>
 </html>
